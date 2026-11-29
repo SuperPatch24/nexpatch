@@ -1,14 +1,16 @@
 // Deploys App Control policies to Intune as configuration (settings catalog) policies via Microsoft Graph.
-// Base and supplemental use the same App Control settings-catalog shape, just a different template reference.
+// Intune has one App Control for Business policy type: a supplemental policy is the same type with supplemental
+// XML uploaded (Microsoft Learn, "Manage approved apps for Windows devices with App Control for Business policy").
+// So base and supplemental policies share the template, and the XML says which one a policy is.
 import { graphAs } from './graph.js';
 import { checkAssignments } from './acgroups.js';
+import { parsePolicy } from './acpolicy.js';
 const graph = graphAs('appcontrol');
 
 const CP = '/beta/deviceManagement/configurationPolicies';
-const TEMPLATES = {
-  base: { id: '4321b946-b76b-4450-8afd-769c08b16ffc_1', family: 'endpointSecurityApplicationControl', display: 'App Control for Business' },
-  supplemental: { id: '08441ae9-e0c0-4e57-8e8b-6e72405cd64f_1', family: 'endpointSecurityApplicationControlSupplementalPolicy', display: 'App Control for Business - Supplemental' }
-};
+const TEMPLATE = { id: '4321b946-b76b-4450-8afd-769c08b16ffc_1', family: 'endpointSecurityApplicationControl', display: 'App Control for Business' };
+// 'supplemental' when the XML is a supplemental policy; anything else (including built-in-controls policies with no XML) is a base policy.
+export const kindOfXml = xml => (xml && parsePolicy(xml).type === 'supplemental') ? 'supplemental' : 'base';
 
 function settingsPayload(xml) {
   return [{
@@ -36,8 +38,8 @@ function settingsPayload(xml) {
   }];
 }
 
-function policyBody(name, xml, kind) {
-  const t = TEMPLATES[kind];
+function policyBody(name, xml) {
+  const t = TEMPLATE;
   return {
     name, description: `Managed by NexpatchOnline (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
     platforms: 'windows10', technologies: 'mdm', roleScopeTagIds: ['0'],
@@ -47,16 +49,19 @@ function policyBody(name, xml, kind) {
 }
 
 async function findPolicy(tid, name, kind) {
-  const f = encodeURIComponent(`templateReference/TemplateFamily eq '${TEMPLATES[kind].family}' and name eq '${name.replace(/'/g, "''")}'`);
-  const res = await graph(tid, `${CP}?$filter=${f}`);
-  return (res.value || [])[0] || null;
+  const f = encodeURIComponent(`templateReference/TemplateFamily eq '${TEMPLATE.family}' and name eq '${name.replace(/'/g, "''")}'`);
+  for (const p of (await graph(tid, `${CP}?$filter=${f}`)).value || []) {
+    const settings = (await graph(tid, `${CP}('${p.id}')/settings`).catch(() => ({ value: [] }))).value || [];
+    if (kindOfXml(findXml(settings)) === kind) return p;
+  }
+  return null;
 }
 
 // Creates or updates an App Control policy in Intune, then assigns it to the given groups.
 // intuneId updates that exact policy; keepAssignments leaves its current assignments as they are.
 export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allDevices = false, intuneId = null, keepAssignments = false, log = () => {} }) {
   const existing = intuneId ? { id: intuneId } : await findPolicy(tid, name, kind);
-  const body = policyBody(name, xml, kind);
+  const body = policyBody(name, xml);
   let policyId;
   if (existing) {
     policyId = existing.id;
@@ -88,14 +93,22 @@ export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allD
 
 // Every App Control policy of one kind in Intune, with its XML and assignments.
 export async function listAcPolicies(tid, kind) {
-  const f = encodeURIComponent(`templateReference/TemplateFamily eq '${TEMPLATES[kind].family}'`);
-  const list = (await graph(tid, `${CP}?$filter=${f}&$top=100`)).value || [];
+  const f = encodeURIComponent(`templateReference/TemplateFamily eq '${TEMPLATE.family}'`);
+  const list = [];
+  let url = `${CP}?$filter=${f}&$top=100`;
+  for (let page = 0; url && page < 5; page++) {
+    const res = await graph(tid, url);
+    list.push(...(res.value || []));
+    url = res['@odata.nextLink'] ? res['@odata.nextLink'].replace(/^https:\/\/graph\.microsoft\.com/, '') : null;
+  }
   const out = [];
-  for (const p of list.slice(0, 60)) {
+  for (const p of list.slice(0, 120)) {
     const [settings, assignments] = await Promise.all([
       graph(tid, `${CP}('${p.id}')/settings`).then(r => r.value || []).catch(() => []),
       graph(tid, `${CP}('${p.id}')/assignments`).then(r => r.value || []).catch(() => [])]);
-    out.push({ intuneId: p.id, name: p.name || '', description: p.description || '', lastModified: p.lastModifiedDateTime || p.createdDateTime || null, xml: findXml(settings), assignments });
+    const xml = findXml(settings);
+    if (kind && kindOfXml(xml) !== kind) continue;
+    out.push({ intuneId: p.id, name: p.name || '', description: p.description || '', lastModified: p.lastModifiedDateTime || p.createdDateTime || null, xml, assignments });
   }
   return out;
 }
@@ -112,8 +125,8 @@ export function findXml(node) {
 export async function getAcPolicy(tid, intuneId, { assignments = false } = {}) {
   const p = await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')`);
   const settings = (await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')/settings`)).value || [];
-  const fam = String(p.templateReference?.templateFamily || '');
-  const out = { intuneId: p.id, name: p.name || '', description: p.description || '', kind: fam === TEMPLATES.supplemental.family ? 'supplemental' : fam === TEMPLATES.base.family ? 'base' : '', xml: findXml(settings) };
+  const fam = String(p.templateReference?.templateFamily || ''), xml = findXml(settings);
+  const out = { intuneId: p.id, name: p.name || '', description: p.description || '', kind: fam === TEMPLATE.family ? kindOfXml(xml) : '', xml };
   if (assignments) out.assignments = (await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')/assignments`).catch(() => ({ value: [] }))).value || [];
   return out;
 }

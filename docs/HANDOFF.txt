@@ -172,9 +172,10 @@ App Control:
   Decisions: allowPublisher / allowFile / block / ignore / undo.
   Base policy: built from Microsoft template, deployed via Graph configurationPolicies
     (template 4321b946-b76b-4450-8afd-769c08b16ffc_1, family endpointSecurityApplicationControl).
-  Supplemental: built from allow decisions, deployed via Graph
-    (template 08441ae9-e0c0-4e57-8e8b-6e72405cd64f_1, family
-    endpointSecurityApplicationControlSupplementalPolicy). Same policy ID kept across updates.
+  Supplemental: built from allow decisions, deployed via Graph with the SAME template as base
+    (Intune has one App Control for Business policy type; a supplemental policy is that type with
+    supplemental XML). Base vs supplemental is read from each policy's XML. Same policy ID kept
+    across updates.
 Roles: viewer (read), admin (publish/sync/App Control), owner (also manage people).
 Platform admin: shared catalog (Catalog table, partition "global"), organizations + usage,
   deployment logs across tenants, plan changes (activate/extend/restart/expire).

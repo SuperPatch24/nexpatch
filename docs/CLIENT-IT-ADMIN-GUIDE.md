@@ -1,3 +1,5 @@
+> **Illustrated guide:** the full company admin guide, with numbered screenshots for every step, is at https://nexpatchonline.com/docs/company-admin/ (also linked from Documentation and guides in the portal).
+
 # NexpatchOnline Client IT Administrator guide
 
 This guide is for IT administrators using NexpatchOnline within their own organization. It is separate from the internal NexpatchOnline website Admin Center guide.

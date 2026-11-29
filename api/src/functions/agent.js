@@ -10,6 +10,7 @@ import { normalizeGroupInputs } from '../lib/acgroups.js';
 import { AGENT_LIMITS, isGuid, cleanReport, deviceHealth, fleetReport, explainExit, toChunks, fromChunks, agentConfig } from '../lib/deviceagent.js';
 import { AGENT_RELEASE } from '../lib/agentrelease.js';
 import { publishAgent, AGENT_APP_NAME } from '../lib/agentpublish.js';
+import { normalize as normalizeAcEvent, storeEvents as storeAcEvents } from '../lib/appcontrol.js';
 
 const T = 'AgentDevices';
 const KEY_DAYS = 365;   // the key is inside the Intune package, so it has to outlive the package; republish to rotate it
@@ -91,6 +92,17 @@ app.http('agentReport', { methods: ['POST'], authLevel: 'anonymous', route: 'age
           failedInstalls: r.results.filter(x => explainExit(x.exitCode).status === 'fail').length });
       }
       await putRow(T, tid, id, fields);
+      // App Control blocks and audits the agent read from the device's Code Integrity log (works without Defender).
+      const ac = Array.isArray(body.acEvents) ? body.acEvents.slice(0, 500) : [];
+      if (ac.length && featureOn(t, 'appControl')) {
+        const name = String(row.name || r.device.name || '').slice(0, 100);
+        const events = ac.map(e => normalizeAcEvent(e || {}, name)).filter(Boolean);
+        if (events.length) {
+          await storeAcEvents(tid, events);
+          const stamp = now.toISOString();
+          await saveTenant(tid, { acLastIngestAt: stamp, acLastEventAt: stamp, acAgentEventsAt: stamp });
+        }
+      }
       return json(200, { ok: true, ...intervals() });
     } catch (err) { context.error('Agent report failed', err); return fail(500, 'Could not store the report.'); }
   } });

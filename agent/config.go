@@ -64,6 +64,7 @@ type State struct {
 	FullSeconds      int        `json:"fullSeconds,omitempty"`
 	Revoked          bool       `json:"revoked,omitempty"`
 	RecentErrors     []ErrEntry `json:"recentErrors,omitempty"`
+	AcLastRecord     int64      `json:"acLastRecord,omitempty"` // last App Control event already sent
 }
 
 func (s *State) AddError(msg string) {

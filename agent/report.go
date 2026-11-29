@@ -71,15 +71,16 @@ type AgentInfo struct {
 
 // Report is what the device sends. A heartbeat leaves out Apps and Results.
 type Report struct {
-	Schema  int             `json:"schema"`
-	Kind    string          `json:"kind"` // full or heartbeat
-	SentAt  string          `json:"sentAt"`
-	Run     string          `json:"run"`
-	Agent   AgentInfo       `json:"agent"`
-	Device  Device          `json:"device"`
-	Health  Health          `json:"health"`
-	Apps    []App           `json:"apps,omitempty"`
-	Results []InstallResult `json:"results,omitempty"`
+	Schema   int             `json:"schema"`
+	Kind     string          `json:"kind"` // full or heartbeat
+	SentAt   string          `json:"sentAt"`
+	Run      string          `json:"run"`
+	Agent    AgentInfo       `json:"agent"`
+	Device   Device          `json:"device"`
+	Health   Health          `json:"health"`
+	Apps     []App           `json:"apps,omitempty"`
+	Results  []InstallResult `json:"results,omitempty"`
+	AcEvents []AcEvent       `json:"acEvents,omitempty"` // App Control blocks and audits since the last report
 }
 
 // CleanApps removes duplicates, empty names and Windows updates, and sorts by name.

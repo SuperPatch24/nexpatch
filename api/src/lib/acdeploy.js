@@ -53,8 +53,9 @@ async function findPolicy(tid, name, kind) {
 }
 
 // Creates or updates an App Control policy in Intune, then assigns it to the given groups.
-export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allDevices = false, log = () => {} }) {
-  const existing = await findPolicy(tid, name, kind);
+// intuneId updates that exact policy; keepAssignments leaves its current assignments as they are.
+export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allDevices = false, intuneId = null, keepAssignments = false, log = () => {} }) {
+  const existing = intuneId ? { id: intuneId } : await findPolicy(tid, name, kind);
   const body = policyBody(name, xml, kind);
   let policyId;
   if (existing) {
@@ -67,6 +68,7 @@ export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allD
     log(`Created the ${kind} policy in Intune`);
   }
 
+  if (keepAssignments && existing) { log('Kept the policy\u2019s current assignments'); return { policyId, created: false }; }
   // Assignments (replace the whole set), then read them back so a dropped group is never reported as deployed.
   const assignments = [];
   if (allDevices) assignments.push({ target: { '@odata.type': '#microsoft.graph.allDevicesAssignmentTarget' } });
@@ -82,4 +84,34 @@ export async function deployAcPolicy(tid, { name, xml, kind, groupIds = [], allD
     log(c.count ? `Intune confirms ${c.count} assignment${c.count > 1 ? 's' : ''}${allDevices ? ' (including All devices)' : ''}` : 'Saved with no assignment');
   } else log(assignments.length ? `Assigned to ${assignments.length} target${assignments.length > 1 ? 's' : ''}` : 'Saved with no assignment yet');
   return { policyId, created: !existing };
+}
+
+// Every App Control policy of one kind in Intune, with its XML and assignments.
+export async function listAcPolicies(tid, kind) {
+  const f = encodeURIComponent(`templateReference/TemplateFamily eq '${TEMPLATES[kind].family}'`);
+  const list = (await graph(tid, `${CP}?$filter=${f}&$top=100`)).value || [];
+  const out = [];
+  for (const p of list.slice(0, 60)) {
+    const [settings, assignments] = await Promise.all([
+      graph(tid, `${CP}('${p.id}')/settings`).then(r => r.value || []).catch(() => []),
+      graph(tid, `${CP}('${p.id}')/assignments`).then(r => r.value || []).catch(() => [])]);
+    out.push({ intuneId: p.id, name: p.name || '', description: p.description || '', lastModified: p.lastModifiedDateTime || p.createdDateTime || null, xml: findXml(settings), assignments });
+  }
+  return out;
+}
+
+// The policy XML is a string setting whose ID ends in _xml, nested inside the options choice.
+export function findXml(node) {
+  if (!node || typeof node !== 'object') return '';
+  if (Array.isArray(node)) { for (const n of node) { const x = findXml(n); if (x) return x; } return ''; }
+  if (/_xml$/i.test(String(node.settingDefinitionId || '')) && typeof node.simpleSettingValue?.value === 'string') return node.simpleSettingValue.value;
+  for (const v of Object.values(node)) { const x = findXml(v); if (x) return x; }
+  return '';
+}
+
+export async function getAcPolicy(tid, intuneId) {
+  const p = await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')`);
+  const settings = (await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')/settings`)).value || [];
+  const fam = String(p.templateReference?.templateFamily || '');
+  return { intuneId: p.id, name: p.name || '', kind: fam === TEMPLATES.supplemental.family ? 'supplemental' : fam === TEMPLATES.base.family ? 'base' : '', xml: findXml(settings) };
 }

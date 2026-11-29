@@ -55,3 +55,11 @@ source, run `agent/build.sh` and commit `api/assets/agent/nexpatch-agent.exe`, `
 
 Next steps worth doing: sign the exe with a code-signing certificate (Azure Trusted Signing is the low-cost option),
 and add automatic updates.
+
+
+## App Control events (version 1.2.0)
+
+The agent reads App Control blocks (event 3077), audits (3076) and signer details (3089) from the
+`Microsoft-Windows-CodeIntegrity/Operational` log and sends up to 300 new ones with each report. The first run sends the
+last 7 days. Choose **NexpatchOnline device agent** as the event source on the App Control Activity tab. It works without
+Microsoft Defender licences and isn't blocked by App Control's script rules, unlike the PowerShell collector.

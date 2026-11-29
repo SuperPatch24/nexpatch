@@ -186,6 +186,35 @@
   <p>Click a device in the <b>Devices</b> tab. <b>Agent log</b> shows its newest 40 log lines from the last 48 hours, and <b>Recent agent errors</b> lists its latest errors. On the device itself the logs are in <code>C:\ProgramData\NexpatchOnline\Agent\logs</code>, and anyone signed in to that PC can open them (agent version 1.1.0 or later). After an update, click <span class="ui">Publish to Intune</span> again so devices get the new version.</p>
 </section>
 
+<section id="appcontrol">
+  <h2>App Control</h2>
+  <p class="lead">App Control for Business lets only approved apps run. Open <span class="ui">App Control</span>. A <b>base policy</b> sets what runs on a device; <b>supplemental policies</b> allow more apps on top of it, for example one per department.</p>
+  <h3>See what App Control blocks (Activity)</h3>
+  <ol class="steps plain">
+    <li>Install the <a href="#agent">device agent</a> on your devices (version 1.2.0 or later).</li>
+    <li>On the <b>Activity</b> tab, under <b>Live events</b>, choose <b>NexpatchOnline device agent (recommended)</b> and click <b>Save</b>. It works with any licence and with script rules turned on.</li>
+    <li>Blocks and audits appear with each device's hourly report. Choose <b>Allow publisher</b> (keeps working for future versions) or <b>Allow this file</b> (that exact file only).</li>
+  </ol>
+  <div class="note"><b>Why the collector script shows nothing</b>When the base policy controls scripts, App Control blocks unsigned PowerShell, including the collector script. Microsoft Defender needs advanced hunting (Microsoft 365 E5, E5 Security or Defender for Endpoint P2). The device agent needs neither.</div>
+  <h3>Base policies</h3>
+  <figure><img src="../img/c-ac-base.png" alt="Base policies list with Edit and Add supplemental" loading="lazy"><figcaption>Base policy tab: the base policies in your Intune tenant.</figcaption></figure>
+  <ul>
+    <li>The list shows every App Control base policy in Intune: mode, rules, size, groups and when it changed.</li>
+    <li><span class="ui">Add base policy</span> opens the wizard. Start in <b>Audit</b> on a pilot group for at least a week. Each new base policy gets its own policy ID.</li>
+    <li><span class="ui">Edit</span> (policies built in NexpatchOnline) reopens the wizard. Deploying keeps the policy ID and raises its version, so devices update it.</li>
+  </ul>
+  <h3>Supplemental policies</h3>
+  <figure><img src="../img/c-ac-supp-wizard.png" alt="Add supplemental policy wizard with the size check" loading="lazy" style="max-width:820px"><figcaption>Supplemental policy tab → Add supplemental policy.</figcaption></figure>
+  <ol class="steps plain">
+    <li>Choose <b>Create a new supplemental policy</b> (give it a name and pick its base policy), or <b>Merge into an existing supplemental policy</b>. Merging adds only rules it doesn't have yet, keeps everything else and raises its version, so Intune updates it in place.</li>
+    <li>Pick what to allow: apps you allowed on the Activity tab, file hashes (name, SHA-256) and folders standard users can't write to.</li>
+    <li>Assign it to the same devices as its base policy. When merging you can keep its current assignments.</li>
+    <li>Click <span class="ui">Check policy</span> to see its size, how many rules are new and the new version. Intune accepts up to <b>799 KB</b>; above that the wizard stops and asks you to split the rules into a second policy.</li>
+    <li>Click <span class="ui">Deploy to Intune</span>, or <span class="ui">Download XML</span> to keep a copy.</li>
+  </ol>
+  <p>On the list, <span class="ui">Add rules</span> opens the wizard already set to merge into that policy. A base policy marked <b>Doesn't allow supplemental policies</b> needs that option turned on first, otherwise Windows ignores its supplemental policies.</p>
+</section>
+
 <section id="users">
   <h2>Users and access</h2>
   <p class="lead">Open <span class="ui">Organization → Users and access</span>.</p>

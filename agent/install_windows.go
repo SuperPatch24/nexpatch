@@ -109,6 +109,15 @@ func cmdInstall() int {
 	if out, err := run("icacls.exe", dataDir(), "/inheritance:r", "/grant:r", "*S-1-5-18:(OI)(CI)F", "/grant:r", "*S-1-5-32-544:(OI)(CI)F", "/T", "/C", "/Q"); err != nil {
 		log.Warn("couldn't restrict the data folder", "err", err, "output", out)
 	}
+	// Anyone signed in to the PC may read the logs (no admin password needed). They hold app names and errors, never the
+	// device token or enrollment key, which stay in the admin-only files above. Users may list the data folder itself
+	// (not its files) so they can browse to the logs in File Explorer.
+	if out, err := run("icacls.exe", dataDir(), "/grant", "*S-1-5-32-545:(RX)", "/C", "/Q"); err != nil {
+		log.Warn("couldn't let users open the data folder", "err", err, "output", out)
+	}
+	if out, err := run("icacls.exe", logDir(), "/grant", "*S-1-5-32-545:(OI)(CI)(RX)", "/T", "/C", "/Q"); err != nil {
+		log.Warn("couldn't let users read the logs", "err", err, "output", out)
+	}
 	var current *Config
 	var cur Config
 	if loadJSON(configPath(), &cur) == nil {

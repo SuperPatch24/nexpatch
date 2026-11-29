@@ -68,7 +68,7 @@ func (a *agentCtx) buildReport(forceFull bool) (Report, bool, string) {
 	hash := InventoryHash(apps, results)
 	full := forceFull || NeedsFull(a.state, hash, now)
 	r := Report{Schema: ReportSchema, Kind: "heartbeat", SentAt: now.Format(time.RFC3339), Run: a.log.run, Device: d, Health: h,
-		Agent: AgentInfo{Version: AgentVersion, QueueSize: len(a.queue.Items()), RecentErrors: a.state.RecentErrors}}
+		Agent: AgentInfo{Version: AgentVersion, QueueSize: len(a.queue.Items()), RecentErrors: a.state.RecentErrors, RecentLog: TailLog(logDir(), 40, 48*time.Hour, time.Now())}}
 	if st, err := os.Stat(a.log.path(0)); err == nil {
 		r.Agent.LogBytes = st.Size()
 	}

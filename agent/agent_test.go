@@ -323,3 +323,27 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatal("state should be saved with the error")
 	}
 }
+
+func TestTailLog(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	line := func(at time.Time, lv, msg string, extra string) string {
+		return `{"time":"` + at.Format(time.RFC3339Nano) + `","level":"` + lv + `","msg":"` + msg + `","run":"r1","version":"1.1.0"` + extra + `}`
+	}
+	old := filepath.Join(dir, "agent.1.log")
+	cur := filepath.Join(dir, "agent.log")
+	os.WriteFile(old, []byte(line(now.Add(-72*time.Hour), "info", "too old", "")+"\n"+line(now.Add(-3*time.Hour), "warn", "older file", `,"err":"x"`)+"\n"), 0o600)
+	os.Chtimes(old, now.Add(-3*time.Hour), now.Add(-3*time.Hour))
+	os.WriteFile(cur, []byte("not json\n"+line(now.Add(-time.Hour), "error", "report failed", `,"err":"HTTP 503","retryInMinutes":15`)+"\n"+line(now.Add(-time.Minute), "info", "report sent", `,"apps":212`)+"\n"), 0o600)
+	os.Chtimes(cur, now, now)
+	got := TailLog(dir, 40, 48*time.Hour, now)
+	if len(got) != 3 || got[0].Msg != "older file" || got[2].Msg != "report sent" {
+		t.Fatalf("unexpected lines: %+v", got)
+	}
+	if got[1].Level != "error" || got[1].Detail != "err=HTTP 503 retryInMinutes=15" {
+		t.Fatalf("detail not kept: %+v", got[1])
+	}
+	if two := TailLog(dir, 2, 48*time.Hour, now); len(two) != 2 || two[0].Msg != "report failed" {
+		t.Fatalf("limit not applied: %+v", two)
+	}
+}

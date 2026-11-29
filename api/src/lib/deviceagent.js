@@ -16,7 +16,9 @@ export function cleanReport(b = {}) {
   const r = {
     kind, sentAt: iso(b.sentAt) || new Date().toISOString(),
     agent: { version: str(ag.version, 20), queueSize: int(ag.queueSize, 0, 1000), logBytes: int(ag.logBytes, 0),
-      recentErrors: (Array.isArray(ag.recentErrors) ? ag.recentErrors : []).slice(-10).map(e => ({ at: iso(e?.at), msg: str(e?.msg, 300) })) },
+      recentErrors: (Array.isArray(ag.recentErrors) ? ag.recentErrors : []).slice(-10).map(e => ({ at: iso(e?.at), msg: str(e?.msg, 300) })),
+      recentLog: (Array.isArray(ag.recentLog) ? ag.recentLog : []).slice(-40).map(e => ({ at: iso(e?.at), level: ['debug', 'info', 'warn', 'error'].includes(e?.level) ? e.level : 'info',
+        msg: str(e?.msg, 200), detail: str(e?.detail, 300) })).filter(e => e.msg) },
     device: { name: str(d.name, 100), intuneDeviceId: isGuid(d.intuneDeviceId) ? String(d.intuneDeviceId).toLowerCase() : '',
       manufacturer: str(d.manufacturer, 100), model: str(d.model, 100), uptimeHours: int(d.uptimeHours, 0, 100000), rebootPending: d.rebootPending === true,
       diskFreeGB: int(d.diskFreeGB, 0, 1e6), diskTotalGB: int(d.diskTotalGB, 0, 1e6),
@@ -158,4 +160,37 @@ export function agentConfig({ tenantId, key, endpoint }) {
   const e = String(endpoint || '');
   if (!isGuid(tenantId) || !key || !/^https:\/\//.test(e)) throw new Error('Agent configuration is incomplete.');
   return JSON.stringify({ endpoint: e.endsWith('/') ? e : e + '/', tenantId, enrollKey: key, logLevel: 'info' }, null, 2);
+}
+
+// Installed apps reported by the device agent, counted like Intune's inventory: one row per app name and version,
+// counting each device once. Only active devices whose last full report is recent enough are counted.
+export function agentInventory(rows, { now = Date.now(), maxAgeDays = 7 } = {}) {
+  const counts = new Map(); let devices = 0;
+  for (const r of rows) {
+    if (r.status === 'revoked' || !r.lastFullAt || now - Date.parse(r.lastFullAt) > maxAgeDays * 864e5) continue;
+    devices++;
+    const seen = new Set();
+    for (const a of r.apps || []) {
+      if (!a?.name) continue;
+      const k = a.name.toLowerCase() + '\u0000' + String(a.version || '');
+      if (seen.has(k)) continue; seen.add(k);
+      const c = counts.get(k) || { displayName: a.name, publisher: a.publisher || '', version: String(a.version || ''), deviceCount: 0 };
+      c.deviceCount++; counts.set(k, c);
+    }
+  }
+  return { apps: [...counts.values()], devices };
+}
+
+// Combines Intune's discovered apps with the agent's. Intune only gives totals per version, so a device can't be
+// matched across both; the higher of the two counts is used, which never counts a device twice. Intune refreshes
+// discovered apps slowly (often weekly), so the agent fills in apps Intune hasn't seen yet.
+export function mergeInventory(intune, agent) {
+  const out = new Map();
+  for (const r of intune) out.set(String(r.displayName).toLowerCase() + '\u0000' + String(r.version || ''), { ...r, deviceCount: Number(r.deviceCount) || 0, source: 'intune' });
+  for (const a of agent) {
+    const k = a.displayName.toLowerCase() + '\u0000' + a.version, cur = out.get(k);
+    if (!cur) out.set(k, { ...a, source: 'agent' });
+    else { cur.source = 'both'; if (a.deviceCount > cur.deviceCount) cur.deviceCount = a.deviceCount; if (!cur.publisher) cur.publisher = a.publisher; }
+  }
+  return [...out.values()];
 }

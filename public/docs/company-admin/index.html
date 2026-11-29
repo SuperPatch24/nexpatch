@@ -176,6 +176,14 @@
       <tr><td>No report in 2 days</td><td>The device hasn't checked in.</td><td>Check the device is on and online, and that the agent is still installed.</td></tr>
     </tbody>
   </table></div>
+  <h3>How often devices report</h3>
+  <ul>
+    <li>A check-in every hour, and when the device starts.</li>
+    <li>The full list of installed apps whenever it changes, and at least once a day. These lists also fill in the Apps pages for apps Intune hasn't discovered yet.</li>
+    <li>If a report fails, the agent tries again after 5 minutes, then 15, and keeps up to 20 reports until it can send them.</li>
+  </ul>
+  <h3>Read a device's log</h3>
+  <p>Click a device in the <b>Devices</b> tab. <b>Agent log</b> shows its newest 40 log lines from the last 48 hours, and <b>Recent agent errors</b> lists its latest errors. On the device itself the logs are in <code>C:\ProgramData\NexpatchOnline\Agent\logs</code>, and anyone signed in to that PC can open them (agent version 1.1.0 or later). After an update, click <span class="ui">Publish to Intune</span> again so devices get the new version.</p>
 </section>
 
 <section id="users">

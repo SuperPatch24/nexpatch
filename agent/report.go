@@ -65,6 +65,7 @@ type AgentInfo struct {
 	Version      string     `json:"version"`
 	QueueSize    int        `json:"queueSize"`
 	RecentErrors []ErrEntry `json:"recentErrors,omitempty"`
+	RecentLog    []LogLine  `json:"recentLog,omitempty"` // newest log lines, so admins can read them in the portal
 	LogBytes     int64      `json:"logBytes,omitempty"`
 }
 

@@ -4,6 +4,16 @@ import { getTenant, getInventory, audit } from '../lib/store.js';
 import { syncInventory } from '../lib/inventory.js';
 import { planStatus } from '../lib/plan.js';
 import { featureOn, featureMessage } from '../lib/tenantsettings.js';
+import { listRows } from '../lib/store.js';
+import { agentInventory, mergeInventory, fromChunks } from '../lib/deviceagent.js';
+
+// Intune's discovered apps plus what the device agent reported in the last 7 days.
+async function combinedInventory(tenantId) {
+  const intune = await getInventory(tenantId);
+  let agent = { apps: [], devices: 0 };
+  try { agent = agentInventory((await listRows('AgentDevices', tenantId, 5000)).map(r => ({ status: r.status, lastFullAt: r.lastFullAt, apps: fromChunks(r, 'apps') || [] }))); } catch { /* agent data is optional */ }
+  return { apps: mergeInventory(intune, agent.apps), agentDevices: agent.devices };
+}
 
 async function requireActive(tenantId) {
   const t = await getTenant(tenantId);
@@ -18,7 +28,7 @@ app.http('inventoryGet', {
   route: 'inventory',
   handler: withUser(async (_req, _ctx, user) => {
     const t = await requireActive(user.tenantId);
-    return { syncedAt: t.lastSyncAt || null, apps: await getInventory(user.tenantId) };
+    return { syncedAt: t.lastSyncAt || null, ...(await combinedInventory(user.tenantId)) };
   }, 'viewer')
 });
 
@@ -36,6 +46,6 @@ app.http('inventorySync', {
     }
     const result = await syncInventory(user.tenantId, 'manual');
     await audit(user.tenantId, user.email || user.userId, 'synced inventory', `${result.count} app versions`);
-    return { ...result, apps: await getInventory(user.tenantId) };
+    return { ...result, ...(await combinedInventory(user.tenantId)) };
   }, 'admin')
 });

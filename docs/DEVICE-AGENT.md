@@ -26,6 +26,18 @@ the exe from `https://nexpatchonline.com/agent/nexpatch-agent.exe`, put both in 
 | `... uninstall` | Remove the agent, its task and data |
 
 Logs: `C:\ProgramData\NexpatchOnline\Agent\logs\agent.log` (one JSON line per event, 5 files of 5 MB kept).
+From version 1.1.0 anyone signed in to the PC can open the logs (no admin password needed); the token and enrollment
+key stay in admin-only files. Each report also sends the newest 40 log lines from the last 48 hours, shown under
+**Agent log** when you open a device on the Device agent page.
+
+## How often it reports
+
+- A check-in every hour (health, winget, results of NexpatchOnline installs). The task also runs at startup.
+- The full list of installed apps when it changes, and at least once a day.
+- If a report fails: retry after 5 minutes, then 15, and up to 20 reports are kept offline until it can send them.
+
+The agent's app lists also feed the Apps pages: for each app and version the higher of Intune's count and the agent's
+count is used, so apps Intune hasn't discovered yet (Intune refreshes discovered apps slowly) still show.
 
 ## How it is secured
 - Enrollment uses a key inside the Intune package (valid 1 year; republishing makes a new one). A device can only

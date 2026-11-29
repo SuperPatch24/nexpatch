@@ -1140,7 +1140,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 
     <section class="view" id="view-agent" aria-labelledby="agTitle">
       <h1 id="agTitle">Device agent</h1>
-      <p class="lede">A small program on each Windows device that reports what is installed, whether winget can run, and the result of every NexpatchOnline install. Intune installs it for you.</p>
+      <p class="lede">A small program on each Windows device that reports what is installed, whether winget can run, and the result of every NexpatchOnline install. Intune installs it for you. Devices check in every hour and send their full app list when it changes, or at least once a day. Its app lists also fill in the Apps pages where Intune hasn’t discovered an app yet.</p>
       <div id="agNote"></div>
       <div id="agBody">
         <div class="stats" id="agStats"></div>
@@ -2544,7 +2544,7 @@ async function activateTenant(){
 }
 async function syncNow(){
   if(SERVER.busy) return; SERVER.busy=true; route();
-  try{ const r=await api('/inventory/sync','POST'); applyInventory(r.apps||[]); SERVER.me=await api('/me'); toast('Synced '+r.count+' app versions from Intune'); }
+  try{ const r=await api('/inventory/sync','POST'); applyInventory(r.apps||[]); SERVER.me=await api('/me'); toast('Synced '+r.count+' app versions from Intune'+(r.agentDevices?', plus the device agent on '+r.agentDevices+' device'+(r.agentDevices===1?'':'s'):'')); }
   catch(e){ toast(e.message); }
   finally{ SERVER.busy=false; route(); }
 }
@@ -3655,12 +3655,13 @@ async function openAgDevice(id){ const body=$('#agDlgBody'); body.innerHTML='<p>
   try{ const d=(await api('/agent/devices/'+encodeURIComponent(id))).device; AG.open=d; const dv=d.device||{}, h=d.health||{}, w=h.winget||{}, vc=h.vcRuntime||{};
     $('#agDlgTitle').textContent=d.name||'Device';
     const kv=[['Status',AG_STATE[d.state][1]],['Windows',agWin(dv.os)],['Model',[dv.manufacturer,dv.model].filter(Boolean).join(' ')],['Disk',dv.diskTotalGB?dv.diskFreeGB+' GB free of '+dv.diskTotalGB+' GB':''],['Uptime',dv.uptimeHours!=null?dv.uptimeHours+' hours':''],['Restart pending',dv.rebootPending?'Yes':'No'],['winget',w.ok?'Works ('+(w.version||'')+')':(w.error||'Not checked')],['Visual C++ runtime',vc.dlls?'Present'+(vc.version?' ('+vc.version+')':''):'Missing'],['Agent',d.agentVersion],['Last report',d.lastSeenAt?new Date(d.lastSeenAt).toLocaleString():'Never'],['Full app list',d.lastFullAt?new Date(d.lastFullAt).toLocaleString():'Never'],['Intune device ID',d.intuneDeviceId]];
-    const res=(d.results||[]), apps=(d.apps||[]), errs=((d.agent||{}).recentErrors||[]);
+    const res=(d.results||[]), apps=(d.apps||[]), errs=((d.agent||{}).recentErrors||[]), logs=((d.agent||{}).recentLog||[]);
     body.innerHTML='<div class="ag-kv">'+kv.filter(x=>x[1]).map(x=>'<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('')+'</div>'
       +((d.issues||[]).length?'<div class="note"><b>Needs attention</b><ul class="ag-issues">'+d.issues.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>':'')
       +'<h3 style="margin:18px 0 8px">NexpatchOnline installs</h3><div class="table-wrap"><table class="compact">'+thead(['App','Action','Result','Exit code','When'])+'<tbody>'+(res.length?res.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.action)+'</td><td><span class="pill '+(x.status==='ok'?'p-cur':x.status==='retry'?'p-upd':'p-vuln')+'">'+esc(x.text)+'</span></td><td class="small">'+x.exitCode+'</td><td>'+esc(x.at?new Date(x.at).toLocaleString():'')+'</td></tr>').join(''):emptyRow(5,'No installs reported yet.'))+'</tbody></table></div>'
       +'<h3 style="margin:18px 0 8px">Installed apps ('+apps.length+')</h3><input type="search" id="agAppFilter" placeholder="Filter apps" aria-label="Filter apps" style="width:100%;margin-bottom:8px"><div class="table-wrap" style="max-height:340px;overflow:auto"><table class="compact" id="agAppTable"></table></div>'
-      +(errs.length?'<h3 style="margin:18px 0 8px">Recent agent errors</h3><ul class="small" style="padding-left:18px">'+errs.slice().reverse().map(x=>'<li>'+esc((x.at?new Date(x.at).toLocaleString()+': ':'')+x.msg)+'</li>').join('')+'</ul>':'');
+      +(errs.length?'<h3 style="margin:18px 0 8px">Recent agent errors</h3><ul class="small" style="padding-left:18px">'+errs.slice().reverse().map(x=>'<li>'+esc((x.at?new Date(x.at).toLocaleString()+': ':'')+x.msg)+'</li>').join('')+'</ul>':'')
+      +'<h3 style="margin:18px 0 8px">Agent log</h3>'+(logs.length?'<p class="small" style="margin:0 0 8px">The newest '+logs.length+' lines from the last 48 hours, newest first. On the device they are in C:\\ProgramData\\NexpatchOnline\\Agent\\logs, which anyone signed in to that PC can open.</p><div class="table-wrap" style="max-height:340px;overflow:auto"><table class="compact ag-log">'+thead(['Time','Level','Message'])+'<tbody>'+logs.slice().reverse().map(x=>'<tr><td class="small" style="white-space:nowrap">'+esc(x.at?new Date(x.at).toLocaleString():'')+'</td><td><span class="pill '+(x.level==='error'?'p-vuln':x.level==='warn'?'p-upd':'p-neutral')+'">'+esc(x.level)+'</span></td><td>'+esc(x.msg)+(x.detail?'<div class="small" style="word-break:break-word">'+esc(x.detail)+'</div>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">This device hasn’t sent log lines yet. Agent version 1.1.0 or later sends them with every report. Publish the agent again from this page to update devices.</p>');
     const drawApps=()=>{ const q=$('#agAppFilter').value.trim().toLowerCase(); const list=apps.filter(a=>!q||(a.name+' '+a.publisher).toLowerCase().includes(q));
       $('#agAppTable').innerHTML=thead(['App','Version','Publisher','Scope'])+'<tbody>'+(list.length?list.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.version)+'</td><td class="small">'+esc(a.publisher)+'</td><td class="small">'+esc(a.scope==='user'?'User':'Machine')+(a.arch==='x86'?', 32-bit':'')+'</td></tr>').join(''):emptyRow(4,'No apps.'))+'</tbody>'; };
     $('#agAppFilter').addEventListener('input',drawApps); drawApps();

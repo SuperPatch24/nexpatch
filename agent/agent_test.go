@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -345,5 +347,50 @@ func TestTailLog(t *testing.T) {
 	}
 	if two := TailLog(dir, 2, 48*time.Hour, now); len(two) != 2 || two[0].Msg != "report failed" {
 		t.Fatalf("limit not applied: %+v", two)
+	}
+}
+
+func ciXML(id int, rec int64, activity, user string, data map[string]string) string {
+	var b strings.Builder
+	b.WriteString(`<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-CodeIntegrity'/>`)
+	b.WriteString(`<EventID>` + strconv.Itoa(id) + `</EventID><TimeCreated SystemTime='2026-11-28T10:00:0` + strconv.Itoa(int(rec%10)) + `.1234567Z'/>`)
+	b.WriteString(`<EventRecordID>` + strconv.FormatInt(rec, 10) + `</EventRecordID><Correlation ActivityID='` + activity + `'/><Security UserID='` + user + `'/></System><EventData>`)
+	keys := make([]string, 0, len(data))
+	for k := range data {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		b.WriteString(`<Data Name='` + k + `'>` + data[k] + `</Data>`)
+	}
+	b.WriteString(`</EventData></Event>`)
+	return b.String()
+}
+
+func TestParseAcEvents(t *testing.T) {
+	drives := map[string]string{`\Device\HarddiskVolume3`: "C:"}
+	xmls := []string{
+		ciXML(3089, 12, "{AAA}", "S-1-5-21-1", map[string]string{"PublisherName": "Contoso Ltd", "IssuerName": "Contoso CA", "IssuerTBSHash": "ABCD"}),
+		ciXML(3077, 11, "{aaa}", "S-1-5-21-1", map[string]string{"File Name": `\Device\HarddiskVolume3\Users\ana\Downloads\tool.exe`, "Process Name": `\Device\HarddiskVolume3\Windows\explorer.exe`, "PolicyName": "NexpatchOnline base policy", "SHA256 Hash": "FF00", "SHA1 Hash": "AA11"}),
+		ciXML(3076, 13, "{BBB}", "", map[string]string{"File Name": `\Device\HarddiskVolume9\x.dll`}),
+		ciXML(3076, 14, "{CCC}", "", map[string]string{"File Name": ""}),
+		"not xml",
+	}
+	ev, last := ParseAcEvents(xmls, drives, func(s string) string { return `CONTOSO\ana` }, 10)
+	if last != 14 || len(ev) != 2 {
+		t.Fatalf("got %d events, last %d: %+v", len(ev), last, ev)
+	}
+	b := ev[0]
+	if b.Action != "blocked" || b.Path != `C:\Users\ana\Downloads\tool.exe` || b.Process != `C:\Windows\explorer.exe` || b.Publisher != "Contoso Ltd" || b.IssuerTbs != "ABCD" || b.User != `CONTOSO\ana` || b.SHA256 != "FF00" || b.Policy != "NexpatchOnline base policy" {
+		t.Fatalf("blocked event not parsed: %+v", b)
+	}
+	if ev[1].Action != "audited" || ev[1].Path != `\Device\HarddiskVolume9\x.dll` || ev[1].User != "" {
+		t.Fatalf("audit event: %+v", ev[1])
+	}
+	if one, l := ParseAcEvents(xmls, drives, nil, 1); len(one) != 1 || l != 12 {
+		t.Fatalf("limit should stop at the first event and continue after it: %d %d", len(one), l)
+	}
+	if !strings.Contains(AcQuery(0), "604800000") || !strings.Contains(AcQuery(42), "EventRecordID > 42") {
+		t.Fatal("query")
 	}
 }

@@ -40,6 +40,6 @@ test('wiring: inventory routes include the agent, and the release matches agent 
   const inv = readFileSync(new URL('../src/functions/inventory.js', import.meta.url), 'utf8');
   assert.equal((inv.match(/await combinedInventory\(user\.tenantId\)/g) || []).length, 2);
   const rel = readFileSync(new URL('../src/lib/agentrelease.js', import.meta.url), 'utf8');
-  assert.match(rel, /version: '1\.1\.0'/);
-  assert.match(readFileSync(new URL('../../agent/main.go', import.meta.url), 'utf8'), /AgentVersion = "1\.1\.0"/);
+  assert.match(rel, /version: '1\.2\.0'/);
+  assert.match(readFileSync(new URL('../../agent/main.go', import.meta.url), 'utf8'), /AgentVersion = "1\.2\.0"/);
 });

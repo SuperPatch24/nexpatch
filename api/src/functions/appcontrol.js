@@ -43,7 +43,7 @@ app.http('acSettingsPut', { methods: ['PUT'], authLevel: 'anonymous', route: 'ap
     await activeTenant(user.tenantId);
     const { source, basePolicyId } = await readJson(req);
     const fields = {};
-    if (source !== undefined) { if (!['defender', 'collector'].includes(source)) throw new HttpError(400, 'Choose Microsoft Defender or the NexpatchOnline collector.'); fields.acSource = source; }
+    if (source !== undefined) { if (!['agent', 'defender', 'collector'].includes(source)) throw new HttpError(400, 'Choose the device agent, Microsoft Defender or the collector script.'); fields.acSource = source; }
     if (basePolicyId !== undefined) {
       if (basePolicyId && !GUID.test(basePolicyId)) throw new HttpError(400, 'The base policy ID should look like {12345678-1234-1234-1234-123456789ABC}.');
       fields.acBasePolicyId = basePolicyId ? `{${basePolicyId.replace(/[{}]/g, '').toUpperCase()}}` : '';
@@ -164,6 +164,11 @@ app.http('acCheck', { methods: ['POST'], authLevel: 'anonymous', route: 'appcont
         return { ok: false, message: why.message, code: why.code, switchTo: why.needsCollector ? 'collector' : undefined };
       }
     }
+    if (t.acSource === 'agent') {
+      const n = (await listRows('AgentDevices', user.tenantId, 5000)).filter(r => r.status !== 'revoked' && r.lastSeenAt && Date.now() - Date.parse(r.lastSeenAt) < 2 * 864e5).length;
+      if (!n) return { ok: false, message: 'No device agent has reported in the last 2 days. Publish the device agent to Intune on the Device agent page.' };
+      return { ok: true, message: `${n} device${n === 1 ? '' : 's'} with the device agent reported in the last 2 days. ${t.acAgentEventsAt ? 'Last App Control events received ' + t.acAgentEventsAt + '.' : 'No App Control blocks or audits yet: devices send them within an hour of App Control logging one.'}` };
+    }
     if (t.acSource === 'collector') return { ok: !!t.acLastIngestAt, message: t.acLastIngestAt ? `Last events received ${t.acLastIngestAt}.` : 'No devices have sent events yet. Deploy the installer script with Intune.' };
     return { ok: false, message: 'Choose an event source first.' };
   }, 'admin') });
@@ -220,7 +225,8 @@ app.timer('appControlPoll', { schedule: '0 */15 * * * *',
 // ---- Base policy: build and deploy to Intune without any XML download ----
 import { buildBasePolicy } from '../lib/basepolicy.js';
 import { planStatus } from '../lib/plan.js';
-import { deployAcPolicy } from '../lib/acdeploy.js';
+import { deployAcPolicy, getAcPolicy, listAcPolicies } from '../lib/acdeploy.js';
+import { parsePolicy, bumpVersion, sizeCheck, policyBytes } from '../lib/acpolicy.js';
 
 // Turns ids and names into real Entra groups ({ id, name }). Unknown ones stop the deploy with a clear message.
 async function resolveGroups(tid, list) {
@@ -259,18 +265,29 @@ app.http('acBaseDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
     const groups = await resolveGroups(user.tenantId, cfg.groups);
     if (!groups.length && !cfg.allDevices && cfg.noAssignment !== true) throw new HttpError(400, 'Choose at least one group (or All devices) to deploy to. Without one, the policy reaches no device.');
     const groupIds = groups.map(g => g.id);
-    // Keep the same policy ID across updates, and bump the version each deploy.
-    const version = `10.0.0.${Number(t.acBaseVersion || 0) + 1}`;
+    // Edit keeps the policy's ID and raises its version; Add creates a new policy with a new ID.
+    let editing = null;
+    if (cfg.intuneId) {
+      editing = await getAcPolicy(user.tenantId, String(cfg.intuneId)).catch(() => null);
+      if (!editing || editing.kind !== 'base') throw new HttpError(404, 'That base policy is no longer in Intune. Refresh the list.');
+    } else {
+      const name = String(cfg.name || 'NexpatchOnline base policy').trim().toLowerCase();
+      if ((await listAcPolicies(user.tenantId, 'base').catch(() => [])).some(p => p.name.toLowerCase() === name)) throw new HttpError(409, `A base policy named "${cfg.name || 'NexpatchOnline base policy'}" is already in Intune. Choose another name, or use Edit on it.`);
+    }
+    const prev = editing ? parsePolicy(editing.xml) : null;
+    const version = prev?.version ? bumpVersion(prev.version) : '10.0.0.1';
     let built;
     try { built = await buildBasePolicy({
       base: cfg.base === 'DefaultWindows' ? 'DefaultWindows' : 'AllowMicrosoft',
       mode: cfg.mode === 'enforce' ? 'enforce' : 'audit',
       managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false,
-      name: cfg.name || 'NexpatchOnline base policy', pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [], policyId: t.acBasePolicyId || null, version
+      name: cfg.name || 'NexpatchOnline base policy', pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [], policyId: prev?.policyId || null, version
     }); } catch (err) { throw new HttpError(400, err.message); }
+    if (!sizeCheck(policyBytes(built.xml)).ok) throw new HttpError(413, sizeCheck(policyBytes(built.xml)).message);
     const { xml, policyId } = built;
     const log = [];
-    await deployAcPolicy(user.tenantId, { name: cfg.name || 'NexpatchOnline base policy', xml, kind: 'base', groupIds, allDevices: !!cfg.allDevices, log: m => log.push(m) });
+    const dep = await deployAcPolicy(user.tenantId, { name: cfg.name || 'NexpatchOnline base policy', xml, kind: 'base', groupIds, allDevices: !!cfg.allDevices, intuneId: editing?.intuneId || null, log: m => log.push(m) });
+    await putRow('AcPolicyConfigs', user.tenantId, dep.policyId, { kind: 'base', config: JSON.stringify({ ...cfg, intuneId: undefined, groups }).slice(0, 30000), savedAt: new Date().toISOString() });
     await saveTenant(user.tenantId, { acBasePolicyId: policyId, acBaseConfig: JSON.stringify({ base: cfg.base, mode: cfg.mode, managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false, name: cfg.name, groups, allDevices: !!cfg.allDevices, pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [] }),
       acBaseVersion: Number(t.acBaseVersion || 0) + 1, acBaseMode: cfg.mode, acBaseDeployedAt: new Date().toISOString() });
     await audit(user.tenantId, user.email || user.userId, 'deployed base policy', `${cfg.mode} mode to ${groups.map(g => g.name).join(', ') || ''}${cfg.allDevices ? (groups.length ? ', ' : '') + 'All devices' : ''}`);
@@ -296,3 +313,12 @@ app.http('acSuppDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
     await audit(user.tenantId, user.email || user.userId, 'deployed supplemental policy', groups.map(g => g.name).join(', ') + (allDevices ? (groups.length ? ', ' : '') + 'All devices' : ''));
     return { log, groups, allDevices };
   }, 'admin') });
+
+// GET /api/appcontrol/base/{intuneId}/config – the wizard settings a NexpatchOnline-built base policy was deployed with.
+app.http('acBaseConfig', { methods: ['GET'], authLevel: 'anonymous', route: 'appcontrol/base/{intuneId}/config',
+  handler: withUser(async (req, _c, user) => {
+    await activeTenant(user.tenantId);
+    const row = await getRow('AcPolicyConfigs', user.tenantId, String(req.params.intuneId || ''));
+    if (!row) throw new HttpError(404, 'This policy wasn\u2019t built in NexpatchOnline, so there are no wizard settings to edit.');
+    return { intuneId: row.rowKey, config: JSON.parse(row.config || '{}'), savedAt: row.savedAt };
+  }, 'viewer') });

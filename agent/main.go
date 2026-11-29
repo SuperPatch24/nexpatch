@@ -21,7 +21,7 @@ import (
 )
 
 // AgentVersion is reported to NexpatchOnline and written to the registry for Intune's detection rule.
-const AgentVersion = "1.1.0"
+const AgentVersion = "1.2.0"
 
 func main() {
 	cmd := "help"

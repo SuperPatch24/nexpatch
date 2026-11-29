@@ -58,7 +58,7 @@ func (a *agentCtx) ensureEnrolled(d Device) error {
 }
 
 // buildReport collects everything. full=false gives a heartbeat without the app list.
-func (a *agentCtx) buildReport(forceFull bool) (Report, bool, string) {
+func (a *agentCtx) buildReport(forceFull bool) (Report, bool, string, int64) {
 	now := time.Now().UTC()
 	d := collectDevice()
 	a.log.SetDevice(d.Name)
@@ -75,7 +75,9 @@ func (a *agentCtx) buildReport(forceFull bool) (Report, bool, string) {
 	if full {
 		r.Kind, r.Apps, r.Results = "full", apps, results
 	}
-	return r, full, hash
+	ev, acLast := collectAcEvents(a.state.AcLastRecord)
+	r.AcEvents = ev
+	return r, full, hash, acLast
 }
 
 // cycle runs one collect-and-send. It returns how long to wait before the next one.
@@ -84,7 +86,7 @@ func (a *agentCtx) cycle(forceFull bool) (time.Duration, error) {
 	if a.state.Revoked {
 		return 6 * time.Hour, errors.New("an administrator revoked this device in NexpatchOnline; reinstall the agent to enroll again")
 	}
-	r, full, hash := a.buildReport(forceFull)
+	r, full, hash, acLast := a.buildReport(forceFull)
 	if err := a.ensureEnrolled(r.Device); err != nil {
 		return a.backoff(err, hb)
 	}
@@ -95,11 +97,16 @@ func (a *agentCtx) cycle(forceFull bool) (time.Duration, error) {
 		if full {
 			if qerr := a.queue.Add(body); qerr == nil {
 				a.log.Warn("report saved to send later", "queued", len(a.queue.Items()))
+				a.state.AcLastRecord = acLast // the saved report carries these App Control events
 			}
 		}
 		return a.backoff(err, hb)
 	}
 	a.state.LastReportAt = r.SentAt
+	if len(r.AcEvents) > 0 {
+		a.log.Info("App Control events sent", "events", len(r.AcEvents))
+	}
+	a.state.AcLastRecord = acLast
 	if full {
 		a.state.LastFullAt, a.state.InventoryHash = r.SentAt, hash
 	}

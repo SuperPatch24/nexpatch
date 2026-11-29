@@ -46,7 +46,7 @@ export function cleanRules(list) {
       out.push({ kind: 'publisher', publisher: String(r.publisher).trim().slice(0, 400), issuer: String(r.issuer || '').trim().slice(0, 400), issuerTbs: tbs, label: String(r.label || r.publisher).slice(0, 200) });
     } else if (r?.kind === 'hash') {
       const h = String(r.sha256 || '').toUpperCase();
-      if (!/^[0-9A-F]{64}$/.test(h)) { errors.push(`Rule ${n}: a file hash must be a SHA-256 hash (64 hexadecimal characters).`); continue; }
+      if (!/^(?:[0-9A-F]{64}|[0-9A-F]{40})$/.test(h)) { errors.push(`Rule ${n}: a file hash must be a SHA-256 hash (64 hexadecimal characters) or SHA-1 (40).`); continue; }
       out.push({ kind: 'hash', sha256: h, label: String(r.label || r.file || 'File').slice(0, 200) });
     } else if (r?.kind === 'path') {
       const p = String(r.path || '').trim();

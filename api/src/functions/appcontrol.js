@@ -224,6 +224,7 @@ app.timer('appControlPoll', { schedule: '0 */15 * * * *',
 
 // ---- Base policy: build and deploy to Intune without any XML download ----
 import { buildBasePolicy } from '../lib/basepolicy.js';
+import { allowAgentForBase } from '../lib/agentallow.js';
 import { planStatus } from '../lib/plan.js';
 import { deployAcPolicy, getAcPolicy, listAcPolicies } from '../lib/acdeploy.js';
 import { parsePolicy, bumpVersion, sizeCheck, policyBytes } from '../lib/acpolicy.js';
@@ -287,8 +288,15 @@ app.http('acBaseDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
     const { xml, policyId } = built;
     const log = [];
     const dep = await deployAcPolicy(user.tenantId, { name: cfg.name || 'NexpatchOnline base policy', xml, kind: 'base', groupIds, allDevices: !!cfg.allDevices, intuneId: editing?.intuneId || null, log: m => log.push(m) });
+    // Keep the NexpatchOnline agent running under this policy (unless turned off in the wizard).
+    if (cfg.allowAgent !== false) {
+      try {
+        const r = await allowAgentForBase(user.tenantId, { name: cfg.name || 'NexpatchOnline base policy', xml, groupIds, allDevices: !!cfg.allDevices }, m => log.push(`Agent allow policy: ${m}`));
+        log.push(r.already ? 'The NexpatchOnline agent is already allowed' : r.done ? `The NexpatchOnline agent is allowed by "${r.supplemental}"` : `Couldn’t allow the NexpatchOnline agent: ${r.reason}`);
+      } catch (err) { log.push(`Couldn’t allow the NexpatchOnline agent: ${String(err.message || err).slice(0, 200)}. Use "Allow the agent" on the Base policy tab.`); }
+    }
     await putRow('AcPolicyConfigs', user.tenantId, dep.policyId, { kind: 'base', config: JSON.stringify({ ...cfg, intuneId: undefined, groups }).slice(0, 30000), savedAt: new Date().toISOString() });
-    await saveTenant(user.tenantId, { acBasePolicyId: policyId, acBaseConfig: JSON.stringify({ base: cfg.base, mode: cfg.mode, managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false, name: cfg.name, groups, allDevices: !!cfg.allDevices, pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [] }),
+    await saveTenant(user.tenantId, { acBasePolicyId: policyId, acBaseConfig: JSON.stringify({ base: cfg.base, mode: cfg.mode, managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false, allowAgent: cfg.allowAgent !== false, name: cfg.name, groups, allDevices: !!cfg.allDevices, pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [] }),
       acBaseVersion: Number(t.acBaseVersion || 0) + 1, acBaseMode: cfg.mode, acBaseDeployedAt: new Date().toISOString() });
     await audit(user.tenantId, user.email || user.userId, 'deployed base policy', `${cfg.mode} mode to ${groups.map(g => g.name).join(', ') || ''}${cfg.allDevices ? (groups.length ? ', ' : '') + 'All devices' : ''}`);
     return { basePolicyId: policyId, mode: cfg.mode, groups, allDevices: !!cfg.allDevices, log };

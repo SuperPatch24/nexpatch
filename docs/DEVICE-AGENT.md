@@ -10,8 +10,23 @@ runtime problem behind exit code -1073741701), and the result of every NexpatchO
    uploads it, and assigns it as required. Intune installs it within the usual Intune check-in time.
 3. Devices appear on the page after their first report (usually within an hour of installing).
 
-Intune runs `nexpatch-agent.exe install` itself, so no PowerShell is involved. If your App Control base policy trusts
-Intune as a managed installer (the NexpatchOnline default), the agent is allowed automatically.
+Intune runs `nexpatch-agent.exe install` itself, so no PowerShell is involved.
+
+### App Control
+
+The agent isn't signed by Microsoft, so a base policy that trusts only Microsoft-signed code blocks it unless Intune is
+set up as a managed installer (the base policy option **and** Managed installer turned on in the Intune admin center,
+before the agent is installed). To allow it either way, use **Allow the agent** on App Control → Base policy. For each
+base policy it creates or updates a supplemental policy, `NexpatchOnline Agent allow (<base policy name>)`, assigned like
+the base policy, with:
+
+- Authenticode SHA-256 and SHA-1 hash rules for the agent release. These cover the installer Intune runs from
+  `C:\Windows\IMECache`.
+- A folder rule for `%OSDRIVE%\Program Files\NexpatchOnline\Agent\*`, which only administrators can write to.
+
+New base policies built in NexpatchOnline get this automatically, and publishing a new agent version adds its hashes to
+the existing agent allow policies. The hashes are computed from `api/assets/agent/nexpatch-agent.exe` by
+`api/src/lib/peauth.js`.
 
 **Test on one PC first (optional):** press **Test on one PC**. It downloads a `config.json` valid for 7 days. Download
 the exe from `https://nexpatchonline.com/agent/nexpatch-agent.exe`, put both in one folder and run

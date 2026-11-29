@@ -238,6 +238,20 @@
     <li><span class="ui">Add base policy</span> opens the wizard. Start in <b>Audit</b> on a pilot group for at least a week. Each new base policy gets its own policy ID.</li>
     <li><span class="ui">Edit</span> (policies built in NexpatchOnline) reopens the wizard. Deploying keeps the policy ID and raises its version, so devices update it.</li>
   </ul>
+  <h3>Keep the NexpatchOnline agent allowed</h3>
+  <p>The agent is a NexpatchOnline program, not a Microsoft one, so a base policy that trusts only Microsoft-signed apps blocks it, and its installer, unless Intune is set up as a managed installer.</p>
+  <figure><img src="../img/c-ac-agent.png" alt="The NexpatchOnline agent panel on the Base policy tab, with the agent status, the Allow the agent button and the details marked" loading="lazy" style="max-width:820px"><figcaption>Base policy tab: whether each base policy allows the agent.</figcaption></figure>
+  <ol class="steps">
+    <li>Each base policy shows <b>Allowed</b>, <b>Blocked</b> (Enforce) or <b>Would be blocked</b> (Audit).</li>
+    <li>Click <span class="ui">Allow the agent</span>. For each base policy that needs it, NexpatchOnline creates a supplemental policy named <b>NexpatchOnline Agent allow (base policy name)</b>, assigned to the same groups.</li>
+    <li>It contains the agent's file hashes (they cover the installer Intune runs from its download cache) and the folder <code>%OSDRIVE%\Program Files\NexpatchOnline\Agent\*</code>, which only administrators can write to.</li>
+  </ol>
+  <ul>
+    <li>New base policies built in NexpatchOnline get this automatically: <b>The NexpatchOnline agent</b> is ticked under <b>Also trust</b>.</li>
+    <li>When you publish a new agent version, its hashes are added to these policies.</li>
+    <li>Devices pick up the change at their next Intune check-in. Then publish the agent again from <a href="#agent">Device agent</a>, or sync the devices, so the blocked install is retried.</li>
+    <li>Also turn on <b>Managed installer</b> in the Intune admin center (Endpoint security, App Control for Business, Managed installer). With it, everything Intune installs is trusted. It only covers apps installed after it is turned on.</li>
+  </ul>
   <h3>Supplemental policies</h3>
   <figure><img src="../img/c-ac-supp-wizard.png" alt="Add supplemental policy wizard with the size check" loading="lazy" style="max-width:820px"><figcaption>Supplemental policy tab → Add supplemental policy.</figcaption></figure>
   <ol class="steps plain">

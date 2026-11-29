@@ -236,7 +236,8 @@
   <ul>
     <li>The list shows every App Control base policy in Intune: mode, rules, size, groups and when it changed.</li>
     <li><span class="ui">Add base policy</span> opens the wizard. Start in <b>Audit</b> on a pilot group for at least a week. Each new base policy gets its own policy ID.</li>
-    <li><span class="ui">Edit</span> (policies built in NexpatchOnline) reopens the wizard. Deploying keeps the policy ID and raises its version, so devices update it.</li>
+    <li><span class="ui">Edit</span> reopens the wizard. Deploying keeps the policy ID and raises its version, so devices update it.</li>
+    <li>A policy built outside NexpatchOnline, or before it saved wizard settings, is edited <b>as it is in Intune</b>: all its rules are kept, and you can rename it, change the mode and the options, add folders and change its groups. Deploying also turns on <b>Allow supplemental policies</b>.</li>
   </ul>
   <h3>Keep the NexpatchOnline agent allowed</h3>
   <p>The agent is a NexpatchOnline program, not a Microsoft one, so a base policy that trusts only Microsoft-signed apps blocks it, and its installer, unless Intune is set up as a managed installer.</p>

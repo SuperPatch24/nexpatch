@@ -109,9 +109,11 @@ export function findXml(node) {
   return '';
 }
 
-export async function getAcPolicy(tid, intuneId) {
+export async function getAcPolicy(tid, intuneId, { assignments = false } = {}) {
   const p = await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')`);
   const settings = (await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')/settings`)).value || [];
   const fam = String(p.templateReference?.templateFamily || '');
-  return { intuneId: p.id, name: p.name || '', kind: fam === TEMPLATES.supplemental.family ? 'supplemental' : fam === TEMPLATES.base.family ? 'base' : '', xml: findXml(settings) };
+  const out = { intuneId: p.id, name: p.name || '', description: p.description || '', kind: fam === TEMPLATES.supplemental.family ? 'supplemental' : fam === TEMPLATES.base.family ? 'base' : '', xml: findXml(settings) };
+  if (assignments) out.assignments = (await graph(tid, `${CP}('${encodeURIComponent(intuneId)}')/assignments`).catch(() => ({ value: [] }))).value || [];
+  return out;
 }

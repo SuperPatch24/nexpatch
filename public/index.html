@@ -198,6 +198,9 @@ dialog::backdrop{background:rgba(12,20,28,.55)}
 .fix-choice{border:0;padding:0;margin:16px 0 0}.fix-choice legend{font-weight:700;margin-bottom:6px}
 .fix-choice label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
 .fix-choice label:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+#bxwReview .pk-review{grid-template-columns:max-content minmax(0,1fr)}@media (max-width:600px){#bxwReview .pk-review{grid-template-columns:1fr;gap:2px}#bxwReview dd{margin-bottom:8px}}#bxwReview code,.bx-id code{word-break:break-all}
+.bx-id{margin:-6px 0 10px;min-height:1.2em;overflow-wrap:anywhere}.bx-id code{font-size:.85em}
+.bx-file{margin-top:6px}.bx-file summary{cursor:pointer;padding:4px 0}.bx-file pre{max-height:360px;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.45 var(--font-mono);white-space:pre}
 .fix-choice small{display:block;color:var(--muted);margin:2px 0 0 24px}
 .fix-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
 .fix-sum div{padding:10px 12px;border-right:1px solid var(--line)}.fix-sum div:last-child{border-right:0}
@@ -880,6 +883,7 @@ td,th,.sub,code{overflow-wrap:break-word}
     <a href="#automation" data-view="automation">Automation</a>
     <div class="nav-group" data-group="apps"><button type="button" class="nav-h" aria-expanded="true" aria-controls="ng-apps">Apps</button><div class="nav-items" id="ng-apps">
     <a href="#catalog" data-view="catalog">Catalog <span class="count" id="navCount"></span></a>
+    <a href="#browser-extensions" data-view="browser-extensions">Browser extensions</a>
     <a href="#discovery" data-view="discovery">Discovery</a>
     <a href="#deployments" data-view="deployments">Deployments</a>
     <a href="#reports" data-view="reports">App reports</a>
@@ -960,7 +964,7 @@ td,th,.sub,code{overflow-wrap:break-word}
           <button type="button" data-filter="vuln">Vulnerable</button>
           <button type="button" data-filter="auto">Auto-publish</button>
         </div>
-        <button class="btn primary" type="button" id="openPackagingWizard" style="margin-left:auto">Package a new app</button>
+        <a class="btn" href="#browser-extensions" data-view="browser-extensions" style="margin-left:auto">Browser extensions</a><button class="btn primary" type="button" id="openPackagingWizard">Package a new app</button>
         
       </div>
       <div class="table-wrap">
@@ -1028,6 +1032,73 @@ td,th,.sub,code{overflow-wrap:break-word}
     </section>
 
     <!-- DEPLOYMENTS -->
+    <!-- BROWSER EXTENSIONS -->
+    <section class="view" id="view-browser-extensions" aria-labelledby="bxTitle">
+      <h1 id="bxTitle">Browser extensions</h1>
+      <p class="lede">Install a Chrome or Edge extension for everyone, or allow users to install it themselves. NexpatchOnline builds a small Win32 app with install and uninstall scripts that set the browser’s extension policy, and Intune deploys it.</p>
+      <div class="panel" id="bxList">
+        <div class="panel-head"><div><h2>Deployed extensions</h2><p class="small" style="margin:0">Each extension is one Win32 app in Intune, named “Browser extension: …”.</p></div><div class="row"><button class="btn small" type="button" id="bxRefresh">Refresh</button><button class="btn small primary" type="button" id="bxAdd">Deploy a browser extension</button></div></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>Extension</th><th>Browsers</th><th>How</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody id="bxBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+      <div class="panel" id="bxWizard" hidden>
+        <div class="panel-head"><div><h2 id="bxwTitle">Deploy a browser extension</h2><p class="small" style="margin:0" id="bxwSub">Works on Windows devices that are joined to Entra ID or enrolled in Intune.</p></div><button class="btn small" type="button" id="bxwBack">Back to the list</button></div>
+        <ol class="steps acsw">
+          <li><h3>Which browser?</h3>
+            <div class="choice" id="bxwBrowsers">
+              <label><input type="checkbox" value="chrome" id="bxwChrome"> <b>Google Chrome</b><small>Extensions from the Chrome Web Store.</small></label>
+              <label><input type="checkbox" value="edge" id="bxwEdge"> <b>Microsoft Edge</b><small>Extensions from Edge Add-ons, or from the Chrome Web Store.</small></label>
+            </div>
+          </li>
+          <li><h3>Extension ID</h3>
+            <p class="small" style="margin:0 0 8px">Paste the ID or the extension’s store link. The ID is the 32 letters at the end of the link.</p>
+            <div id="bxwChromeWrap" hidden>
+              <label class="field"><span>Chrome Web Store extension ID</span><input type="text" id="bxwChromeId" autocomplete="off" spellcheck="false" placeholder="https://chromewebstore.google.com/detail/…/abcdefghijklmnopabcdefghijklmnop"></label>
+              <p class="small bx-id" id="bxwChromeOk"></p>
+            </div>
+            <div id="bxwEdgeWrap" hidden>
+              <fieldset class="fix-choice" style="margin:0 0 8px"><legend>Where the Edge extension comes from</legend>
+                <label><input type="radio" name="bxwEdgeStore" value="edge" checked> <b>Microsoft Edge Add-ons</b></label>
+                <label><input type="radio" name="bxwEdgeStore" value="chrome"> <b>Chrome Web Store</b><small>Edge can install Chrome Web Store extensions too. When you also chose Chrome, it uses the same ID.</small></label>
+              </fieldset>
+              <label class="field"><span id="bxwEdgeIdLabel">Edge Add-ons extension ID</span><input type="text" id="bxwEdgeId" autocomplete="off" spellcheck="false" placeholder="https://microsoftedge.microsoft.com/addons/detail/…/abcdefghijklmnopabcdefghijklmnop"></label>
+              <p class="small bx-id" id="bxwEdgeOk"></p>
+            </div>
+            <p class="small" id="bxwNoBrowser">Choose a browser first.</p>
+          </li>
+          <li><h3>Install it, or only allow it?</h3>
+            <div class="choice" id="bxwMode">
+              <label><input type="radio" name="bxwmode" value="force"> <b>Install it for everyone</b><small>Adds it to the allowed list and the force-install list. Users can’t turn it off or remove it.</small></label>
+              <label><input type="radio" name="bxwmode" value="allow"> <b>Allow users to install it</b><small>Adds it to the allowed list only. Use this when other extensions are blocked.</small></label>
+            </div>
+          </li>
+          <li><h3>Name and assignment</h3>
+            <label class="field"><span>Name</span><input type="text" id="bxwName" maxlength="100" placeholder="Password manager"></label>
+            <p class="small" style="margin:0 0 8px">The Intune app is called “Browser extension: <span id="bxwNamePrev">…</span>”. Assign it to device groups; start with a pilot group.</p>
+            <label class="field"><span>Groups (type a name and pick it)</span><input type="text" id="bxwGroup" autocomplete="off" placeholder="Pilot devices"></label>
+            <div id="bxwGroupList" class="gpick-list" hidden style="position:static;margin:-10px 0 10px"></div>
+            <div id="bxwChips" style="margin-bottom:10px"></div>
+            <label class="check"><input type="checkbox" id="bxwAllDevices"> <span><b>All devices</b></span></label>
+          </li>
+          <li><h3>Review and deploy</h3>
+            <div id="bxwReview"></div>
+            <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bxwPreview">Show the scripts</button><button class="btn primary" type="button" id="bxwDeploy">Deploy to Intune</button></div>
+            <div id="bxwFiles"></div>
+            <ul class="todo" id="bxwLog" style="margin-top:12px"></ul>
+          </li>
+        </ol>
+      </div>
+      <details class="panel small" style="margin-top:16px"><summary style="cursor:pointer"><b>How it works</b></summary>
+        <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+          <li>The Win32 app holds <code>install.cmd</code>, <code>install.ps1</code>, <code>uninstall.cmd</code> and <code>uninstall.ps1</code>. Intune runs the .cmd file as SYSTEM, and it runs the matching PowerShell script.</li>
+          <li>The install script adds the extension ID to <code>ExtensionInstallAllowlist</code> and, for “Install it for everyone”, adds <code>ID;update URL</code> to <code>ExtensionInstallForcelist</code>, under <code>HKLM\SOFTWARE\Policies\Google\Chrome</code> or <code>HKLM\SOFTWARE\Policies\Microsoft\Edge</code>. Other entries in those lists are kept.</li>
+          <li>A detection script checks the entries are there. If someone removes them, Intune puts them back at its next check.</li>
+          <li><b>Remove from devices</b> assigns the app as Uninstall, which takes the entries out again. A force-installed extension is then removed by the browser.</li>
+          <li>Logs on the device: <code>C:\ProgramData\NexpatchOnline\BrowserExtensions</code>.</li>
+          <li>If an Intune configuration profile already sets the same list, it can replace these entries. Use one or the other for each browser.</li>
+        </ul>
+      </details>
+    </section>
+
     <section class="view" id="view-deployments" aria-labelledby="depTitle">
       <h1 id="depTitle">Deployments</h1>
       <p class="lede">Each published update rolls out ring by ring. Pilot gets it first, then each later ring after its deferral. Devices install before the deadline or are prompted.</p>
@@ -2456,7 +2527,7 @@ function policyScript(){
 }
 
 /* ---------- Router ---------- */
-const VIEWS=['overview','devices','agent','vulnerabilities','catalog','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
+const VIEWS=['overview','devices','agent','vulnerabilities','catalog','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
 let SESSION=null; try{ SESSION=JSON.parse(localStorage.getItem('nexpatch-session')||'null'); }catch(e){}
 function setSession(s){ const before=sessionScope(); SESSION=s; window.__nxSession=s; try{ if(s) localStorage.setItem('nexpatch-session', JSON.stringify(s)); else localStorage.removeItem('nexpatch-session'); }catch(e){} if(sessionScope()!==before) S=load(); }
 function showPublic(p){ $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
@@ -2472,7 +2543,7 @@ function route(){ const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? '
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='catalog') loadPackageDrafts(); if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='catalog') loadPackageDrafts(); if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -3021,6 +3092,7 @@ const GUIDE=(anchor,txt)=>'<p><a href="/docs/company-admin/#'+anchor+'" target="
 const DOCS=[
  {topic:'Getting started',title:'Illustrated company admin guide',body:'<p>The full guide, with a numbered screenshot for every step: connecting, publishing, deployments, vulnerabilities, reports, the device agent, users, IT partners, billing and troubleshooting.</p>'+GUIDE('start','Open the company admin guide')},
  {topic:'Application catalog',title:'Publish to several groups at once (Update only and Install)',body:'<ol><li>Click <b>Publish</b> on an app and choose <b>Assign to groups</b>.</li><li>For each assignment choose a <b>Deployment</b>: <b>Update only</b> patches devices that already have the app; <b>Install</b> installs it on new and existing devices.</li><li>Choose the intent (Required, Available or Uninstall) and the target.</li><li>Click <b>+ Add assignment</b> for more.</li><li>Click <b>Publish to Intune</b>. If you mixed Update only and Install, two apps are created in Intune and published together.</li></ol>'+GUIDE('publish','Step by step with screenshots')},
+ {topic:'Application catalog',title:'Deploy a Chrome or Edge extension',body:'<ol><li>Open <b>Apps</b>, then <b>Browser extensions</b>, and click <b>Deploy a browser extension</b>.</li><li>Tick Chrome, Edge or both, and paste each extension\u2019s store link or ID.</li><li>Choose <b>Install it for everyone</b> or <b>Allow users to install it</b>.</li><li>Name it, pick a pilot group and click <b>Deploy to Intune</b>.</li></ol><p>NexpatchOnline creates a Win32 app with install and uninstall scripts that set the browser\u2019s extension policy. <b>Remove from devices</b> runs the uninstall script.</p>'+GUIDE('browser-extensions','Step by step with screenshots')},
  {topic:'Security',title:'Fix vulnerabilities in one click',body:'<ol><li>Open <b>Vulnerabilities</b>. Known exploited flaws come first.</li><li>Click <b>Fix now</b> on an app.</li><li>Choose <b>Every device that has the app, now</b> or <b>Through my rollout rings</b>, and the install deadline.</li><li>Click <b>Publish the update</b>. It is published as Update only and Required, so it reaches only the devices that have the app.</li></ol>'+GUIDE('vulnerabilities','Step by step with screenshots')},
  {topic:'Reports',title:'Download or print the summary report',body:'<ol><li>Open <b>App reports</b>. The <b>Summary</b> tab opens first.</li><li>Click <b>Download report</b> for a colored file anyone can open, or <b>Print or save as PDF</b>.</li></ol>'+GUIDE('reports','Step by step with screenshots')},
  {topic:'Administration',title:'Give an IT partner (MSP) access',body:'<ol><li>Ask your partner for a code (NXP-XXXX-XXXX-XXXX). It works once, for 7 days.</li><li>Open <b>Company profile</b>, then <b>IT partners</b>.</li><li>Enter the code, choose <b>Manage</b> or <b>View only</b>, and click <b>Give access</b>. Only owners can do this.</li></ol><p>Partners can never change your users, billing or terms. Remove them at any time.</p>'+GUIDE('partners','Step by step with screenshots')},
@@ -3188,6 +3260,102 @@ $('#acswMode').addEventListener('change',acswMode); $('#acswTarget').addEventLis
 $('#acswBase').addEventListener('change',()=>{ $('#acswBaseIdWrap').hidden=$('#acswBase').value!=='__id'; acswDefaultGroups(); });
 $('#acswAll').addEventListener('change',e=>$$('[data-acswkey]').forEach(x=>x.checked=e.target.checked));
 $('#acswCheck').addEventListener('click',()=>acswRun('check')); $('#acswXml').addEventListener('click',()=>acswRun('xml')); $('#acswDeploy').addEventListener('click',()=>acswRun('deploy'));
+/* ---------- Apps > Browser extensions ---------- */
+const BX={list:null, groups:[], editId:null};
+const BX_BROWSER={chrome:'Google Chrome',edge:'Microsoft Edge'};
+const BX_SAMPLE=[{id:'s1',name:'Password manager',mode:'force',targets:[{browser:'chrome',id:'nngceckbapebfimnlniiiahkandclblb',store:'chrome'},{browser:'edge',id:'jbkfoedolllekgbhcbcoahefnbanhhlh',store:'edge'}],groups:[{name:'All staff devices'}],allDevices:false,status:'deployed',revision:2,updatedAt:new Date(Date.now()-864e5*3).toISOString()},
+  {id:'s2',name:'Microsoft Purview extension',mode:'allow',targets:[{browser:'chrome',id:'echcggldkblhodogklpincgchnpgcdco',store:'chrome'}],groups:[{name:'Finance devices'}],allDevices:false,status:'deployed',revision:1,updatedAt:new Date(Date.now()-864e5*12).toISOString()}];
+function bxParseId(v){ const s=String(v||'').trim().toLowerCase(); if(/^[a-p]{32}$/.test(s)) return s; const m=s.match(/(?:^|[/=?#&])([a-p]{32})(?=$|[/?#&])/); return m?m[1]:''; }
+const bxStoreUrl=(store,id)=>store==='chrome'?'https://chromewebstore.google.com/detail/'+id:'https://microsoftedge.microsoft.com/addons/detail/'+id;
+async function loadBx(){ $('#bxBody').innerHTML=emptyRow(6,'Loading…');
+  if(!liveMode()){ BX.list=BX_SAMPLE; drawBx(); return; }
+  try{ BX.list=(await api('/browser-extensions')).extensions||[]; drawBx(); }catch(e){ $('#bxBody').innerHTML=emptyRow(6,esc(e.message)); } }
+function drawBx(){ const L=BX.list||[];
+  $('#bxBody').innerHTML=L.length?L.map(x=>'<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+x.targets.map(t=>esc(t.id)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'</span></td>'
+    +'<td>'+x.targets.map(t=>esc(BX_BROWSER[t.browser])+(t.browser==='edge'&&t.store==='chrome'?' <span class="small">(Chrome Web Store)</span>':'')).join('<br>')+'</td>'
+    +'<td>'+(x.mode==='force'?'Installed for everyone':'Users may install')+'</td>'
+    +'<td>'+esc([...(x.groups||[]).map(g=>g.name),...(x.allDevices?['All devices']:[])].join(', ')||'—')+'</td>'
+    +'<td>'+(x.status==='removing'?'<span class="pill p-upd">Removing from devices</span>':'<span class="pill p-cur">Deployed</span>')+'<span class="sub">Revision '+esc(x.revision)+(x.updatedAt?', '+esc(new Date(x.updatedAt).toLocaleDateString()):'')+'</span></td>'
+    +'<td class="row" style="justify-content:flex-end;flex-wrap:nowrap">'+(x.status==='removing'
+      ?'<button class="btn small" type="button" data-bxedit="'+esc(x.id)+'">Deploy again</button><button class="btn small ghost" type="button" data-bxdel="'+esc(x.id)+'">Delete</button>'
+      :'<button class="btn small" type="button" data-bxedit="'+esc(x.id)+'">Edit</button><button class="btn small ghost" type="button" data-bxrm="'+esc(x.id)+'">Remove from devices</button>')+'</td></tr>').join('')
+    :emptyRow(6,'No browser extensions yet. Choose <b>Deploy a browser extension</b> to add one.'); }
+function bxOpen(x){ BX.editId=x?x.id:null; const t=b=>x&&x.targets.find(y=>y.browser===b);
+  $('#bxwTitle').textContent=x?'Edit '+x.name:'Deploy a browser extension';
+  $('#bxwChrome').checked=!!t('chrome'); $('#bxwEdge').checked=!!t('edge');
+  $('#bxwChromeId').value=t('chrome')?t('chrome').id:''; $('#bxwEdgeId').value=t('edge')?t('edge').id:''; $('#bxwEdgeId').dataset.touched=t('edge')?'1':'';
+  $$('input[name=bxwEdgeStore]').forEach(r=>r.checked=r.value===((t('edge')&&t('edge').store)||'edge'));
+  $$('input[name=bxwmode]').forEach(r=>r.checked=!!x&&r.value===x.mode);
+  $('#bxwName').value=x?x.name:''; BX.groups=x?(x.groups||[]).filter(g=>g.id).map(g=>({id:g.id,name:g.name})):[]; $('#bxwAllDevices').checked=!!(x&&x.allDevices); $('#bxwGroup').value='';
+  $('#bxwFiles').innerHTML=''; $('#bxwLog').innerHTML=''; bxDraw();
+  $('#bxList').hidden=true; $('#bxWizard').hidden=false; $('#bxWizard').scrollIntoView({block:'start'}); }
+function bxClose(){ $('#bxWizard').hidden=true; $('#bxList').hidden=false; }
+function bxBody(){ const targets=[], ch=$('#bxwChrome').checked, ed=$('#bxwEdge').checked, store=($('input[name=bxwEdgeStore]:checked')||{}).value||'edge';
+  if(ch) targets.push({browser:'chrome',id:bxParseId($('#bxwChromeId').value)||$('#bxwChromeId').value.trim(),store:'chrome'});
+  if(ed) targets.push({browser:'edge',id:bxParseId($('#bxwEdgeId').value)||$('#bxwEdgeId').value.trim(),store});
+  return {id:BX.editId||undefined, name:$('#bxwName').value.trim(), mode:($('input[name=bxwmode]:checked')||{}).value||'', targets,
+    groups:[...BX.groups.map(g=>g.id),...($('#bxwGroup').value.trim()?[$('#bxwGroup').value.trim()]:[])], allDevices:$('#bxwAllDevices').checked}; }
+function bxIdNote(el,out,store){ const raw=el.value.trim(), id=bxParseId(raw);
+  out.innerHTML=!raw?'':id?'ID <code>'+esc(id)+'</code> · <a href="'+esc(bxStoreUrl(store,id))+'" target="_blank" rel="noopener">Check it in the '+(store==='chrome'?'Chrome Web Store':'Edge Add-ons store')+'</a>':'<span style="color:var(--red)">That isn’t an extension ID. It is 32 letters from a to p, at the end of the store link.</span>'; }
+function bxDraw(){ const ch=$('#bxwChrome').checked, ed=$('#bxwEdge').checked, store=($('input[name=bxwEdgeStore]:checked')||{}).value||'edge';
+  $('#bxwChromeWrap').hidden=!ch; $('#bxwEdgeWrap').hidden=!ed; $('#bxwNoBrowser').hidden=ch||ed;
+  $('#bxwEdgeIdLabel').textContent=store==='chrome'?'Chrome Web Store extension ID (for Edge)':'Edge Add-ons extension ID';
+  $('#bxwEdgeId').placeholder=store==='chrome'?'https://chromewebstore.google.com/detail/…/abcdefghijklmnopabcdefghijklmnop':'https://microsoftedge.microsoft.com/addons/detail/…/abcdefghijklmnopabcdefghijklmnop';
+  if(ch&&ed&&store==='chrome'&&!$('#bxwEdgeId').dataset.touched) $('#bxwEdgeId').value=$('#bxwChromeId').value;
+  bxIdNote($('#bxwChromeId'),$('#bxwChromeOk'),'chrome'); bxIdNote($('#bxwEdgeId'),$('#bxwEdgeOk'),store);
+  $('#bxwNamePrev').textContent=$('#bxwName').value.trim()||'…';
+  $('#bxwChips').innerHTML=BX.groups.map((g,i)=>'<span class="pill p-neutral" style="margin:0 6px 6px 0;display:inline-block">'+esc(g.name)+' <button type="button" data-bxrmg="'+i+'" aria-label="Remove '+esc(g.name)+'" style="border:0;background:none;cursor:pointer;color:inherit">×</button></span>').join('');
+  const b=bxBody(), problems=[];
+  if(!b.targets.length) problems.push('Choose Chrome, Edge or both.');
+  b.targets.forEach(t=>{ if(!/^[a-p]{32}$/.test(t.id)) problems.push(BX_BROWSER[t.browser]+': enter a valid extension ID.'); });
+  if(!b.mode) problems.push('Choose whether to install it for everyone or only allow it.');
+  if(!b.name) problems.push('Give it a name.');
+  if(!b.groups.length&&!b.allDevices) problems.push('Choose a group or All devices.');
+  $('#bxwReview').innerHTML='<dl class="pk-review"><dt>Intune app</dt><dd>Browser extension: '+esc(b.name||'…')+'</dd>'
+    +b.targets.map(t=>'<dt>'+esc(BX_BROWSER[t.browser])+'</dt><dd><code>'+esc(t.id||'…')+'</code>'+(t.browser==='edge'?' from '+(t.store==='chrome'?'the Chrome Web Store':'Edge Add-ons'):'')+'</dd>').join('')
+    +'<dt>What it does</dt><dd>'+(b.mode==='force'?'Adds it to the allowed list and installs it for everyone':b.mode==='allow'?'Adds it to the allowed list so users can install it':'…')+'</dd>'
+    +'<dt>Assigned to</dt><dd>'+esc([...BX.groups.map(g=>g.name),...($('#bxwGroup').value.trim()?[$('#bxwGroup').value.trim()]:[]),...(b.allDevices?['All devices']:[])].join(', ')||'…')+' (Required)</dd></dl>'
+    +(problems.length?'<p class="small" style="color:var(--muted);margin:8px 0 0">Still to do: '+esc(problems.join(' '))+'</p>':'');
+  $('#bxwDeploy').disabled=problems.length>0; $('#bxwPreview').disabled=problems.length>0&&!(b.targets.length&&b.mode&&b.name); }
+async function bxPreview(){ const box=$('#bxwFiles');
+  if(!liveMode()){ box.innerHTML='<div class="note">Connect your organization to see the scripts for this extension.</div>'; return; }
+  box.innerHTML='<p class="small"><span class="spin"></span>Building…</p>';
+  try{ const r=await api('/browser-extensions/preview','POST',bxBody());
+    box.innerHTML='<p class="small" style="margin:12px 0 6px">Package for <b>'+esc(r.appName)+'</b>, revision '+esc(r.revision)+'.</p>'+Object.entries(r.files).map(([n,t])=>'<details class="bx-file"><summary><code>'+esc(n)+'</code></summary><pre>'+esc(t.replace(/\r\n/g,'\n'))+'</pre></details>').join(''); }
+  catch(e){ box.innerHTML='<div class="note">'+esc(e.message)+'</div>'; } }
+async function bxDeploy(){ const log=$('#bxwLog'), b=$('#bxwDeploy'), body=bxBody();
+  if(!liveMode()){ log.innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>Connect your organization on the Connect page to deploy extensions.</span></div></li>'; return; }
+  if(body.allDevices&&!confirm('Deploy this extension to every device in Intune? A pilot group first is safer.')) return;
+  b.disabled=true; b.innerHTML='<span class="spin"></span>Deploying…'; log.innerHTML='';
+  try{ const r=await api('/browser-extensions','POST',body); log.innerHTML=(r.log||[]).map(l=>'<li><i class="t-ic" style="background:var(--green)"></i><div class="t-body"><span>'+esc(l)+'</span></div></li>').join('');
+    toast((BX.editId?'Updated ':'Deployed ')+r.extension.name); BX.editId=r.extension.id; setTimeout(()=>{ bxClose(); loadBx(); },1500); }
+  catch(e){ log.innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>'+esc(e.message)+'</span></div></li>'; }
+  finally{ b.disabled=false; b.textContent='Deploy to Intune'; } }
+$('#bxAdd').addEventListener('click',()=>bxOpen(null));
+$('#bxRefresh').addEventListener('click',loadBx);
+$('#bxwBack').addEventListener('click',bxClose);
+['#bxwChrome','#bxwEdge','#bxwAllDevices'].forEach(s=>$(s).addEventListener('change',bxDraw));
+$$('input[name=bxwEdgeStore],input[name=bxwmode]').forEach(r=>r.addEventListener('change',bxDraw));
+['#bxwChromeId','#bxwName'].forEach(s=>$(s).addEventListener('input',bxDraw));
+$('#bxwEdgeId').addEventListener('input',()=>{ $('#bxwEdgeId').dataset.touched=$('#bxwEdgeId').value?'1':''; bxDraw(); });
+$('#bxwPreview').addEventListener('click',bxPreview);
+$('#bxwDeploy').addEventListener('click',bxDeploy);
+$('#bxwChips').addEventListener('click',e=>{ const b=e.target.closest('[data-bxrmg]'); if(b){ BX.groups.splice(+b.dataset.bxrmg,1); bxDraw(); } });
+let BX_TIMER=null;
+$('#bxwGroup').addEventListener('input',()=>{ const inp=$('#bxwGroup'),list=$('#bxwGroupList'),q=inp.value.trim(); clearTimeout(BX_TIMER); bxDraw(); if(q.length<2||!liveMode()){ list.hidden=true; return; }
+  BX_TIMER=setTimeout(async()=>{ list.hidden=false; list.innerHTML='<div class="gp-empty">Searching…</div>';
+    try{ const r=await api('/groups?search='+encodeURIComponent(q)); if(inp.value.trim()!==q) return; list.innerHTML=r.groups.length?r.groups.map(g=>'<button type="button" data-bxg="'+esc(g.id)+'" data-bxn="'+esc(g.name)+'">'+esc(g.name)+'<small> '+esc(g.kind)+'</small></button>').join(''):'<div class="gp-empty">No match.</div>'; }
+    catch(e){ list.innerHTML='<div class="gp-empty">'+esc(e.message)+'</div>'; } },300); });
+$('#bxwGroup').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=$('#bxwGroup').value.trim(); if(v&&!BX.groups.some(g=>g.id===v||g.name===v)) BX.groups.push({id:v,name:v}); $('#bxwGroup').value=''; $('#bxwGroupList').hidden=true; bxDraw(); });
+$('#bxwGroupList').addEventListener('mousedown',e=>{ const b=e.target.closest('[data-bxg]'); if(!b) return; e.preventDefault(); if(!BX.groups.some(g=>g.id===b.dataset.bxg)) BX.groups.push({id:b.dataset.bxg,name:b.dataset.bxn}); $('#bxwGroup').value=''; $('#bxwGroupList').hidden=true; bxDraw(); });
+$('#bxBody').addEventListener('click',async e=>{ const ed=e.target.closest('[data-bxedit]'), rm=e.target.closest('[data-bxrm]'), del=e.target.closest('[data-bxdel]');
+  const x=(BX.list||[]).find(y=>y.id===((ed||rm||del)||{dataset:{}}).dataset[ed?'bxedit':rm?'bxrm':'bxdel']); if(!x) return;
+  if(ed) return bxOpen(x);
+  if(!liveMode()){ toast('Connect your organization to change extensions.'); return; }
+  if(rm){ if(!confirm('Remove "'+x.name+'" from devices? Intune runs the uninstall script on the devices it is assigned to'+(x.mode==='force'?', and the browser then removes the extension.':'.'))) return;
+    try{ await api('/browser-extensions/'+encodeURIComponent(x.id)+'/remove','POST',{}); toast('Removing '+x.name+' from devices'); loadBx(); }catch(err){ toast(err.message); } }
+  if(del){ if(!confirm('Delete the Intune app for "'+x.name+'"? Do this only after devices have run the uninstall.')) return;
+    try{ await api('/browser-extensions/'+encodeURIComponent(x.id),'DELETE'); toast('Deleted '+x.name); loadBx(); }catch(err){ toast(err.message); } } });
 $('#acswChips').addEventListener('click',e=>{ const b=e.target.closest('[data-acswrm]'); if(b){ ACP.suppGroups.splice(+b.dataset.acswrm,1); acswChips(); } });
 $('#acswGroup').addEventListener('input',()=>{ const inp=$('#acswGroup'), list=$('#acswGroupList'), q=inp.value.trim(); clearTimeout(ACP.suppTimer);
   if(!liveMode()||q.length<2){ list.hidden=true; return; }

@@ -10,6 +10,7 @@ import { normalizeGroupInputs } from '../lib/acgroups.js';
 import { AGENT_LIMITS, isGuid, cleanReport, deviceHealth, fleetReport, explainExit, toChunks, fromChunks, agentConfig } from '../lib/deviceagent.js';
 import { AGENT_RELEASE } from '../lib/agentrelease.js';
 import { publishAgent, AGENT_APP_NAME } from '../lib/agentpublish.js';
+import { allowAgentEverywhere } from '../lib/agentallow.js';
 import { normalize as normalizeAcEvent, storeEvents as storeAcEvents } from '../lib/appcontrol.js';
 
 const T = 'AgentDevices';
@@ -215,6 +216,13 @@ app.http('agentPublish', { methods: ['POST'], authLevel: 'anonymous', route: 'ag
     const log = [];
     const r = await publishAgent(user.tenantId, { exe, config: agentConfig({ tenantId: user.tenantId, key, endpoint: endpointFor(req) }), version: AGENT_RELEASE.version,
       groupIds: groups.map(g => g.id), allDevices, log: async m => { log.push(m); } });
+    // A new agent version has new hashes: add them to the App Control allow policies that already exist for the agent.
+    if (featureOn(t, 'appControl')) {
+      try {
+        const done = (await allowAgentEverywhere(user.tenantId, { onlyExisting: true })).filter(x => x.done && !x.already && x.added);
+        if (done.length) log.push(`App Control: agent ${AGENT_RELEASE.version} added to ${done.map(x => `"${x.supplemental}"`).join(', ')}`);
+      } catch { log.push('App Control allow policies weren’t updated. Use "Allow the agent" on App Control → Base policy.'); }
+    }
     await saveTenant(user.tenantId, { agAppId: r.appId, agAppVersion: AGENT_RELEASE.version, agPublishedAt: new Date().toISOString(), agGroups: JSON.stringify(groups), agAllDevices: allDevices });
     await audit(user.tenantId, user.email || user.userId, 'published NexpatchOnline agent', `${AGENT_RELEASE.version} to ${[...groups.map(g => g.name), ...(allDevices ? ['All devices'] : [])].join(', ')}`);
     return { ...r, version: AGENT_RELEASE.version, groups, allDevices, keyExpiresAt: expiresAt, log };

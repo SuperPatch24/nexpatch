@@ -1222,6 +1222,7 @@ td,th,.sub,code{overflow-wrap:break-word}
       <h1 id="agTitle">Device agent</h1>
       <p class="lede">A small program on each Windows device that reports what is installed, whether winget can run, and the result of every NexpatchOnline install. Intune installs it for you. Devices check in every hour and send their full app list when it changes, or at least once a day. Its app lists also fill in the Apps pages where Intune hasn’t discovered an app yet.</p>
       <div id="agNote"></div>
+      <div id="agAcNote"></div>
       <div id="agBody">
         <div class="stats" id="agStats"></div>
         <div class="panel" style="margin-bottom:20px">
@@ -1378,6 +1379,10 @@ td,th,.sub,code{overflow-wrap:break-word}
         <div class="panel-head"><div><h2>Devices running the agent</h2><p class="small" style="margin:0" id="acDevSub">Each device has its own credential. Revoke one if a device is lost or behaves oddly.</p></div></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>Device</th><th>Status</th><th>Last seen</th><th>Agent</th><th></th></tr></thead><tbody id="acDevBody"></tbody></table></div>
       </div>
+      <div class="panel ag-ac" id="acAgentPanel" data-actab-panel="base" style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>NexpatchOnline agent</h2><p class="small" style="margin:0" id="acAgentSub">Checking whether your base policies allow the agent…</p></div><div class="row"><button class="btn small primary" type="button" id="acAgentAllow" hidden>Allow the agent</button></div></div>
+        <div id="acAgentBody"></div>
+      </div>
       <div class="panel" id="acBaseList" data-actab-panel="base" style="margin-bottom:20px">
         <div class="panel-head"><div><h2>Base policies</h2><p class="small" style="margin:0">The App Control base policies in your Intune tenant. A device runs only what its base policy, plus any supplemental policies for it, allow.</p></div><div class="row"><button class="btn small" type="button" id="acBaseRefresh">Refresh</button><button class="btn small primary" type="button" id="acBaseAdd">Add base policy</button></div></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>Name</th><th>Mode</th><th>Rules</th><th>Size</th><th>Assigned to</th><th>Updated</th><th></th></tr></thead><tbody id="acBaseListBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
@@ -1410,6 +1415,7 @@ td,th,.sub,code{overflow-wrap:break-word}
               <li>
                 <h3>Also trust</h3>
                 <div class="check"><input type="checkbox" id="pMI"><label for="pMI"><b>Apps Intune installs</b><small>Uses the Intune Management Extension as a managed installer, so every app you publish from NexpatchOnline is allowed automatically. Turn on Managed installer in the Intune admin center under Endpoint security, App Control for Business.</small></label></div>
+                <div class="check"><input type="checkbox" id="pAgent"><label for="pAgent"><b>The NexpatchOnline agent</b><small>Adds a small supplemental policy that allows the agent by its file hash and its Program Files folder, assigned like this policy. It is kept up to date when you publish a new agent version.</small></label></div>
                 <div class="check"><input type="checkbox" id="pISG"><label for="pISG"><b>Apps with good reputation</b><small>Lets Microsoft’s Intelligent Security Graph allow widely used, known-good software.</small></label></div>
                 <div class="check"><input type="checkbox" id="pPubOn"><label for="pPubOn"><b>Publishers from your catalog</b><small>Adds a signer rule for each app you pick, so future versions keep working.</small></label></div>
                 <div class="pubs" id="pPubs"></div>
@@ -2020,7 +2026,7 @@ const SEED_EVENTS = [
  {file:'invoice_viewer.exe',path:'C:\\Users\\*\\Downloads\\invoice_viewer.exe',publisher:'',devices:1,action:'Blocked'}
 ];
 const DEFAULT_SETTINGS = {tenant:'',client:'',grace:48,rings:[{name:'Pilot',group:'',defer:0},{name:'Early adopters',group:'',defer:2},{name:'Everyone',group:'',defer:7}]};
-const DEFAULT_POLICY = {name:'NexpatchOnline App Control',group:'',base:'AllowMicrosoft',mode:'audit',mi:true,isg:false,pubOn:true,pubs:['chrome','firefox','acrobat','zoom','slack'],paths:'',block:true,scripts:true,supp:true,custom:[]};
+const DEFAULT_POLICY = {name:'NexpatchOnline App Control',group:'',base:'AllowMicrosoft',mode:'audit',mi:true,agent:true,isg:false,pubOn:true,pubs:['chrome','firefox','acrobat','zoom','slack'],paths:'',block:true,scripts:true,supp:true,custom:[]};
 
 const SEED_RESULTS = [
  {app:'Google Chrome',version:'142.0.7444.60',installed:251,pending:38,failed:6,other:8,errors:[{code:'-2016345060',count:4},{code:'1',count:2}]},
@@ -3136,7 +3142,7 @@ function renderAC(){ renderACLive(); applyACTab();
   const p=S.policy;
   $('#pName').value=p.name; $('#pGroup').value=p.group;
   $$('input[name=base]').forEach(r=>r.checked=r.value===p.base); $$('input[name=mode]').forEach(r=>r.checked=r.value===p.mode);
-  $('#pMI').checked=p.mi; $('#pISG').checked=p.isg; $('#pPubOn').checked=p.pubOn; $('#pPaths').value=p.paths; $('#pBlock').checked=p.block; $('#pScripts').checked=p.scripts; $('#pSupp').checked=p.supp;
+  $('#pMI').checked=p.mi; $('#pAgent').checked=p.agent!==false; $('#pISG').checked=p.isg; $('#pPubOn').checked=p.pubOn; $('#pPaths').value=p.paths; $('#pBlock').checked=p.block; $('#pScripts').checked=p.scripts; $('#pSupp').checked=p.supp;
   $('#pPubs').innerHTML = S.apps.filter(a=>a.exe).map(a=>'<label><input type="checkbox" data-pubapp="'+a.id+'" '+(p.pubs.includes(a.id)?'checked':'')+' '+(p.pubOn?'':'disabled')+'>'+esc(a.name)+(a.unsigned?' <span class="small">(hash)</span>':'')+'</label>').join('');
   $('#pCustom').innerHTML = p.custom.length ? '<p class="small" style="margin:6px 0 4px"><b>Allowed from audit</b></p>' + p.custom.map((c,i)=>'<div class="row" style="justify-content:space-between;padding:4px 0"><span>'+esc(c.label)+' <span class="small">by '+(c.level==='Hash'?'file hash':'publisher')+'</span></span><button class="btn small ghost" type="button" data-unallow="'+i+'">Remove</button></div>').join('') : '';
   renderACOut(); renderEvents();
@@ -3145,7 +3151,7 @@ function renderACOut(){ $('#acSummary').innerHTML = '<h3>'+esc(S.policy.name)+'<
   (S.policy.mode==='enforce' ? '<div class="note">Enforce only after a week or more in audit with no surprises. Test on the pilot group first.</div>' : '<div class="note info">Leave audit running on a pilot group for at least a week, then review what it caught.</div>');
   setCode('acCode', policyScript()); }
 function readAC(){ const p=S.policy; p.name=$('#pName').value.trim()||'NexpatchOnline App Control'; p.group=$('#pGroup').value.trim();
-  p.base=$('input[name=base]:checked').value; p.mode=$('input[name=mode]:checked').value; p.mi=$('#pMI').checked; p.isg=$('#pISG').checked; p.pubOn=$('#pPubOn').checked;
+  p.base=$('input[name=base]:checked').value; p.mode=$('input[name=mode]:checked').value; p.mi=$('#pMI').checked; p.agent=$('#pAgent').checked; p.isg=$('#pISG').checked; p.pubOn=$('#pPubOn').checked;
   p.pubs=$$('[data-pubapp]').filter(x=>x.checked).map(x=>x.dataset.pubapp); p.paths=$('#pPaths').value; p.block=$('#pBlock').checked; p.scripts=$('#pScripts').checked; p.supp=$('#pSupp').checked;
   $$('[data-pubapp]').forEach(x=>x.disabled=!p.pubOn); save(); renderACOut(); }
 $('#view-app-control').addEventListener('input', e=>{ if(e.target.closest('.ac-out,#acSuppPanel,#acBaseList')||e.target.id==='evImport') return; readAC(); });
@@ -3164,7 +3170,7 @@ function applyACTab(){
   $$('[data-actab-panel]').forEach(el=>el.style.display = el.dataset.actabPanel===AC_TAB ? '' : 'none');
   $('#acSuppPanel').hidden = AC_TAB!=='supplemental'; $('#acReportsPanel').hidden = AC_TAB!=='reports';
   $$('.actabs a').forEach(a=>{ if(a.dataset.actab===AC_TAB) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  if(AC_TAB==='supplemental') renderACSupp(); if(AC_TAB==='base') loadAcPolicies('base'); if(AC_TAB==='reports') renderACReports();
+  if(AC_TAB==='supplemental') renderACSupp(); if(AC_TAB==='base'){ loadAcPolicies('base'); loadAcAgent(); } if(AC_TAB==='reports') renderACReports();
 }
 // One event list for both modes: live events from the backend, or this browser's sample/imported events
 function acEventsForReports(){
@@ -3205,7 +3211,7 @@ $('#acBaseRefresh').addEventListener('click',()=>loadAcPolicies('base',true));
 $('#acBaseListBody').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-acbedit]');
   if(ed){ try{ const r=await api('/appcontrol/base/'+encodeURIComponent(ed.dataset.acbedit)+'/config'); const c=r.config||{}, p=S.policy;
-      Object.assign(p,{name:c.name||p.name, base:c.base||p.base, mode:c.mode||p.mode, mi:c.managedInstaller!==false, isg:!!c.isg, scripts:c.enforceScripts!==false, paths:(c.pathRules||[]).join('\n')});
+      Object.assign(p,{name:c.name||p.name, base:c.base||p.base, mode:c.mode||p.mode, mi:c.managedInstaller!==false, agent:c.allowAgent!==false, isg:!!c.isg, scripts:c.enforceScripts!==false, paths:(c.pathRules||[]).join('\n')});
       ACB_GROUPS=(c.groups||[]).map(g=>typeof g==='object'?{id:g.id,name:g.name}:{id:g,name:g}); $('#acbAllDevices').checked=!!c.allDevices; renderAcbChips();
       ACP.editing=r.intuneId; renderAC(); acShowBaseWizard(true,'Edit '+(c.name||'base policy')); $('#acbwSub').textContent='Changes keep the same policy ID; deploying raises its version so devices update it.'; }catch(err){ toast(err.message); } return; }
   const sf=e.target.closest('[data-acsuppfor]'); if(sf){ location.hash='#ac-supplemental'; setTimeout(()=>acswOpen({mode:'new',base:sf.dataset.acsuppfor}),50); }
@@ -3252,6 +3258,35 @@ async function acswRun(kind){ const btn={check:$('#acswCheck'),xml:$('#acswXml')
       if(r.deployed){ toast((r.mode==='merge'?'Rules added to ':'Deployed ')+r.name+' ('+r.size.kb+' KB).'); ACP.supplemental=null; setTimeout(()=>{ $('#acSuppWizard').hidden=true; $('#acSuppList').hidden=false; loadAcPolicies('supplemental',true); },1200); } }
   }catch(e){ $('#acswResult').innerHTML='<div class="note">'+esc(e.message)+'</div>'; }
   finally{ btn.disabled=false; btn.textContent=label; } }
+/* ---------- App Control: keep the NexpatchOnline agent allowed ---------- */
+let ACAG=null;
+const acagWhere=b=>b.allowed?(b.via==='base'?'Allowed by the base policy':'Allowed by “'+esc(b.via)+'”'):!b.allowsSupplemental?'Blocked: this policy doesn’t allow supplemental policies':'Not allowed yet';
+async function loadAcAgent(force){ const sub=$('#acAgentSub'), body=$('#acAgentBody'), btn=$('#acAgentAllow');
+  if(!liveMode()){ sub.textContent='Connect your organization to check your policies.'; body.innerHTML=''; btn.hidden=true; return; }
+  try{ if(!ACAG||force) ACAG=await api('/appcontrol/agent-allow'); drawAcAgent(); }
+  catch(e){ sub.textContent=e.message; body.innerHTML=''; btn.hidden=true; } }
+function drawAcAgent(){ const d=ACAG, sub=$('#acAgentSub'), body=$('#acAgentBody'), btn=$('#acAgentAllow'); if(!d) return;
+  const bases=d.bases||[], missing=bases.filter(b=>!b.allowed), fixable=missing.filter(b=>b.allowsSupplemental);
+  sub.innerHTML=!bases.length?'No base policy in Intune yet. When you add one here, the agent is allowed automatically.'
+    :!missing.length?'Agent '+esc(d.release.version)+' is allowed on every base policy.'
+    :'App Control can block agent '+esc(d.release.version)+' on devices that get '+missing.map(b=>'<b>'+esc(b.name)+'</b>').join(', ')+'.';
+  btn.hidden=!fixable.length||!canCloudPublish();
+  const mi=bases.some(b=>b.managedInstaller);
+  body.innerHTML=(bases.length?'<div class="table-wrap"><table class="compact"><thead><tr><th>Base policy</th><th>Mode</th><th>Agent</th></tr></thead><tbody>'+bases.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td><span class="pill '+(b.mode==='audit'?'p-upd':'p-cur')+'">'+(b.mode==='audit'?'Audit':'Enforce')+'</span></td><td><span class="pill '+(b.allowed?'p-cur':b.mode==='audit'?'p-upd':'p-vuln')+'">'+(b.allowed?'Allowed':b.mode==='audit'?'Would be blocked':'Blocked')+'</span><span class="sub">'+acagWhere(b)+'</span></td></tr>').join('')+'</tbody></table></div>':'')
+    +'<details class="small" style="margin-top:10px"><summary>What “Allow the agent” adds</summary><p style="margin:8px 0 4px">For each base policy, a supplemental policy named <b>NexpatchOnline Agent allow (base policy name)</b>, assigned to the same groups, with:</p><ul style="margin:0;padding-left:18px;line-height:1.6">'
+    +(d.rules||[]).map(r=>'<li>'+(r.kind==='hash'?esc(r.label)+': file hash <code style="overflow-wrap:anywhere">'+esc(r.hash)+'</code>':'Folder <code>'+esc(r.path)+'</code> (only administrators can write there)')+'</li>').join('')
+    +'</ul><p style="margin:8px 0 0">The hash covers the installer Intune runs from its download cache; the folder covers the installed agent. When you publish a new agent version, its hash is added to these policies.</p>'
+    +'<p style="margin:8px 0 0"><b>Also recommended:</b> '+(mi?'your base policy trusts Intune as a managed installer. Make sure <b>Managed installer</b> is turned on in the Intune admin center (Endpoint security, App Control for Business, Managed installer). It only covers apps installed after it is turned on.':'turn on <b>Managed installer</b> in the Intune admin center (Endpoint security, App Control for Business) and in your base policy, so every app Intune installs is trusted.')+'</p></details>'
+    +'<ul class="todo" id="acAgentLog" style="margin-top:10px"></ul>';
+  drawAgAcNote(); }
+function drawAgAcNote(){ const n=$('#agAcNote'); if(!n) return; const d=ACAG; const missing=d?(d.bases||[]).filter(b=>!b.allowed):[];
+  n.innerHTML=missing.length?'<div class="note" style="margin-bottom:16px"><b>App Control can block the agent.</b> '+missing.map(b=>esc(b.name)).join(', ')+' '+(missing.length>1?'don’t':'doesn’t')+' allow agent '+esc(d.release.version)+' yet. <a href="#ac-base" data-view="app-control" data-actab-link="base">Allow it on the Base policy tab</a>.</div>':''; }
+$('#acAgentAllow').addEventListener('click',async()=>{ const b=$('#acAgentAllow'), log=$('#acAgentLog'); b.disabled=true; b.innerHTML='<span class="spin"></span>Allowing…'; log.innerHTML='';
+  try{ const r=await api('/appcontrol/agent-allow','POST',{});
+    log.innerHTML=(r.results||[]).map(x=>'<li><i class="t-ic" style="background:'+(x.done?'var(--green)':'var(--red)')+'"></i><div class="t-body"><span>'+esc(x.name+': '+(x.already?'already allowed':x.done?(x.created?'created':'updated')+' “'+x.supplemental+'”':x.reason))+'</span></div></li>').join('');
+    { const ok=(r.results||[]).filter(x=>x.done).length, bad=(r.results||[]).length-ok; toast(bad?ok+' allowed, '+bad+' need attention':'Agent '+r.version+' allowed in App Control'); } ACAG=null; ACP.supplemental=null; await loadAcAgent(true); $('#acAgentLog').innerHTML=log.innerHTML||''; }
+  catch(e){ log.innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>'+esc(e.message)+'</span></div></li>'; }
+  finally{ b.disabled=false; b.textContent='Allow the agent'; } });
 $('#acSuppAdd').addEventListener('click',()=>acswOpen({mode:'new'}));
 $('#acSuppRefresh').addEventListener('click',()=>loadAcPolicies('supplemental',true));
 $('#acswBack').addEventListener('click',()=>{ $('#acSuppWizard').hidden=true; $('#acSuppList').hidden=false; });
@@ -3395,7 +3430,7 @@ $('#acbDeployBtn').addEventListener('click', async ()=>{
   const p=S.policy; const btn=$('#acbDeployBtn'); const targets=acbTargets();
   if(!targets.length && !$('#acbAllDevices').checked){ $('#acbLog').innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>Choose at least one group (type its name and pick it from the list), or tick All devices.</span></div></li>'; return; } btn.disabled=true; btn.innerHTML='<span class="spin"></span>Deploying\u2026'; $('#acbLog').innerHTML='';
   try{
-    const r=await api('/appcontrol/base','POST',{ intuneId:ACP.editing||undefined, base:p.base, mode:p.mode, managedInstaller:p.mi, isg:p.isg, enforceScripts:p.scripts, name:p.name, pathRules:p.paths.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), groups:targets, allDevices:$('#acbAllDevices').checked });
+    const r=await api('/appcontrol/base','POST',{ intuneId:ACP.editing||undefined, base:p.base, mode:p.mode, managedInstaller:p.mi, allowAgent:p.agent!==false, isg:p.isg, enforceScripts:p.scripts, name:p.name, pathRules:p.paths.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), groups:targets, allDevices:$('#acbAllDevices').checked });
     if(Array.isArray(r.groups)){ ACB_GROUPS=r.groups.map(g=>({id:g.id,name:g.name})); $('#acbGroup').value=''; renderAcbChips(); }
     $('#acbLog').innerHTML=(r.log||[]).map(l=>'<li><i class="t-ic" style="background:var(--green)"></i><div class="t-body"><span>'+esc(l)+'</span></div></li>').join('');
     if(AC.settings) AC.settings.basePolicyId=r.basePolicyId; S.settings.acBasePolicyId=r.basePolicyId; save();
@@ -3895,7 +3930,7 @@ const AG_STATE={healthy:['p-cur','Healthy'],attention:['p-upd','Needs attention'
 function agAgo(t){ if(!t) return 'Never'; const m=(Date.now()-Date.parse(t))/60000; if(m<2) return 'Just now'; if(m<60) return Math.round(m)+' min ago'; if(m<2880) return Math.round(m/60)+' h ago'; return Math.round(m/1440)+' days ago'; }
 function agWin(o){ o=o||{}; return [o.product,o.displayVersion].filter(Boolean).join(' ')+(o.build?' ('+o.build+(o.ubr?'.'+o.ubr:'')+')':''); }
 function agCsv(rows){ const cell=v=>{ let x=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(x)) x="'"+x; return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }; return '\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'); }
-async function loadAgent(){ const note=$('#agNote'); note.innerHTML='';
+async function loadAgent(){ const note=$('#agNote'); note.innerHTML=''; if(liveMode()) api('/appcontrol/agent-allow').then(d=>{ ACAG=d; drawAgAcNote(); }).catch(()=>{ $('#agAcNote').innerHTML=''; });
   if(!liveMode()){ note.innerHTML='<div class="note">Connect your organization to deploy the agent and see what each device reports.</div>'; $('#agBody').hidden=true; return; }
   $('#agBody').hidden=false; $('#agTable').innerHTML='<tbody>'+emptyRow(1,'Loading\u2026')+'</tbody>';
   try{ const [s,d,r]=await Promise.all([api('/agent/settings'),api('/agent/devices'),api('/agent/report')]); AG.settings=s; AG.devices=d.devices||[]; AG.report=r;

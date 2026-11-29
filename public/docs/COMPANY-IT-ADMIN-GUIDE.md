@@ -1,3 +1,5 @@
+> **Illustrated guide:** the full company admin guide, with numbered screenshots for every step, is at https://nexpatchonline.com/docs/company-admin/ (also linked from Documentation and guides in the portal).
+
 # NexpatchOnline — Company IT Administrator Guide
 
 ## 1. Your responsibilities

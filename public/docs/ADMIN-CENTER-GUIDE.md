@@ -1,3 +1,5 @@
+> **Illustrated guide:** the full platform admin guide, with numbered screenshots and the Azure setup checklist, is at https://nexpatchonline.com/docs/platform-admin/ (also linked from Admin documentation in the Admin Center).
+
 # NexpatchOnline Admin Center guide
 
 This is internal documentation for NexpatchOnline website operators. It is separate from the customer-facing Client IT Administrator documentation.

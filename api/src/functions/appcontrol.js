@@ -227,7 +227,7 @@ import { buildBasePolicy } from '../lib/basepolicy.js';
 import { allowAgentForBase } from '../lib/agentallow.js';
 import { planStatus } from '../lib/plan.js';
 import { deployAcPolicy, getAcPolicy, listAcPolicies } from '../lib/acdeploy.js';
-import { parsePolicy, bumpVersion, sizeCheck, policyBytes } from '../lib/acpolicy.js';
+import { parsePolicy, bumpVersion, sizeCheck, policyBytes, baseConfigFromXml, editBaseInPlace } from '../lib/acpolicy.js';
 
 // Turns ids and names into real Entra groups ({ id, name }). Unknown ones stop the deploy with a clear message.
 async function resolveGroups(tid, list) {
@@ -277,8 +277,16 @@ app.http('acBaseDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
     }
     const prev = editing ? parsePolicy(editing.xml) : null;
     const version = prev?.version ? bumpVersion(prev.version) : '10.0.0.1';
+    // A policy NexpatchOnline has no wizard settings for (built elsewhere, or before settings were saved) is edited as
+    // it is in Intune: its rules stay, only the options, name and new folder rules change.
+    const inPlace = !!(editing && cfg.inPlace);
+    if (inPlace && !prev.valid) throw new HttpError(409, 'That policy\u2019s XML couldn\u2019t be read from Intune, so it can\u2019t be edited here.');
     let built;
-    try { built = await buildBasePolicy({
+    if (inPlace) {
+      try { built = editBaseInPlace(editing.xml, { mode: cfg.mode === 'enforce' ? 'enforce' : 'audit', managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg,
+        enforceScripts: cfg.enforceScripts !== false, name: cfg.name || editing.name, pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [] }); }
+      catch (err) { throw new HttpError(400, err.message); }
+    } else try { built = await buildBasePolicy({
       base: cfg.base === 'DefaultWindows' ? 'DefaultWindows' : 'AllowMicrosoft',
       mode: cfg.mode === 'enforce' ? 'enforce' : 'audit',
       managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false,
@@ -286,7 +294,7 @@ app.http('acBaseDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
     }); } catch (err) { throw new HttpError(400, err.message); }
     if (!sizeCheck(policyBytes(built.xml)).ok) throw new HttpError(413, sizeCheck(policyBytes(built.xml)).message);
     const { xml, policyId } = built;
-    const log = [];
+    const log = inPlace ? [`Kept the policy\u2019s existing rules${built.added ? ` and added ${built.added} folder rule${built.added === 1 ? '' : 's'}` : ''}; version ${built.version}`] : [];
     const dep = await deployAcPolicy(user.tenantId, { name: cfg.name || 'NexpatchOnline base policy', xml, kind: 'base', groupIds, allDevices: !!cfg.allDevices, intuneId: editing?.intuneId || null, log: m => log.push(m) });
     // Keep the NexpatchOnline agent running under this policy (unless turned off in the wizard).
     if (cfg.allowAgent !== false) {
@@ -295,7 +303,7 @@ app.http('acBaseDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
         log.push(r.already ? 'The NexpatchOnline agent is already allowed' : r.done ? `The NexpatchOnline agent is allowed by "${r.supplemental}"` : `Couldn’t allow the NexpatchOnline agent: ${r.reason}`);
       } catch (err) { log.push(`Couldn’t allow the NexpatchOnline agent: ${String(err.message || err).slice(0, 200)}. Use "Allow the agent" on the Base policy tab.`); }
     }
-    await putRow('AcPolicyConfigs', user.tenantId, dep.policyId, { kind: 'base', config: JSON.stringify({ ...cfg, intuneId: undefined, groups }).slice(0, 30000), savedAt: new Date().toISOString() });
+    await putRow('AcPolicyConfigs', user.tenantId, dep.policyId, { kind: 'base', config: JSON.stringify({ ...cfg, intuneId: undefined, groups, inPlace, pathRules: inPlace ? [] : cfg.pathRules }).slice(0, 30000), savedAt: new Date().toISOString() });
     await saveTenant(user.tenantId, { acBasePolicyId: policyId, acBaseConfig: JSON.stringify({ base: cfg.base, mode: cfg.mode, managedInstaller: cfg.managedInstaller !== false, isg: !!cfg.isg, enforceScripts: cfg.enforceScripts !== false, allowAgent: cfg.allowAgent !== false, name: cfg.name, groups, allDevices: !!cfg.allDevices, pathRules: Array.isArray(cfg.pathRules) ? cfg.pathRules : [] }),
       acBaseVersion: Number(t.acBaseVersion || 0) + 1, acBaseMode: cfg.mode, acBaseDeployedAt: new Date().toISOString() });
     await audit(user.tenantId, user.email || user.userId, 'deployed base policy', `${cfg.mode} mode to ${groups.map(g => g.name).join(', ') || ''}${cfg.allDevices ? (groups.length ? ', ' : '') + 'All devices' : ''}`);
@@ -326,7 +334,20 @@ app.http('acSuppDeploy', { methods: ['POST'], authLevel: 'anonymous', route: 'ap
 app.http('acBaseConfig', { methods: ['GET'], authLevel: 'anonymous', route: 'appcontrol/base/{intuneId}/config',
   handler: withUser(async (req, _c, user) => {
     await activeTenant(user.tenantId);
-    const row = await getRow('AcPolicyConfigs', user.tenantId, String(req.params.intuneId || ''));
-    if (!row) throw new HttpError(404, 'This policy wasn\u2019t built in NexpatchOnline, so there are no wizard settings to edit.');
-    return { intuneId: row.rowKey, config: JSON.parse(row.config || '{}'), savedAt: row.savedAt };
+    const id = String(req.params.intuneId || '');
+    const row = await getRow('AcPolicyConfigs', user.tenantId, id);
+    const saved = row ? JSON.parse(row.config || '{}') : null;
+    if (saved && !saved.inPlace) return { intuneId: row.rowKey, config: saved, savedAt: row.savedAt, inPlace: false };
+    // No wizard settings (or it is edited in place): read them from the policy in Intune.
+    let p; try { p = await getAcPolicy(user.tenantId, id, { assignments: true }); } catch (err) { if (/\(404\)/.test(String(err.message))) p = null; else throw err; }
+    if (!p || p.kind !== 'base') throw new HttpError(404, 'That base policy is no longer in Intune. Refresh the list.');
+    if (!p.xml) throw new HttpError(409, 'That policy\u2019s XML couldn\u2019t be read from Intune, so it can\u2019t be edited here.');
+    const x = baseConfigFromXml(p.xml);
+    const assigned = p.assignments || [];
+    const gids = assigned.filter(a => a.target?.groupId && !/exclusion/i.test(String(a.target['@odata.type'] || ''))).map(a => a.target.groupId);
+    const names = gids.length ? new Map(((await graph(user.tenantId, '/v1.0/directoryObjects/getByIds', { method: 'POST', body: JSON.stringify({ ids: gids, types: ['group'] }) }).catch(() => ({ value: [] }))).value || []).map(g => [g.id, g.displayName])) : new Map();
+    return { intuneId: id, inPlace: true, savedAt: row?.savedAt || '',
+      config: { ...(saved || {}), name: p.name, mode: x.mode, managedInstaller: x.managedInstaller, isg: x.isg, enforceScripts: x.enforceScripts, allowAgent: saved?.allowAgent !== false,
+        pathRules: [], groups: gids.map(g => ({ id: g, name: names.get(g) || g })), allDevices: assigned.some(a => /allDevices/i.test(String(a.target?.['@odata.type'] || ''))) },
+      existingPaths: x.existingPaths, counts: x.counts, version: x.version, allowsSupplemental: x.allowsSupplemental };
   }, 'viewer') });

@@ -129,11 +129,11 @@ ${f.allowedSigners.length ? `        <AllowedSigners>\n${f.allowedSigners.join('
 
 // Adds rules to an existing supplemental policy without touching its other content. Rules it already has are
 // skipped. Returns the new XML with a higher version, so Windows replaces the old one.
-export function mergeIntoPolicy(existingXml, rules) {
+export function mergeIntoPolicy(existingXml, rules, { allowBase = false } = {}) {
   let x = String(existingXml || '');
   const info = parsePolicy(x);
   if (!info.valid) throw new Error('The existing policy\u2019s XML couldn\u2019t be read.');
-  if (info.type !== 'supplemental') throw new Error('You can only merge into a supplemental policy. This one is a base policy.');
+  if (info.type !== 'supplemental' && !allowBase) throw new Error('You can only merge into a supplemental policy. This one is a base policy.');
   const hashes = new Set([...x.matchAll(/\sHash="([0-9A-Fa-f]+)"/g)].map(m => m[1].toUpperCase()));
   const paths = new Set([...x.matchAll(/\sFilePath="([^"]*)"/g)].map(m => unesc(m[1]).toLowerCase()));
   const signers = new Set([...x.matchAll(/<Signer\b[\s\S]*?<\/Signer>/g)].map(m => `${attr(/<CertRoot\b[^>]*>/.exec(m[0])?.[0] || '', 'Value').toUpperCase()}|${attr(/<CertPublisher\b[^>]*>/.exec(m[0])?.[0] || '', 'Value').toLowerCase()}`));
@@ -180,4 +180,59 @@ export function sizeCheck(bytes) {
   const kb = Math.ceil(bytes / 1024);
   return { bytes, kb, limitKb: 799, ok: bytes <= MAX_POLICY_BYTES,
     message: bytes <= MAX_POLICY_BYTES ? `${kb} KB of 799 KB` : `The policy would be ${kb} KB. Intune accepts up to 799 KB, so remove some rules or put them in a second supplemental policy.` };
+}
+
+// ---- Editing a base policy as it is in Intune (keeps every rule; changes only the wizard's options) ----
+const WIZARD_OPTIONS = ['Enabled:Audit Mode', 'Enabled:Managed Installer', 'Enabled:Intelligent Security Graph Authorization', 'Disabled:Script Enforcement'];
+
+// The base policy wizard's settings, read from a policy's XML.
+export function baseConfigFromXml(xml) {
+  const x = String(xml || ''), info = parsePolicy(x);
+  const allowPaths = [...x.matchAll(/<Allow\b[^>]*\sFilePath="([^"]*)"[^>]*\/?>/g)].map(m => unesc(m[1]))
+    .concat([...x.matchAll(/<FilePathRule\b[^>]*Action="Allow"[\s\S]*?<FilePathCondition\s+Path="([^"]*)"/g)].map(m => unesc(m[1])));
+  return {
+    mode: info.mode, managedInstaller: info.options.includes('Enabled:Managed Installer'),
+    isg: info.options.includes('Enabled:Intelligent Security Graph Authorization'),
+    enforceScripts: !info.options.includes('Disabled:Script Enforcement'),
+    allowsSupplemental: info.options.includes('Enabled:Allow Supplemental Policies'),
+    existingPaths: [...new Set(allowPaths)], counts: info.counts, version: info.version, policyId: info.policyId
+  };
+}
+
+// Sets the wizard's options and the name on an existing base policy XML; every other option and rule stays.
+// Also turns on "Allow supplemental policies" so the agent allow policy and other supplemental policies apply.
+export function editBaseOptions(xml, { mode, managedInstaller, isg, enforceScripts, name }) {
+  let x = String(xml || '');
+  const info = parsePolicy(x);
+  if (!info.valid || info.type !== 'base') throw new Error('That isn\u2019t a base policy NexpatchOnline can read.');
+  const keep = info.options.filter(o => !WIZARD_OPTIONS.includes(o));
+  if (!keep.includes('Enabled:Allow Supplemental Policies') && /<BasePolicyID>/.test(x)) keep.push('Enabled:Allow Supplemental Policies');
+  if (mode !== 'enforce') keep.push('Enabled:Audit Mode');
+  if (managedInstaller) keep.push('Enabled:Managed Installer');
+  if (isg) keep.push('Enabled:Intelligent Security Graph Authorization');
+  if (enforceScripts === false) keep.push('Disabled:Script Enforcement');
+  const rules = '<Rules>\n' + keep.map(o => `    <Rule>\n      <Option>${o}</Option>\n    </Rule>`).join('\n') + '\n  </Rules>';
+  x = /<Rules>[\s\S]*?<\/Rules>|<Rules\s*\/>/.test(x) ? x.replace(/<Rules>[\s\S]*?<\/Rules>|<Rules\s*\/>/, rules) : x.replace(/(<\/PlatformID>)/, `$1\n  ${rules}`);
+  if (name) {
+    const safe = String(name).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    x = x.replace(/(<Setting Provider="PolicyInfo" Key="Information" ValueName="Name">\s*<Value>\s*<String>)[^<]*(<\/String>)/, `$1${safe}$2`);
+  }
+  return x;
+}
+
+// Wizard edit of a policy kept as it is in Intune: add new folder rules, set the options, raise the version once.
+export function editBaseInPlace(xml, cfg) {
+  const before = baseConfigFromXml(xml);
+  const have = new Set(before.existingPaths.map(p => p.toLowerCase()));
+  const add = (cfg.pathRules || []).map(p => String(p || '').trim()).filter(Boolean).filter(p => !have.has(p.toLowerCase()));
+  let x = String(xml), added = 0;
+  if (add.length) {
+    const { rules, errors } = cleanRules(add.map(path => ({ kind: 'path', path, label: 'Administrator-defined allow path' })));
+    if (errors.length) throw new Error(errors.join(' '));
+    const m = mergeIntoPolicy(x, rules, { allowBase: true }); x = m.xml; added = m.added;   // raises the version
+  } else {
+    x = x.replace(/<VersionEx>[^<]*<\/VersionEx>/, `<VersionEx>${bumpVersion(before.version)}</VersionEx>`);
+  }
+  x = editBaseOptions(x, cfg);
+  return { xml: x, added, version: parsePolicy(x).version, policyId: before.policyId };
 }

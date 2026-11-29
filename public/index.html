@@ -8,13 +8,15 @@
 <meta name="theme-color" content="#3B4FD8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#F7F8FC; --ink:#161B2E; --muted:#555E78; --line:#D5DAE8;
   --teal:#3B4FD8; --teal-soft:#E4E8FC; --amber:#A86E08; --amber-soft:#F6EBD3; --red:#B13A30; --red-soft:#F5DEDB;
   --green:#2D7A4C; --green-soft:#DCEFE3; --code-bg:#1A1F35; --code-ink:#DCE2F5; --code-dim:#8F9AC0;
-  --font:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font:"IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-head:"Schibsted Grotesk", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"IBM Plex Mono", Consolas, "SF Mono", Menlo, monospace;
   color-scheme: light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -49,7 +51,8 @@
 :root[data-theme="contrast"] .nav a[aria-current="page"]{color:#000;background:var(--teal)}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+.barlist b{font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--teal)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -72,6 +75,7 @@ select.theme-btn{background:var(--surface);color:var(--ink);max-width:132px}
 main{padding:36px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
 .view{display:none}
 .view.active{display:block}
+h1,h2,h3,.login-card h1{font-family:var(--font-head);font-variant-numeric:normal}
 h1{font-size:clamp(1.6rem,3.2vw,2.35rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em;max-width:30ch}
 h2{font-size:1.2rem;margin:0 0 4px}
 h3{font-size:1rem;margin:0 0 6px}
@@ -143,7 +147,7 @@ textarea{min-height:84px;resize:vertical}
 .choice small{display:block;color:var(--muted);margin-top:2px}
 
 .code{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;margin-top:12px}
-.code pre{margin:0;padding:16px;overflow:auto;max-height:460px;font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:.8rem;line-height:1.55;white-space:pre}
+.code pre{margin:0;padding:16px;overflow:auto;max-height:460px;font-family:var(--font-mono);font-size:.8rem;line-height:1.55;white-space:pre}
 .code .c{color:var(--code-dim)}
 .code .copy{position:absolute;top:8px;right:8px;background:#ffffff1a;color:var(--code-ink);border:1px solid #ffffff33}
 
@@ -190,7 +194,7 @@ dialog::backdrop{background:rgba(12,20,28,.55)}
 .acsize.big{width:100%;height:8px;margin-top:8px}
 .acsw-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .acsw-sum>div{padding:10px 14px;border-right:1px solid var(--line)}.acsw-sum>div:last-child{border-right:0}.acsw-sum b{display:block;font-size:1.25rem}.acsw-sum span{font-size:.8rem;color:var(--muted)}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:.75rem}
+.mono{font-family:var(--font-mono);font-size:.75rem}
 .fix-choice{border:0;padding:0;margin:16px 0 0}.fix-choice legend{font-weight:700;margin-bottom:6px}
 .fix-choice label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
 .fix-choice label:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
@@ -585,7 +589,7 @@ tr[data-agopen]:hover td{background:var(--sunk, rgba(0,0,0,.03))}
 body.in-partner .nav a[data-view=customers],body.in-partner .nav a[data-view=users]{display:none}
 .cu-att{margin:4px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--red)}
 .cu-att li+li{margin-top:2px}
-.cu-code{font:700 1.25rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:10px 14px;border:1px dashed var(--teal);border-radius:8px;background:var(--teal-soft);color:var(--ink);display:inline-block}
+.cu-code{font:600 1.25rem/1.2 var(--font-mono);letter-spacing:.04em;padding:10px 14px;border:1px dashed var(--teal);border-radius:8px;background:var(--teal-soft);color:var(--ink);display:inline-block}
 .cu-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:16px}
 .cu-form .field{margin:0}
 .cu-form input,.cu-form select{width:100%}
@@ -3520,13 +3524,13 @@ async function renderExec(force){
   box.innerHTML=execHTML(execModel());
 }
 const EXPORT_CSS=`:root{--bg:#fff;--surface:#fff;--sunk:#F7F8FC;--ink:#161B2E;--muted:#555E78;--line:#D5DAE8;--teal:#3B4FD8;--teal-soft:#E4E8FC;--amber:#A86E08;--red:#B13A30;--green:#2D7A4C}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-main{max-width:1000px;margin:0 auto;padding:32px 24px}h2,h3{line-height:1.25}.small{font-size:.85rem;color:var(--muted)}.empty{color:var(--muted)}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:1000px;margin:0 auto;padding:32px 24px}h2,h3{line-height:1.25;font-family:"Schibsted Grotesk","IBM Plex Sans","Segoe UI",sans-serif}.small{font-size:.85rem;color:var(--muted)}.empty{color:var(--muted)}
 @page{size:A4;margin:14mm}@media print{main{padding:0}.ex-card,.ex-kpis{break-inside:avoid}}`;
 function execDocument(){
   const m=execModel(), body=execHTML(m);
   const css=[...document.styleSheets].flatMap(sh=>{ try{ return [...sh.cssRules].map(r=>r.cssText).filter(t=>/^(\.ex|@media \(max-width: ?820px\))/.test(t)); }catch(e){ return []; } }).join('\n');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(m.org)+' patch and vulnerability summary</title><style>'+EXPORT_CSS+'\n'+css+'</style></head><body><main>'+body+'</main></body></html>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet"><title>'+esc(m.org)+' patch and vulnerability summary</title><style>'+EXPORT_CSS+'\n'+css+'</style></head><body><main>'+body+'</main></body></html>';
 }
 $('#execDownload').addEventListener('click',async()=>{ await renderExec(); const blob=new Blob([execDocument()],{type:'text/html'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='nexpatch-summary-'+new Date().toISOString().slice(0,10)+'.html'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); toast('Report downloaded. Open it in any browser, or print it to PDF.'); });
 $('#execPrint').addEventListener('click',async()=>{ await renderExec(); const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups for this site to print, or use Download report.'); return; } w.document.open(); w.document.write(execDocument()); w.document.close(); w.focus(); setTimeout(()=>w.print(),400); });

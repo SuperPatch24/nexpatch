@@ -1238,12 +1238,16 @@ td,th,.sub,code{overflow-wrap:break-word}
           <details class="small" style="margin-top:10px"><summary>How it works and what it collects</summary>
             <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">
               <li>Intune installs it as a required Win32 app. It runs as SYSTEM from a scheduled task that starts at boot and restarts itself if it stops.</li>
-              <li>It is installed by Intune, not by a script, so App Control policies that trust Intune as a managed installer allow it.</li>
+              <li>It is installed by Intune, not by a script. If App Control is in Enforce mode, use <b>Allow the agent</b> on App Control → Base policy (or turn on Managed installer in Intune) before you publish it.</li>
               <li>It sends app names, versions and publishers, Windows version, disk space, restart status, winget health and NexpatchOnline install results. It never reads files, browsing or user content.</li>
               <li>A small report goes every hour, and the full app list when it changes or once a day. Reports are kept on the device while offline and sent later.</li>
               <li>Logs are in <code>C:\ProgramData\NexpatchOnline\Agent\logs</code>. On a device, <code>nexpatch-agent status</code> shows its health and <code>nexpatch-agent diag</code> writes a support file with secrets removed.</li>
             </ul>
           </details>
+        </div>
+        <div class="panel" id="agInstPanel" style="margin-bottom:20px" hidden>
+          <div class="panel-head"><div><h2>Install status in Intune</h2><p class="small" style="margin:0" id="agInstSub">What Intune reports for the agent app on each device.</p></div><button class="btn small" type="button" id="agInstRefresh">Refresh</button></div>
+          <div class="table-wrap"><table class="compact"><thead><tr><th>Device</th><th>Status</th><th>What to do</th></tr></thead><tbody id="agInstBody"></tbody></table></div>
         </div>
         <div class="panel">
           <div class="ag-tabs" role="group" aria-label="Agent reports">
@@ -3266,6 +3270,17 @@ async function acswRun(kind){ const btn={check:$('#acswCheck'),xml:$('#acswXml')
       if(r.deployed){ toast((r.mode==='merge'?'Rules added to ':'Deployed ')+r.name+' ('+r.size.kb+' KB).'); ACP.supplemental=null; setTimeout(()=>{ $('#acSuppWizard').hidden=true; $('#acSuppList').hidden=false; loadAcPolicies('supplemental',true); },1200); } }
   }catch(e){ $('#acswResult').innerHTML='<div class="note">'+esc(e.message)+'</div>'; }
   finally{ btn.disabled=false; btn.textContent=label; } }
+/* ---------- Device agent: Intune install status ---------- */
+async function loadAgInstall(){ const panel=$('#agInstPanel'), body=$('#agInstBody'), sub=$('#agInstSub');
+  if(!liveMode()){ panel.hidden=true; return; }
+  try{ const r=await api('/agent/install-status'); panel.hidden=!r.published; if(!r.published) return;
+    const c=r.counts||{}, n=k=>c[k]||0;
+    sub.textContent='Agent '+(r.version||'')+' in Intune: '+n('installed')+' installed, '+n('failed')+' failed, '+n('pending')+' waiting'+(n('notApplicable')?', '+n('notApplicable')+' not applicable':'')+'. Intune can take a few hours to update this.';
+    const pill={installed:['p-cur','Installed'],failed:['p-vuln','Failed'],pending:['p-upd','Waiting'],notApplicable:['p-neutral','Not applicable']};
+    body.innerHTML=(r.rows||[]).length?r.rows.map(x=>'<tr><td><b>'+esc(x.device||'Unknown device')+'</b><span class="sub">'+esc(x.user||'')+'</span></td><td><span class="pill '+pill[x.status][0]+'">'+pill[x.status][1]+'</span>'+(x.code?'<span class="sub"><code>'+esc(x.code)+'</code></span>':'')+(x.updated?'<span class="sub">'+esc(new Date(x.updated).toLocaleString())+'</span>':'')+'</td><td>'+(x.advice?esc(x.advice):x.status==='installed'?'Nothing to do.':x.status==='pending'?'Intune hasn’t reported a result yet.':'')+'</td></tr>').join('')
+      :emptyRow(3,'No device has reported yet. Intune can take a few hours after you publish.'); }
+  catch(e){ panel.hidden=false; sub.textContent=e.message; body.innerHTML=''; } }
+$('#agInstRefresh').addEventListener('click',loadAgInstall);
 /* ---------- App Control: keep the NexpatchOnline agent allowed ---------- */
 let ACAG=null;
 const acagWhere=b=>b.allowed?(b.via==='base'?'Allowed by the base policy':'Allowed by “'+esc(b.via)+'”'):!b.allowsSupplemental?'Blocked: this policy doesn’t allow supplemental policies':'Not allowed yet';
@@ -3938,7 +3953,7 @@ const AG_STATE={healthy:['p-cur','Healthy'],attention:['p-upd','Needs attention'
 function agAgo(t){ if(!t) return 'Never'; const m=(Date.now()-Date.parse(t))/60000; if(m<2) return 'Just now'; if(m<60) return Math.round(m)+' min ago'; if(m<2880) return Math.round(m/60)+' h ago'; return Math.round(m/1440)+' days ago'; }
 function agWin(o){ o=o||{}; return [o.product,o.displayVersion].filter(Boolean).join(' ')+(o.build?' ('+o.build+(o.ubr?'.'+o.ubr:'')+')':''); }
 function agCsv(rows){ const cell=v=>{ let x=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(x)) x="'"+x; return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }; return '\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'); }
-async function loadAgent(){ const note=$('#agNote'); note.innerHTML=''; if(liveMode()) api('/appcontrol/agent-allow').then(d=>{ ACAG=d; drawAgAcNote(); }).catch(()=>{ $('#agAcNote').innerHTML=''; });
+async function loadAgent(){ const note=$('#agNote'); note.innerHTML=''; loadAgInstall(); if(liveMode()) api('/appcontrol/agent-allow').then(d=>{ ACAG=d; drawAgAcNote(); }).catch(()=>{ $('#agAcNote').innerHTML=''; });
   if(!liveMode()){ note.innerHTML='<div class="note">Connect your organization to deploy the agent and see what each device reports.</div>'; $('#agBody').hidden=true; return; }
   $('#agBody').hidden=false; $('#agTable').innerHTML='<tbody>'+emptyRow(1,'Loading\u2026')+'</tbody>';
   try{ const [s,d,r]=await Promise.all([api('/agent/settings'),api('/agent/devices'),api('/agent/report')]); AG.settings=s; AG.devices=d.devices||[]; AG.report=r;

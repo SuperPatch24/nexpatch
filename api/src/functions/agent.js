@@ -11,6 +11,7 @@ import { AGENT_LIMITS, isGuid, cleanReport, deviceHealth, fleetReport, explainEx
 import { AGENT_RELEASE } from '../lib/agentrelease.js';
 import { publishAgent, AGENT_APP_NAME } from '../lib/agentpublish.js';
 import { allowAgentEverywhere } from '../lib/agentallow.js';
+import { REPORT_SELECT, reportRows, explainRow } from '../lib/installstatus.js';
 import { normalize as normalizeAcEvent, storeEvents as storeAcEvents } from '../lib/appcontrol.js';
 
 const T = 'AgentDevices';
@@ -172,6 +173,21 @@ app.http('agentSettings', { methods: ['GET'], authLevel: 'anonymous', route: 'ag
     const t = await activeTenant(user.tenantId);
     return { release: AGENT_RELEASE, appName: AGENT_APP_NAME, hasKey: !!t.agKeyHash, keyExpiresAt: t.agKeyExpiresAt || null,
       published: t.agAppId ? { appId: t.agAppId, version: t.agAppVersion || '', at: t.agPublishedAt || null, groups: parse(t.agGroups, []), allDevices: t.agAllDevices === true || t.agAllDevices === 'true' } : null };
+  }, 'viewer') });
+
+// GET /api/agent/install-status – Intune's install result for the agent app on each device, explained.
+app.http('agentInstallStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'agent/install-status',
+  handler: withUser(async (_r, _c, user) => {
+    const t = await activeTenant(user.tenantId);
+    if (!t.agAppId) return { published: false, rows: [], counts: {} };
+    const body = skip => JSON.stringify({ select: REPORT_SELECT, filter: `(ApplicationId eq '${t.agAppId}')`, skip, top: 50, orderBy: [] });
+    const read = async path => { const out = []; for (let skip = 0; skip < 1000; skip += 50) { const rows = reportRows(await graph(user.tenantId, path, { method: 'POST', body: body(skip) })); out.push(...rows); if (rows.length < 50) break; } return out; };
+    let rows;
+    try { rows = await read('/v1.0/deviceManagement/reports/microsoft.graph.retrieveDeviceAppInstallationStatusReport'); }
+    catch (first) { try { rows = await read('/beta/deviceManagement/reports/getDeviceInstallStatusReport'); } catch { throw first; } }
+    const list = rows.map(explainRow).sort((a, b) => (a.status === 'failed' ? 0 : 1) - (b.status === 'failed' ? 0 : 1) || a.device.localeCompare(b.device));
+    const counts = list.reduce((c, r) => (c[r.status] = (c[r.status] || 0) + 1, c), {});
+    return { published: true, version: t.agAppVersion || '', rows: list, counts, generatedAt: new Date().toISOString() };
   }, 'viewer') });
 
 async function newKey(tid, user, why, manual = false) {

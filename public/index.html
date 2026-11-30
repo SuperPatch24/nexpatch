@@ -1911,6 +1911,21 @@ td,th,.sub,code{overflow-wrap:break-word}
   <div class="dlg-foot"><button class="btn" type="button" id="plCheck">Check winget</button><button class="btn primary" type="button" id="plSave">Save</button></div>
 </dialog>
 
+<dialog id="acQuickDlg" aria-labelledby="acqTitle" style="width:min(560px,96vw)">
+  <div class="dlg-head"><h2 id="acqTitle">Deploy this to devices</h2><button class="btn ghost" type="button" id="acqClose">Not now</button></div>
+  <div class="dlg-body">
+    <p class="small" id="acqWhat" style="margin-top:0"></p>
+    <label class="field"><span>Supplemental policy name</span><input type="text" id="acqName" maxlength="120"></label>
+    <label class="field"><span>Assign to groups (type a name and pick it)</span><input type="text" id="acqGroup" autocomplete="off" placeholder="Pilot devices"></label>
+    <div id="acqGroupList" class="gpick-list" hidden style="position:static;margin:-10px 0 10px"></div>
+    <div id="acqChips" style="margin-bottom:10px"></div>
+    <label class="check"><input type="checkbox" id="acqAll"> <span><b>All devices</b></span></label>
+    <label class="field" id="acqBaseWrap" hidden style="margin-top:12px"><span>Base policy it adds to</span><select id="acqBase"></select></label>
+    <p class="small" id="acqBaseNote" style="margin:10px 0 0"></p>
+    <ul class="todo" id="acqLog" style="margin-top:12px"></ul>
+  </div>
+  <div class="dlg-foot"><button class="btn" type="button" id="acqLater">Not now</button><button class="btn primary" type="button" id="acqDeploy">Create and deploy to Intune</button></div>
+</dialog>
 <dialog id="fixDlg" aria-labelledby="fixTitle" style="width:min(560px,96vw)">
   <div class="dlg-head"><h2 id="fixTitle">Update</h2><button class="btn ghost" type="button" id="fixClose">Close</button></div>
   <div class="dlg-body">
@@ -3528,6 +3543,47 @@ function drawACEvents(){ if(AC_TAB==='supplemental') renderACSupp(); if(AC_TAB==
     return '<tr><td><b>'+esc(e.file)+'</b><span class="sub" style="overflow-wrap:anywhere;max-width:300px">'+esc(e.path)+'</span></td><td>'+(e.publisher?esc(e.publisher):'<span class="small">Not signed</span>')+'</td><td><span class="pill '+(e.action==='blocked'?'p-vuln':'p-upd')+'">'+(e.action==='blocked'?'Blocked':'Audited')+'</span></td><td>'+(e.deviceCount>=50?'50+':e.deviceCount)+'</td><td>'+(e.lastSeen?new Date(e.lastSeen).toLocaleString():'')+'</td><td><span class="pill '+d[1]+'">'+d[0]+'</span>'+(e.decidedBy?'<span class="sub">'+esc(e.decidedBy)+'</span>':'')+'</td><td><div class="row" style="flex-wrap:nowrap">'+acts+'<button class="btn small ghost" type="button" data-acdet="'+k+'">Details</button></div></td></tr>'; }).join('')
     : '<tr><td colspan="7" class="empty">'+(AC.events.length?'Nothing in this view.':(AC.settings&&AC.settings.source?(AC.settings.source==='agent'?'No App Control events yet. Devices send them with their hourly report.':'No App Control events yet. They appear here within about a minute of happening.'):'Choose an event source above to start collecting events.'))+'</td></tr>';
 }
+/* ---------- Activity: allow -> supplemental policy in one step ---------- */
+const ACQ={ev:null, groups:[], bases:[], timer:null};
+async function acqOpen(ev, decision){ const d=$('#acQuickDlg');
+  ACQ.ev={key:ev.key, decision}; ACQ.groups=[]; $('#acqLog').innerHTML=''; $('#acqAll').checked=false; $('#acqGroup').value='';
+  const what=decision==='allowPublisher'?ev.publisher:ev.file;
+  $('#acqWhat').innerHTML='You allowed '+(decision==='allowPublisher'?'publisher <b>'+esc(String(ev.publisher).replace(/\.$/,''))+'</b>':'the file <b>'+esc(ev.file)+'</b> by its hash')+'. Create a supplemental policy with this rule and deploy it from Intune now, or choose <b>Not now</b> and add it to a policy later on the Supplemental policy tab.';
+  $('#acqName').value=('Allow '+what).slice(0,120);
+  $('#acqDeploy').disabled=true; $('#acqBaseNote').textContent='Reading your base policies…'; $('#acqBaseWrap').hidden=true; acqDraw();
+  if(!d.open) d.showModal();
+  try{ if(!ACP.base) ACP.base=(await api('/appcontrol/policies?kind=base')).policies; }catch(e){ $('#acqBaseNote').textContent=e.message; return; }
+  ACQ.bases=(ACP.base||[]).filter(b=>b.policyId&&b.allowsSupplemental);
+  const pref=String((AC.settings&&AC.settings.basePolicyId)||'').replace(/[{}]/g,'').toUpperCase();
+  ACQ.bases.sort((a,b)=>(String(b.policyId).replace(/[{}]/g,'').toUpperCase()===pref)-(String(a.policyId).replace(/[{}]/g,'').toUpperCase()===pref));
+  $('#acqBase').innerHTML=ACQ.bases.map((b,i)=>'<option value="'+i+'">'+esc(b.name)+' ('+(b.mode==='audit'?'Audit':'Enforce')+')</option>').join('');
+  $('#acqBaseWrap').hidden=ACQ.bases.length<2; acqBaseChanged(); }
+function acqBaseChanged(){ const b=ACQ.bases[+$('#acqBase').value||0];
+  if(!b){ $('#acqBaseNote').innerHTML=(ACP.base||[]).length?'None of your base policies allows supplemental policies. Edit the base policy (Base policy tab) and deploy it, then try again.':'There is no App Control base policy in Intune yet. Add one on the Base policy tab first.'; acqDraw(); return; }
+  // Start with the base policy's groups: a supplemental policy only applies where its base policy does.
+  ACQ.groups=(b.assignments||[]).filter(a=>a.type==='group'&&!a.exclude).map(a=>({id:a.id,name:a.name}));
+  $('#acqAll').checked=(b.assignments||[]).some(a=>a.type==='allDevices');
+  $('#acqBaseNote').innerHTML='Adds to base policy <b>'+esc(b.name)+'</b>. Assign it to the same devices as that policy; it has no effect elsewhere.'; acqDraw(); }
+function acqDraw(){ $('#acqChips').innerHTML=ACQ.groups.map((g,i)=>'<span class="pill p-neutral" style="margin:0 6px 6px 0;display:inline-block">'+esc(g.name)+' <button type="button" data-acqrm="'+i+'" aria-label="Remove '+esc(g.name)+'" style="border:0;background:none;cursor:pointer;color:inherit">×</button></span>').join('');
+  $('#acqDeploy').disabled=!ACQ.bases.length||!$('#acqName').value.trim()||(!ACQ.groups.length&&!$('#acqAll').checked&&!$('#acqGroup').value.trim()); }
+async function acqDeploy(){ const btn=$('#acqDeploy'), log=$('#acqLog'), b=ACQ.bases[+$('#acqBase').value||0]; if(!b||!ACQ.ev) return;
+  const typed=$('#acqGroup').value.trim(), groups=[...ACQ.groups.map(g=>g.id), ...(typed?[typed]:[])];
+  if($('#acqAll').checked&&!confirm('Assign this policy to all devices?')) return;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Deploying…'; log.innerHTML='';
+  try{ const r=await api('/appcontrol/supplemental/build','POST',{mode:'new', name:$('#acqName').value.trim(), basePolicyId:b.policyId, decisionKeys:[ACQ.ev.key], rules:[], groups, allDevices:$('#acqAll').checked, deploy:true});
+    log.innerHTML=[...(r.log||[]), 'Supplemental policy “'+r.name+'” version '+r.version+' ('+(r.size&&r.size.kb)+' KB)'].map(l=>'<li><i class="t-ic" style="background:var(--green)"></i><div class="t-body"><span>'+esc(l)+'</span></div></li>').join('');
+    toast('Deployed '+r.name+' to Intune'); ACP.supplemental=null; btn.textContent='Deployed'; setTimeout(()=>{ const d=$('#acQuickDlg'); if(d.open) d.close(); },2500); }
+  catch(e){ log.innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>'+esc(e.message)+'</span></div></li>'; btn.disabled=false; btn.textContent='Create and deploy to Intune'; } }
+['#acqClose','#acqLater'].forEach(s=>$(s).addEventListener('click',()=>$('#acQuickDlg').close()));
+$('#acqBase').addEventListener('change',acqBaseChanged);
+$('#acqName').addEventListener('input',acqDraw); $('#acqAll').addEventListener('change',acqDraw);
+$('#acqDeploy').addEventListener('click',acqDeploy);
+$('#acqChips').addEventListener('click',e=>{ const x=e.target.closest('[data-acqrm]'); if(x){ ACQ.groups.splice(+x.dataset.acqrm,1); acqDraw(); } });
+$('#acqGroup').addEventListener('input',()=>{ const inp=$('#acqGroup'),list=$('#acqGroupList'),q=inp.value.trim(); clearTimeout(ACQ.timer); acqDraw(); if(q.length<2){ list.hidden=true; return; }
+  ACQ.timer=setTimeout(async()=>{ list.hidden=false; list.innerHTML='<div class="gp-empty">Searching…</div>';
+    try{ const r=await api('/groups?search='+encodeURIComponent(q)); if(inp.value.trim()!==q) return; list.innerHTML=r.groups.length?r.groups.map(g=>'<button type="button" data-acqg="'+esc(g.id)+'" data-acqn="'+esc(g.name)+'">'+esc(g.name)+'<small> '+esc(g.kind)+'</small></button>').join(''):'<div class="gp-empty">No match.</div>'; }
+    catch(e){ list.innerHTML='<div class="gp-empty">'+esc(e.message)+'</div>'; } },300); });
+$('#acqGroupList').addEventListener('mousedown',e=>{ const g=e.target.closest('[data-acqg]'); if(!g) return; e.preventDefault(); if(!ACQ.groups.some(x=>x.id===g.dataset.acqg)) ACQ.groups.push({id:g.dataset.acqg,name:g.dataset.acqn}); $('#acqGroup').value=''; $('#acqGroupList').hidden=true; acqDraw(); });
 $$('[data-acf]').forEach(b=>b.addEventListener('click',()=>{ AC.filter=b.dataset.acf; $$('[data-acf]').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawACEvents(); }));
 $('#acSearch').addEventListener('input', drawACEvents);
 $('#acRefresh').addEventListener('click', loadACEvents);
@@ -3538,7 +3594,8 @@ $('#acLiveBody').addEventListener('click', async e=>{
   if(!b) return;
   const key=b.dataset.key, decision=b.dataset.acd; { const ev0=AC.events.find(x=>x.key===key); if(ev0 && (decision==='allowPublisher'||decision==='allowFile') && (ev0.deviceCount||0)<=1 && !confirm('This app was seen on only one device. Check the publisher and file before allowing it for everyone. Allow anyway?')) return; } b.disabled=true;
   try{ const r=await api('/appcontrol/decisions','POST',{key,decision}); const ev=AC.events.find(x=>x.key===key); if(ev){ ev.decision=r.decision; ev.decidedBy=r.decision?(SESSION&&SESSION.email)||'':''; }
-    drawACEvents(); toast({allowPublisher:'Publisher allowed',allowFile:'File allowed',block:'Marked as blocked',ignore:'Ignored',undo:'Decision undone'}[decision]); }
+    drawACEvents(); toast({allowPublisher:'Publisher allowed',allowFile:'File allowed',block:'Marked as blocked',ignore:'Ignored',undo:'Decision undone'}[decision]);
+    if(ev && (r.decision==='allowPublisher'||r.decision==='allowFile') && liveMode()) acqOpen(ev, r.decision); }
   catch(err){ toast(err.message); b.disabled=false; }
 });
 $('#acSourceSave').addEventListener('click', async ()=>{ const r=$('input[name=acsrc]:checked');

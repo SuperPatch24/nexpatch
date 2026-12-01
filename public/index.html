@@ -198,6 +198,12 @@ dialog::backdrop{background:rgba(12,20,28,.55)}
 .fix-choice{border:0;padding:0;margin:16px 0 0}.fix-choice legend{font-weight:700;margin-bottom:6px}
 .fix-choice label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
 .fix-choice label:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+.gs{margin-bottom:20px}.gs-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.gs-list li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.gs-list li:first-child{border-top:0}.gs-list .gs-mark{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.gs-list li.done .gs-mark{background:var(--green);border-color:var(--green);color:#fff}.gs-list li.done b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.gs-list li span.small{display:block}
+
 #bxwReview .pk-review{grid-template-columns:max-content minmax(0,1fr)}@media (max-width:600px){#bxwReview .pk-review{grid-template-columns:1fr;gap:2px}#bxwReview dd{margin-bottom:8px}}#bxwReview code,.bx-id code{word-break:break-all}
 .bx-id{margin:-6px 0 10px;min-height:1.2em;overflow-wrap:anywhere}.bx-id code{font-size:.85em}
 .bx-file{margin-top:6px}.bx-file summary{cursor:pointer;padding:4px 0}.bx-file pre{max-height:360px;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.45 var(--font-mono);white-space:pre}
@@ -924,6 +930,10 @@ td,th,.sub,code{overflow-wrap:break-word}
       <div class="ov-head">
         <div><p class="eyebrow" id="ovDate" style="margin-bottom:6px"></p><h1 id="ovHello"></h1><p class="lede" id="ovLede" style="margin:0"></p></div>
         <div class="row"><span class="chip" id="ovTenant"></span><a class="btn primary" href="#catalog">Review updates</a></div>
+      </div>
+      <div class="panel gs" id="ovStart" hidden aria-labelledby="gsTitle">
+        <div class="panel-head"><div><h2 id="gsTitle">Get started</h2><p class="small" style="margin:0" id="gsSub"></p></div><button class="btn small ghost" type="button" id="gsHide">Hide this guide</button></div>
+        <ol class="gs-list" id="gsList"></ol>
       </div>
       <div class="kpis" id="ovKpis"></div>
       <div class="ov-grid">
@@ -1911,6 +1921,15 @@ td,th,.sub,code{overflow-wrap:break-word}
   <div class="dlg-foot"><button class="btn" type="button" id="plCheck">Check winget</button><button class="btn primary" type="button" id="plSave">Save</button></div>
 </dialog>
 
+<main id="notFound" hidden aria-labelledby="nfTitle" style="min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)">
+  <div style="max-width:520px">
+    <a href="/" aria-label="NexpatchOnline home"><img src="/nexpatch-logo.svg" alt="NexpatchOnline" style="height:34px;width:auto"></a>
+    <h1 id="nfTitle" style="margin:28px 0 8px">This page doesn’t exist</h1>
+    <p class="lede" style="margin:0 0 20px">The address <code id="nfPath"></code> isn’t a page on NexpatchOnline. It may have moved, or the link has a typo.</p>
+    <div class="row"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="/#login">Sign in</a><a class="btn ghost" href="/docs/company-admin/">Documentation</a></div>
+    <p class="small" style="margin-top:20px">Something not working? See the <a href="/status/">status page</a> or email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a>.</p>
+  </div>
+</main>
 <dialog id="acQuickDlg" aria-labelledby="acqTitle" style="width:min(560px,96vw)">
   <div class="dlg-head"><h2 id="acqTitle">Deploy this to devices</h2><button class="btn ghost" type="button" id="acqClose">Not now</button></div>
   <div class="dlg-body">
@@ -2615,7 +2634,10 @@ function showPublic(p){ $('#app').hidden=true; $('#public').hidden=false; docume
 let AC_TAB='activity';
 const AC_TAB_HASH={'app-control':'activity','ac-base':'base','ac-supplemental':'supplemental','ac-reports':'reports'};
 const CONNECT_HASH={'connect':'setup','connect-permissions':'permissions'};
-function route(){ const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
+// The site sends unknown addresses here (single-page app). Only these paths belong to this page.
+const OWN_PATHS=['/','/index.html','/consent'];
+const IS_404=!OWN_PATHS.includes(location.pathname.replace(/[/]+$/,'')||'/');
+function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
   if(h==='home' || h==='login' || !SESSION){ showPublic(h==='login' || (!SESSION && VIEWS.includes(h)) ? 'login' : 'home'); return; }
   $('#public').hidden=true; $('#app').hidden=false; document.body.classList.remove('is-public');
   const v = VIEWS.includes(h) ? h : 'overview';
@@ -2713,6 +2735,11 @@ async function reportSignIn(){
 // Browser tests on this machine only: a test can answer API calls with sample data. Ignored on any real address.
 function apiHeaders(path, token, json){ const h={ Authorization:'Bearer '+token }; if(json) h['Content-Type']='application/json'; if(CTX && !/^\/(session|legal|partner)\//.test(path)) h['x-nexpatch-context']=CTX; return h; }
 const TEST_HOOK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.__NX_TEST ? window.__NX_TEST : null;
+// Plain words for errors the server didn't explain itself.
+const API_ERR={403:'You don\u2019t have permission to do that. Ask an owner of your organization.',404:'That item no longer exists. Refresh the page.',
+  413:'That is too large to save.',429:'Too many requests in a short time. Wait a few minutes and try again.',
+  500:'NexpatchOnline had a problem doing that. Try again in a minute; if it keeps happening, check nexpatchonline.com/status or contact support.',
+  502:'NexpatchOnline is restarting or busy. Try again in a minute.',503:'NexpatchOnline is restarting or busy. Try again in a minute.',504:'That took too long. Try again in a minute.'};
 async function api(path, method, body, retried){
   if (TEST_HOOK && TEST_HOOK.api) return TEST_HOOK.api(path, method, body);
   if(!API_ON || !PCA) throw new Error('The NexpatchOnline backend isn\u2019t set up on this site yet.');
@@ -2728,11 +2755,11 @@ async function api(path, method, body, retried){
   catch(e){ if(window.msal && e instanceof msal.InteractionRequiredAuthError){ await PCA.acquireTokenRedirect({ scopes:[API_SCOPE], account }); return new Promise(()=>{}); } throw new Error(friendlyAuthError(e)); }
   let res;
   try{ res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+path, { method:method||'GET', headers: apiHeaders(path, token, !!body), body: body ? JSON.stringify(body) : undefined }); }
-  catch(e){ throw new Error('Couldn\u2019t reach the NexpatchOnline backend. Check apiBaseUrl in config.js and the CORS setting.'); }
+  catch(e){ throw new Error(navigator.onLine===false?'You\u2019re offline. Check your internet connection and try again.':'NexpatchOnline can\u2019t be reached right now. Try again in a minute, or check nexpatchonline.com/status.'); }
   let out={}; try{ out=await res.json(); }catch(e){}
   if(res.status===401 && out.code) return sessionChallenge(out, account, ()=>api(path, method, body), retried);
   if(res.status===428 && !legalPromise){ try{ legalGate(await api('/legal/status')); }catch(e){} }
-  if(!res.ok){ const err=new Error(out.error || ('The server returned an error ('+res.status+').')); err.status=res.status; throw err; }
+  if(!res.ok){ const err=new Error(out.error || API_ERR[res.status] || (res.status>=500?API_ERR[500]:'NexpatchOnline couldn\u2019t do that (error '+res.status+'). Try again, or contact support.')); err.status=res.status; throw err; }
   return out;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2841,7 +2868,30 @@ $('#yr').textContent=new Date().getFullYear();
 
 /* ---------- Overview ---------- */
 function f0total(){ return fleetStats().total; }
+/* ---------- Overview: getting-started guide for a new organization ---------- */
+const GS={members:null, agentDevices:null};
+function gsSteps(){ const t=(SERVER.me&&SERVER.me.tenant)||{}, setup=t.setup||{};
+  return [
+    {id:'connect', title:'Connect your organization', text:'Approve NexpatchOnline’s access to Intune.', done:t.status==='active', href:'#connect', cta:'Connect'},
+    {id:'sync', title:'Sync your apps from Intune', text:'See what’s installed and what’s out of date.', done:!!(S.imported||t.lastSyncAt), href:'#connect', cta:'Sync'},
+    {id:'publish', title:'Publish your first update', text:'Pick an app in the catalog and publish it to a pilot group.', done:(S.deployments||[]).length>0, href:'#catalog', cta:'Open catalog'},
+    {id:'auto', title:'Turn on auto-publish for an app', text:'New versions then go to your rings on their own.', done:Object.values(S.auto||{}).some(Boolean), href:'#catalog', cta:'Choose apps'},
+    {id:'agent', title:'Deploy the device agent', text:'Faster inventory, device health and App Control events.', done:!!setup.agentPublished, href:'#agent', cta:'Set up'},
+    {id:'invite', title:'Invite a colleague', text:'Give another admin or a viewer access.', done:GS.members!=null&&GS.members>1, href:'#users', cta:'Invite'},
+    {id:'ac', title:'Optional: start App Control in Audit mode', text:'See what would be blocked before you enforce anything.', done:!!setup.appControlBase, href:'#ac-base', cta:'Open', optional:true}
+  ]; }
+function renderGettingStarted(){ const box=$('#ovStart'); if(!box) return;
+  if(!liveMode() || (S.settings&&S.settings.gettingStartedHidden)){ box.hidden=true; return; }
+  const steps=gsSteps(), req=steps.filter(x=>!x.optional), done=req.filter(x=>x.done).length;
+  if(done===req.length && (S.settings&&S.settings.gettingStartedDoneSeen)){ box.hidden=true; return; }
+  box.hidden=false;
+  $('#gsSub').textContent=done===req.length?'All set. You can hide this guide.':done+' of '+req.length+' done.';
+  $('#gsList').innerHTML=steps.map((x,i)=>'<li class="'+(x.done?'done':'')+'"><span class="gs-mark" aria-hidden="true">'+(x.done?'✓':(i+1))+'</span><div><b>'+esc(x.title)+'</b><span class="small">'+esc(x.text)+'</span></div>'+(x.done?'<span class="small">Done</span>':'<a class="btn small" href="'+x.href+'">'+esc(x.cta)+'</a>')+'</li>').join('');
+  if(done===req.length){ S.settings.gettingStartedDoneSeen=true; save(); }
+  if(GS.members==null && liveMode()){ GS.members=-1; api('/users').then(r=>{ GS.members=(r.people||[]).length; renderGettingStarted(); }).catch(()=>{}); } }
+$('#gsHide').addEventListener('click',()=>{ S.settings.gettingStartedHidden=true; save(); renderGettingStarted(); toast('Guide hidden. Everything is still in the menu.'); });
 function renderOverview(){
+  renderGettingStarted();
   const f=fleetStats(), hr=new Date().getHours(), first=((SESSION&&SESSION.name)||'there').split(' ')[0];
   const vulnApps=S.apps.filter(a=>a.fleet[3]>0);
   $('#ovDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});

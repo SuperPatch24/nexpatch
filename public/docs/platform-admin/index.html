@@ -185,6 +185,76 @@
   </ol>
 </section>
 
+<section id="status">
+  <h2>Status, health checks and alerts</h2>
+  <p class="lead">Health checks run every 15 minutes. Customers see the public ones on <a href="/status/">nexpatchonline.com/status</a>; you get an email when something fails.</p>
+  <figure><img src="../img/p-status.png" alt="Admin Center Status tab with the tab, Run checks now, a warning's details and the notice fields marked" loading="lazy"><figcaption>Admin Center → Status.</figcaption></figure>
+  <ol class="steps">
+    <li>Open the <span class="ui">Status</span> tab.</li>
+    <li><span class="ui">Run checks now</span> runs every check straight away.</li>
+    <li>Each check says why it isn't OK. <b>Portal and API</b>, <b>Publishing to Intune</b>, <b>App packaging</b> and <b>Device agent reports</b> are shown publicly (as Operational, Degraded or Outage). <b>Backups</b> and <b>Billing webhooks</b> are only shown here.</li>
+    <li>Write a notice for customers during an incident or planned maintenance.</li>
+    <li>Choose <b>Degraded</b> or <b>Outage</b> to change the status page headline too. Save an empty notice to remove it.</li>
+  </ol>
+  <h3>Turn on email alerts (once)</h3>
+  <p>In Azure Cloud Shell (Bash), from a copy of the repository:</p>
+  <pre>bash infra/monitoring/setup-alerts.sh -g nexpatch-rg -f nexpatch-api-20022 -e you@example.com</pre>
+  <p>It creates an action group that emails you, and alerts for server errors, failed or late health checks, function exceptions and Stripe webhook failures. Run it again to update them. Details and what to do when one fires: <code>docs/MONITORING.md</code>.</p>
+</section>
+
+<section id="backups">
+  <h2>Backups and restore</h2>
+  <p class="lead">Every table is backed up to blob storage once a day and kept for 35 days.</p>
+  <figure><img src="../img/p-backups.png" alt="Admin Center Backups tab with the tab, Back up now and a backup's status marked" loading="lazy"><figcaption>Admin Center → Backups.</figcaption></figure>
+  <ol class="steps">
+    <li>Open the <span class="ui">Backups</span> tab (super administrators only).</li>
+    <li><span class="ui">Back up now</span> backs up today straight away, for example before a big change.</li>
+    <li><b>Complete</b> means every table was saved. <b>Partial</b> lists the tables still missing; the next hourly run finishes them. A warning appears if there's no complete backup in 30 hours.</li>
+  </ol>
+  <div class="warn"><b>Keep backups in a separate storage account</b>Set <code>BACKUP_STORAGE_URL</code> to another account (and give the Function App <b>Storage Blob Data Contributor</b> on it), so deleting or damaging one account doesn't take the backups with it. Turn on blob soft delete there too.</div>
+  <h3>Restore</h3>
+  <p>From Cloud Shell, signed in with an account that has <b>Storage Table Data Contributor</b> on the tables and <b>Storage Blob Data Reader</b> on the backups:</p>
+  <pre>cd api
+export TABLES_URL=https://&lt;account&gt;.table.core.windows.net
+export BACKUP_STORAGE_URL=https://&lt;backup-account&gt;.blob.core.windows.net
+node scripts/restore-tables.mjs --list
+node scripts/restore-tables.mjs --day 2026-12-01 --tables Tenants,Members --dry-run
+node scripts/restore-tables.mjs --day 2026-12-01 --tables Tenants,Members --yes</pre>
+  <p>Rows in the backup replace the current rows with the same keys; newer rows are left alone. Restore only the tables you need. Full details: <code>docs/BACKUPS.md</code>.</p>
+</section>
+
+<section id="signing">
+  <h2>Sign the device agent</h2>
+  <p class="lead">A signed agent is trusted more readily by antivirus and SmartScreen, and App Control can allow it by publisher for every future version.</p>
+  <ol class="steps plain">
+    <li>Get a certificate: <b>Microsoft Trusted Signing</b> (Azure) or a code-signing certificate kept in <b>Azure Key Vault</b>.</li>
+    <li>Give the GitHub deployment app the signing role (Trusted Signing: <b>Code Signing Certificate Profile Signer</b>; Key Vault: <b>Key Vault Crypto User</b> and <b>Key Vault Certificate User</b>).</li>
+    <li>Set the repository variables (<code>SIGN_TS_ENDPOINT</code>, <code>SIGN_TS_ACCOUNT</code>, <code>SIGN_TS_PROFILE</code>, or <code>SIGN_KV_NAME</code> and <code>SIGN_KV_CERT</code>).</li>
+    <li>GitHub → Actions → <b>Sign agent</b> → Run workflow. Merge the pull request from the <code>agent-signed-…</code> branch it creates.</li>
+    <li>Ask customers to publish the agent again from their Device agent page. Their agent allow policies get the publisher rule automatically.</li>
+  </ol>
+  <p>Sign again after every agent change. Step-by-step: <code>docs/AGENT-SIGNING.md</code>.</p>
+</section>
+
+<section id="limits">
+  <h2>Abuse limits</h2>
+  <p class="lead">Some actions are limited per hour, shared by every server. Over the limit, people see "Too many … Try again in N minutes."</p>
+  <div class="tbl"><table><thead><tr><th>Action</th><th>Limit</th></tr></thead><tbody>
+    <tr><td>Connecting an organization (sign-up)</td><td>10 per organization and 20 per network per hour</td></tr>
+    <tr><td>Inviting users</td><td>50 per organization per hour</td></tr>
+    <tr><td>Partner invitations</td><td>20 per organization per hour</td></tr>
+    <tr><td>Starting a card payment</td><td>20 per organization per hour</td></tr>
+    <tr><td>Contact form</td><td>5 per network per hour, 300 per day in total</td></tr>
+    <tr><td>Device and collector enrolment</td><td>600 per network per hour</td></tr>
+  </tbody></table></div>
+  <p>Limits are in <code>api/src/lib/ratelimit.js</code>. If storage can't be reached, requests are allowed rather than blocked.</p>
+</section>
+
+<section id="testplan">
+  <h2>Before launch: the test plan</h2>
+  <p class="lead">Run <code>docs/TEST-PLAN.md</code> on a clean test tenant before selling, and after big changes. It lists each step with what you should see, from sign-up and publishing to App Control, billing, backups and alerts.</p>
+</section>
+
 <section id="azure">
   <h2>Azure setup checklist</h2>
   <p class="lead">One-time settings on the Function App <code>nexpatch-api-20022</code> (resource group <code>nexpatch-rg</code>). Set each in Azure Portal → Function App → <b>Settings → Environment variables → App settings</b>, then click <b>Apply</b>. Or use Cloud Shell as shown below. Never paste secrets into chat, email or tickets.</p>
@@ -197,6 +267,8 @@
       <tr><td><code>BLOB_STORAGE_ACCOUNT_NAME</code></td><td>Where uploaded installers are kept (<code>nexpatchpkg25483</code>).</td><td>For packaging</td></tr>
       <tr><td><code>VIRUSTOTAL_API_KEY</code></td><td>Looks up installers' hashes on VirusTotal. The file itself is never sent.</td><td>Optional</td></tr>
       <tr><td><code>PLATFORM_ADMINS</code> and the other role settings</td><td>Who can use the Admin Center.</td><td>Required</td></tr>
+      <tr><td><code>BACKUP_STORAGE_URL</code></td><td>Storage account for the nightly backups (for example <code>https://nexpatchbackup.blob.core.windows.net</code>). Without it, backups go to the installer account.</td><td>Strongly recommended</td></tr>
+      <tr><td><code>BACKUP_RETENTION_DAYS</code></td><td>Days of backups to keep (default 35, minimum 7).</td><td>Optional</td></tr>
     </tbody>
   </table></div>
   <h3>Add a secret without showing it</h3>

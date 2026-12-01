@@ -43,7 +43,7 @@ export function withUser(handler, minRole = 'viewer', options = {}) {
       const body = await handler(request, context, user);
       return json(200, body ?? {});
     } catch (err) {
-      if (err instanceof HttpError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}), ...(err.claims ? { claims: err.claims } : {}) });
+      if (err instanceof HttpError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}), ...(err.claims ? { claims: err.claims } : {}) }, err.retryAfter ? { headers: { 'Retry-After': String(err.retryAfter) } } : {});
       context.error('Unhandled error', err);
       return json(500, { error: 'Something went wrong on the server. Please try again.' });
     }

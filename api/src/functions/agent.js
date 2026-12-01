@@ -13,6 +13,7 @@ import { publishAgent, AGENT_APP_NAME } from '../lib/agentpublish.js';
 import { allowAgentEverywhere } from '../lib/agentallow.js';
 import { REPORT_SELECT, reportRows, explainRow } from '../lib/installstatus.js';
 import { normalize as normalizeAcEvent, storeEvents as storeAcEvents } from '../lib/appcontrol.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 const T = 'AgentDevices';
 const KEY_DAYS = 365;   // the key is inside the Intune package, so it has to outlive the package; republish to rotate it
@@ -34,6 +35,7 @@ app.http('agentEnroll', { methods: ['POST'], authLevel: 'anonymous', route: 'age
     try {
       const tid = req.headers.get('x-nexpatch-tenant') || '', key = req.headers.get('x-nexpatch-key') || '';
       if (!isGuid(tid) || !key) return fail(401, 'Missing tenant or key.');
+      try { await rateLimit('enrollIp', clientIp(req)); } catch (e) { return { status: 429, headers: { 'Retry-After': String(e.retryAfter || 600) }, jsonBody: { error: e.message } }; }
       const t = await getTenant(tid);
       if (!t || t.status !== 'active') return fail(401, 'Unknown organization or key.');
       // Two keys: the one inside the Intune package, and a short-lived one for a manual test install.

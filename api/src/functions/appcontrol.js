@@ -73,6 +73,7 @@ app.http('acEnroll', { methods: ['POST'], authLevel: 'anonymous', route: 'appcon
     try {
       const tid = req.headers.get('x-nexpatch-tenant') || '', key = req.headers.get('x-nexpatch-key') || '';
       if (!GUID.test(tid) || !key) return authFail(401, 'Missing tenant or key.');
+      try { await rateLimit('enrollIp', clientIp(req)); } catch (e) { return { status: 429, headers: { 'Retry-After': String(e.retryAfter || 600) }, jsonBody: { error: e.message } }; }
       const t = await getTenant(tid);
       if (!t || t.status !== 'active' || !secretMatches(t.acKeyHash, key)) return authFail(401, 'Unknown organization or key.');
       if (t.acSource !== 'collector') return authFail(409, 'This organization uses Microsoft Defender for App Control events.');
@@ -228,6 +229,7 @@ import { allowAgentForBase } from '../lib/agentallow.js';
 import { planStatus } from '../lib/plan.js';
 import { deployAcPolicy, getAcPolicy, listAcPolicies } from '../lib/acdeploy.js';
 import { parsePolicy, bumpVersion, sizeCheck, policyBytes, baseConfigFromXml, editBaseInPlace } from '../lib/acpolicy.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 // Turns ids and names into real Entra groups ({ id, name }). Unknown ones stop the deploy with a clear message.
 async function resolveGroups(tid, list) {

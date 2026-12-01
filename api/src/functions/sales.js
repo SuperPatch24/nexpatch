@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { TableClient } from '@azure/data-tables';
 import { DefaultAzureCredential } from '@azure/identity';
 import { escapeHtml, notifyPlatformAdmins } from '../lib/email.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 let table;
 function leadsTable() {
@@ -18,9 +19,11 @@ app.http('salesContact', { methods: ['POST'], authLevel: 'anonymous', route: 'sa
   try {
     const size = Number(req.headers.get('content-length') || 0);
     if (size > 8192) return { status: 413, jsonBody: { error: 'The enquiry is too large.' } };
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const ip = clientIp(req);
     const now = Date.now();
     if (now - (recent.get(ip) || 0) < 30_000) return { status: 429, jsonBody: { error: 'Please wait before sending another enquiry.' } };
+    try { await rateLimit('contact', ip); await rateLimit('contactAll', 'all'); }
+    catch (e) { return { status: 429, headers: { 'Retry-After': String(e.retryAfter || 600) }, jsonBody: { error: e.message } }; }
     const body = await req.json();
     if (body.website) return { status: 200, jsonBody: { ok: true } }; // honeypot
     const name = String(body.name || '').trim().slice(0, 120);

@@ -6,6 +6,7 @@ import { emailDomainAllowed, parseDomains } from '../lib/tenantsettings.js';
 import { getTenant } from '../lib/store.js';
 import { emailIsConfigured, sendBrevoEmail } from '../lib/email.js';
 import { escapeHtml } from '../lib/email.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const shape = m => ({
@@ -31,6 +32,7 @@ app.http('usersList', {
 app.http('usersInvite', {
   methods: ['POST'], authLevel: 'anonymous', route: 'users',
   handler: withUser(async (req, _ctx, user) => {
+    await rateLimit('invite', user.tenantId);
     const body = await readJson(req);
     const email = String(body.email || '').trim().toLowerCase();
     const role = String(body.role || '');

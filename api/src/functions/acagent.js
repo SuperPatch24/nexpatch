@@ -20,7 +20,7 @@ app.http('acAgentAllowStatus', { methods: ['GET'], authLevel: 'anonymous', route
     await activeTenant(user.tenantId);
     const rules = await agentRules();
     let status; try { status = await agentAllowStatus(user.tenantId, { rules }); } catch (err) { throw graphError(err); }
-    return { release: { version: AGENT_RELEASE.version }, rules: rules.map(r => r.kind === 'hash' ? { kind: 'hash', hash: r.sha256, label: r.label } : { kind: 'path', path: AGENT_PATH, label: r.label }),
+    return { release: { version: AGENT_RELEASE.version }, rules: rules.map(r => r.kind === 'hash' ? { kind: 'hash', hash: r.sha256, label: r.label } : r.kind === 'publisher' ? { kind: 'publisher', publisher: r.publisher, issuer: r.issuer, label: r.label } : { kind: 'path', path: AGENT_PATH, label: r.label }),
       bases: status.map(b => ({ intuneId: b.intuneId, name: b.name, mode: b.mode, allowed: b.allowed, via: b.via, allowsSupplemental: b.allowsSupplemental, managedInstaller: b.managedInstaller, agentSupplemental: b.agentSupp?.name || '' })) };
   }, 'viewer') });
 

@@ -4,6 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NexpatchOnline – Intune patching and App Control</title>
+<meta name="description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
+<link rel="canonical" href="https://nexpatchonline.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NexpatchOnline">
+<meta property="og:url" content="https://nexpatchonline.com/">
+<meta property="og:title" content="NexpatchOnline – Intune patching and App Control">
+<meta property="og:description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
+<meta property="og:image" content="https://nexpatchonline.com/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NexpatchOnline: every device patched and up to date. Proof in one report.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NexpatchOnline – Intune patching and App Control">
+<meta name="twitter:description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
+<meta name="twitter:image" content="https://nexpatchonline.com/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://nexpatchonline.com/#org","name":"NexpatchOnline","url":"https://nexpatchonline.com/","logo":"https://nexpatchonline.com/nexpatch-logo.svg","email":"support@nexpatchonline.com"},
+ {"@type":"WebSite","@id":"https://nexpatchonline.com/#site","url":"https://nexpatchonline.com/","name":"NexpatchOnline","publisher":{"@id":"https://nexpatchonline.com/#org"}},
+ {"@type":"SoftwareApplication","name":"NexpatchOnline","applicationCategory":"BusinessApplication","applicationSubCategory":"Patch management","operatingSystem":"Windows, Web","url":"https://nexpatchonline.com/","description":"Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.","publisher":{"@id":"https://nexpatchonline.com/#org"},"featureList":["Third-party app patching for Microsoft Intune","Automatic app packaging and ring-based rollout","App Control for Business policies","Vulnerability and patch compliance reports","Device agent for inventory and health"]}
+]}
+</script>
+<script>/* A signed-in visitor goes straight to the console: hide the landing page until the app decides. */try{var s=JSON.parse(localStorage.getItem('nexpatch-session')||'null');if(s&&!s.demo&&!location.hash.match(/^#(home|login)?$/))document.documentElement.setAttribute('data-nx-app','')}catch(e){}</script>
+<style>[data-nx-app] #public{display:none}</style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#3B4FD8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -635,7 +659,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 </style>
 </head>
 <body>
-<div id="public" hidden>
+<div id="public">
   <!-- LANDING -->
   <div id="pub-home">
     <div id="siteAnnouncement" hidden style="padding:12px 20px;text-align:center;background:#e8f4ef;color:#174c3b;font-weight:600"></div>
@@ -2630,14 +2654,14 @@ function policyScript(){
 const VIEWS=['overview','devices','agent','vulnerabilities','catalog','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
 let SESSION=null; try{ SESSION=JSON.parse(localStorage.getItem('nexpatch-session')||'null'); }catch(e){}
 function setSession(s){ const before=sessionScope(); SESSION=s; window.__nxSession=s; try{ if(s) localStorage.setItem('nexpatch-session', JSON.stringify(s)); else localStorage.removeItem('nexpatch-session'); }catch(e){} if(sessionScope()!==before) S=load(); }
-function showPublic(p){ $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
+function showPublic(p){ document.documentElement.removeAttribute('data-nx-app'); $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
 let AC_TAB='activity';
 const AC_TAB_HASH={'app-control':'activity','ac-base':'base','ac-supplemental':'supplemental','ac-reports':'reports'};
 const CONNECT_HASH={'connect':'setup','connect-permissions':'permissions'};
 // The site sends unknown addresses here (single-page app). Only these paths belong to this page.
 const OWN_PATHS=['/','/index.html','/consent'];
 const IS_404=!OWN_PATHS.includes(location.pathname.replace(/[/]+$/,'')||'/');
-function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
+function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; const r=document.querySelector('meta[name=robots]'); if(r) r.content='noindex'; const c=document.querySelector('link[rel=canonical]'); if(c) c.remove(); return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
   if(h==='home' || h==='login' || !SESSION){ showPublic(h==='login' || (!SESSION && VIEWS.includes(h)) ? 'login' : 'home'); return; }
   $('#public').hidden=true; $('#app').hidden=false; document.body.classList.remove('is-public');
   const v = VIEWS.includes(h) ? h : 'overview';

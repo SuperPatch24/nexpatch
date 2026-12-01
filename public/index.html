@@ -2068,9 +2068,64 @@ function freshOrg(){ const f=freshDemo(); f.apps.forEach(a=>{ a.fleet=[0,0,0,0];
 function fresh(){ return isSampleData() ? freshDemo() : freshOrg(); }
 function load(){ try{ const scope=sessionScope(); const raw = localStorage.getItem(KEY+'-'+scope) || (scope==='demo' ? (localStorage.getItem(KEY) || localStorage.getItem('patch'+'line-v1')) : null);
   if(raw){ const d = JSON.parse(raw); if(d && d.apps) return Object.assign(fresh(), d); } }catch(e){} return fresh(); }
-function save(){ try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){} if(typeof queueSync==='function') queueSync(); }
 S = load();
 
+/* ---------- Shared settings: stored per organization on the server (/api/org/state) ----------
+   The browser keeps a copy for speed; the server copy is the one every admin sees. Only what changed is sent,
+   as a patch per setting, so admins editing different apps or options don't overwrite each other. */
+const SHARED_KEYS=['apps','auto','settings','policy','pubPrefs','discIgnored','deployments'];
+const LIST_KEYS={apps:true,deployments:true};
+const SYNC={base:{}, revs:{}, ready:false, timer:null, busy:false, again:false, lastPull:0, warned:false, scope:''};
+const jclone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+// Device counts, CVE counts and the newest version come from inventory; each browser works them out, so they aren't shared.
+const DERIVED_APP=['fleet','cves','latest'];
+function sharedView(k,v){ if(v===undefined||v===null) return LIST_KEYS[k]?[]:{}; return k==='apps'&&Array.isArray(v) ? v.map(a=>{ const c={...a}; DERIVED_APP.forEach(f=>delete c[f]); return c; }) : v; }
+function applyShared(k,v){ if(k!=='apps'){ S[k]=v; return; }
+  const loc=new Map((S.apps||[]).map(a=>[a.id,a]));
+  S.apps=(v||[]).map(a=>{ const l=loc.get(a.id)||{}; return {...a, fleet:l.fleet||[0,0,0,0], cves:l.cves||0, latest:l.latest||''}; }); }
+function canSyncWrite(){ const r=SERVER.me&&SERVER.me.role; return !r || r==='admin' || r==='owner'; }
+function sharedPatch(key, before, now){
+  if(before===undefined) return {replace:jclone(now)};
+  const set={}, del=[];
+  if(LIST_KEYS[key]){ const b=new Map((before||[]).map(x=>[String(x.id),JSON.stringify(x)])), n=new Map((now||[]).map(x=>[String(x.id),x]));
+    for(const [id,x] of n) if(b.get(id)!==JSON.stringify(x)) set[id]=x;
+    for(const id of b.keys()) if(!n.has(id)) del.push(id);
+  } else { const b=before||{}, n=now||{};
+    for(const k of Object.keys(n)) if(JSON.stringify(b[k])!==JSON.stringify(n[k])) set[k]=n[k];
+    for(const k of Object.keys(b)) if(!(k in n)) del.push(k); }
+  return Object.keys(set).length||del.length ? {set,del} : null; }
+function queueSync(){ if(!SYNC.ready || SYNC.scope!==sessionScope() || !liveMode() || !canSyncWrite()) return; clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushShared,700); }
+async function pushShared(){
+  if(SYNC.busy){ SYNC.again=true; return; } SYNC.busy=true;
+  try{ const changes={};
+    for(const k of SHARED_KEYS){ const p=sharedPatch(k, SYNC.base[k], sharedView(k,S[k])); if(p) changes[k]=p; }
+    if(!Object.keys(changes).length) return;
+    const r=await api('/org/state','PUT',{changes});
+    let differs=false;
+    for(const [k,v] of Object.entries(r.keys||{})){ if(JSON.stringify(v.value)!==JSON.stringify(sharedView(k,S[k]))) differs=true; applyShared(k,v.value); SYNC.base[k]=jclone(v.value); SYNC.revs[k]=v.rev; }
+    try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){}
+    SYNC.warned=false; if(differs) rerenderCurrent();
+  }catch(e){ if(!SYNC.warned){ SYNC.warned=true; toast('Your change is saved in this browser, but not shared yet: '+e.message); } }
+  finally{ SYNC.busy=false; if(SYNC.again){ SYNC.again=false; queueSync(); } } }
+// Reads the shared settings. The first time an organization has none, this browser's settings become the shared ones.
+async function pullShared(first){
+  if(!liveMode()) return; if(SYNC.scope!==sessionScope()){ SYNC.base={}; SYNC.revs={}; SYNC.ready=false; SYNC.scope=sessionScope(); }
+  SYNC.lastPull=Date.now();
+  try{ const r=await api('/org/state'); const keys=r.keys||{}; let changed=false;
+    for(const k of SHARED_KEYS){ const v=keys[k]; if(!v) continue;
+      if(!first && SYNC.revs[k]===v.rev) continue;
+      if(!first && sharedPatch(k, SYNC.base[k], sharedView(k,S[k]))) continue;   // unsaved local change: push it first; the merge comes back
+      if(JSON.stringify(sharedView(k,S[k]))!==JSON.stringify(v.value)) changed=true;
+      applyShared(k,v.value); SYNC.base[k]=jclone(v.value); SYNC.revs[k]=v.rev; }
+    if(first) for(const k of SHARED_KEYS) if(!keys[k]) delete SYNC.base[k];   // not on the server yet: uploaded on the next save
+    SYNC.ready=true;
+    try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){}
+    if(first && SHARED_KEYS.some(k=>!keys[k])) queueSync();
+    if(changed && !first) rerenderCurrent();
+  }catch(e){ if(e.status!==401) SYNC.ready=false; } }
+function rerenderCurrent(){ const v=(document.querySelector('.view.active')||{}).id, a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if(v&&v.startsWith('view-')&&!document.querySelector('dialog[open]')) render(v.slice(5)); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && SYNC.ready && Date.now()-SYNC.lastPull>30000) pullShared(false); });
 /* ---------- Helpers ---------- */
 const $ = (s,el=document)=>el.querySelector(s);
 const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
@@ -2730,13 +2785,14 @@ function legalGate(lg){
 async function loadFromServer(){
   if(!API_ON || !SESSION || SESSION.demo || !PCA) return;
   try{
-    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; await activateTenant(); CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await mergeSharedCatalog(); await syncNow(); return; }
+    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; await activateTenant(); CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await pullShared(true); await mergeSharedCatalog(); await syncNow(); return; }
     SERVER.me=await api('/me');
     if(SERVER.me.legal && (SERVER.me.legal.needsTerms||SERVER.me.legal.needsDpa)){ await legalGate(SERVER.me.legal); SERVER.me=await api('/me'); }
     if(CTX && !SERVER.me.partner){ setContext(''); return; }
     drawCtxBanner();
     $('#adminCenterLink').hidden=!SERVER.me.platformAdmin;
     const t=SERVER.me.tenant;
+    if(t && t.status==='active') await pullShared(true);
     await mergeSharedCatalog();
     if(t && t.status==='active'){
       if(!S.settings.tenant) S.settings.tenant=t.tenantId;
@@ -4632,7 +4688,7 @@ async function loadPartners(){ const panel=$('#orgPartners'); if(!liveMode()||(S
   }catch(e){ $('#orgPartnerTable').innerHTML='<tbody>'+emptyRow(1,esc(e.message))+'</tbody>'; } }
 $('#orgPartnerForm').addEventListener('submit',async e=>{ e.preventDefault(); const m=$('#orgPartnerMsg'); m.textContent='Checking the code…';
   try{ const r=await api('/partner/accept','POST',{code:$('#orgPartnerCode').value,access:$('#orgPartnerAccess').value}); $('#orgPartnerCode').value=''; m.textContent=r.partner.name+' now has '+r.partner.accessName+' access.'; loadPartners(); }catch(err){ m.textContent=err.message; } });
-if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; }
+if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; TEST_HOOK.pullShared = pullShared; TEST_HOOK.save = save; TEST_HOOK.sync = SYNC; }
 initAuth().catch(()=>{}).finally(()=>{ route(); loadFromServer(); });
 })();
 </script>

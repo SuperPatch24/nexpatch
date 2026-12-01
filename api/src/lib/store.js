@@ -3,7 +3,7 @@ import { TableClient, odata } from '@azure/data-tables';
 import { DefaultAzureCredential } from '@azure/identity';
 import { createHash } from 'node:crypto';
 
-const TABLES = ['Tenants', 'Inventory', 'SyncRuns', 'Members', 'AuditLog', 'PublishJobs', 'AcEvents', 'AcDecisions', 'AcDevices', 'Catalog', 'SalesLeads', 'AppRequests', 'SiteContent', 'InstallReports', 'EmailConfig', 'EmailMessages', 'Invoices', 'InvoiceCounters', 'AppleDevices', 'AppleApps', 'PackageDrafts', 'PackagingJobs', 'RemediationScripts', 'AdminDocs', 'Notices', 'OrgProfiles', 'DeviceInventory', 'CycleReports', 'Sessions', 'SignIns', 'UsageDaily', 'LegalAcceptances', 'AutomationRules', 'AutomationDone', 'AgentDevices', 'CatalogPackages', 'CveStatus', 'DiscoveryVendors', 'DiscoveryResults', 'PartnerLinks', 'PartnerOf', 'PartnerInvites', 'AcPolicyConfigs', 'BrowserExtensions'];
+const TABLES = ['Tenants', 'Inventory', 'SyncRuns', 'Members', 'AuditLog', 'PublishJobs', 'AcEvents', 'AcDecisions', 'AcDevices', 'Catalog', 'SalesLeads', 'AppRequests', 'SiteContent', 'InstallReports', 'EmailConfig', 'EmailMessages', 'Invoices', 'InvoiceCounters', 'AppleDevices', 'AppleApps', 'PackageDrafts', 'PackagingJobs', 'RemediationScripts', 'AdminDocs', 'Notices', 'OrgProfiles', 'DeviceInventory', 'CycleReports', 'Sessions', 'SignIns', 'UsageDaily', 'LegalAcceptances', 'AutomationRules', 'AutomationDone', 'AgentDevices', 'CatalogPackages', 'CveStatus', 'DiscoveryVendors', 'DiscoveryResults', 'PartnerLinks', 'PartnerOf', 'PartnerInvites', 'AcPolicyConfigs', 'BrowserExtensions', 'OrgState'];
 const clients = {};
 let credential;
 let ready;
@@ -185,6 +185,14 @@ export async function getRow(name, tenantId, rowKey) {
 export async function putRow(name, tenantId, rowKey, fields, mode = 'Merge') {
   await ensureTables();
   await table(name).upsertEntity({ partitionKey: tenantId, rowKey, ...fields }, mode);
+}
+// Write only if nobody changed the row since it was read: creates it when etag is empty (409 if it exists by then),
+// otherwise replaces it with an ETag check (412 if it changed).
+export async function putRowIf(name, tenantId, rowKey, fields, etag) {
+  await ensureTables();
+  const entity = { partitionKey: tenantId, rowKey, ...fields };
+  if (!etag) await table(name).createEntity(entity);
+  else await table(name).updateEntity(entity, 'Replace', { etag });
 }
 export async function deleteRow(name, tenantId, rowKey) {
   await ensureTables();

@@ -166,6 +166,17 @@ export async function listJobs(tenantId, limit = 30) {
 }
 
 // ---- App Control events, decisions and reporting devices (PartitionKey = tenant ID) ----
+// ---- Whole-table access for backups (lib/backup.js) and the restore script ----
+export const ALL_TABLES = TABLES;
+export async function* scanTable(name) {
+  await ensureTables();
+  for await (const e of table(name).listEntities()) yield e;
+}
+export async function upsertEntity(name, entity, mode = 'Replace') {
+  await ensureTables();
+  await table(name).upsertEntity(entity, mode);
+}
+
 export async function getRow(name, tenantId, rowKey) {
   await ensureTables();
   try { return await table(name).getEntity(tenantId, rowKey); }

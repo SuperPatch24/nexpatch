@@ -1,0 +1,105 @@
+# Signs the device agent with your code-signing certificate and opens a branch with the signed exe.
+# Run it from the Actions tab (Run workflow) after changing the agent. Setup: docs/AGENT-SIGNING.md
+#
+# It builds the agent from this source (reproducible, unsigned), signs it with jsign, checks the signature
+# added nothing but a certificate, updates api/src/lib/agentrelease.js, runs the same check as the Agent
+# workflow, and pushes the result to a branch named agent-signed-<version>-<run>. Merge that branch's pull request.
+name: Sign agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: 'Where the certificate is'
+        type: choice
+        options: [trusted-signing, key-vault]
+        default: trusted-signing
+
+permissions:
+  id-token: write   # sign in to Azure without a stored password (same app as Deploy backend)
+  contents: write   # push the branch with the signed exe
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    env:
+      JSIGN_COMMIT: 3524b502565fd2c5967706ff53af52f117ddd5ba   # jsign tag 7.5 (16 Jul 2026)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.7'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build jsign 7.5 from source (pinned commit)
+        run: |
+          git init -q /tmp/jsign && cd /tmp/jsign
+          git remote add origin https://github.com/ebourg/jsign
+          git fetch -q --depth 1 origin "$JSIGN_COMMIT" && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$JSIGN_COMMIT"
+          mvn -B -q -DskipTests -pl jsign -am package
+          cp jsign/target/jsign-7.5.jar /tmp/jsign.jar
+
+      - name: Build the agent
+        run: |
+          bash agent/build.sh
+          cp api/assets/agent/nexpatch-agent.exe /tmp/agent-unsigned.exe
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign
+        env:
+          METHOD: ${{ inputs.method }}
+          TS_ENDPOINT: ${{ vars.SIGN_TS_ENDPOINT }}   # e.g. eus.codesigning.azure.net
+          TS_ACCOUNT: ${{ vars.SIGN_TS_ACCOUNT }}
+          TS_PROFILE: ${{ vars.SIGN_TS_PROFILE }}
+          KV_NAME: ${{ vars.SIGN_KV_NAME }}           # Key Vault name
+          KV_CERT: ${{ vars.SIGN_KV_CERT }}           # certificate name in the vault
+          TSA_URL: ${{ vars.SIGN_TSA_URL || 'http://timestamp.digicert.com' }}
+        run: |
+          set -euo pipefail
+          EXE=api/assets/agent/nexpatch-agent.exe
+          if [ "$METHOD" = trusted-signing ]; then
+            for v in TS_ENDPOINT TS_ACCOUNT TS_PROFILE; do [ -n "${!v}" ] || { echo "Set the repository variable SIGN_$v (see docs/AGENT-SIGNING.md)"; exit 1; }; done
+            TOKEN=$(az account get-access-token --resource https://codesigning.azure.net --query accessToken -o tsv)
+            echo "::add-mask::$TOKEN"
+            java -jar /tmp/jsign.jar --storetype TRUSTEDSIGNING --keystore "$TS_ENDPOINT" --storepass "$TOKEN" \
+              --alias "$TS_ACCOUNT/$TS_PROFILE" --name "NexpatchOnline Agent" --url https://nexpatchonline.com "$EXE"
+            echo "SIGNER=Trusted Signing: $TS_ACCOUNT/$TS_PROFILE" >> "$GITHUB_ENV"
+          else
+            for v in KV_NAME KV_CERT; do [ -n "${!v}" ] || { echo "Set the repository variable SIGN_$v (see docs/AGENT-SIGNING.md)"; exit 1; }; done
+            TOKEN=$(az account get-access-token --resource https://vault.azure.net --query accessToken -o tsv)
+            echo "::add-mask::$TOKEN"
+            java -jar /tmp/jsign.jar --storetype AZUREKEYVAULT --keystore "$KV_NAME" --storepass "$TOKEN" \
+              --alias "$KV_CERT" --tsaurl "$TSA_URL" --tsmode RFC3161 --name "NexpatchOnline Agent" --url https://nexpatchonline.com "$EXE"
+            echo "SIGNER=Key Vault: $KV_NAME/$KV_CERT" >> "$GITHUB_ENV"
+          fi
+
+      - name: Record and verify the signed agent
+        run: |
+          UNSIGNED_COPY=/tmp/agent-unsigned.exe node agent/sign-release.mjs "$SIGNER"
+          AGENT_OUT=/tmp/rebuilt.exe RELEASE_OUT=/tmp/rebuilt-release.js bash agent/build.sh
+          node agent/verify.mjs /tmp/rebuilt.exe /tmp/rebuilt-release.js
+
+      - name: Push a branch with the signed agent
+        run: |
+          VERSION=$(node -e "import('./agent/release.mjs').then(m=>console.log(m.readRelease('api/src/lib/agentrelease.js').version))")
+          BRANCH="agent-signed-$VERSION-$GITHUB_RUN_NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b "$BRANCH"
+          git add api/assets/agent/nexpatch-agent.exe api/src/lib/agentrelease.js
+          git commit -q -m "Signed agent $VERSION ($SIGNER)"
+          git push -q origin "$BRANCH"
+          echo "Pushed $BRANCH. Open a pull request from it and merge it to ship the signed agent." >> "$GITHUB_STEP_SUMMARY"

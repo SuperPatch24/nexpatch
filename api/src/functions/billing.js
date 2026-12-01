@@ -1,4 +1,5 @@
 import { app } from '@azure/functions';
+import { noteHealthEvent } from '../lib/healthevents.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, listRows, listAllTenants, putRow, audit } from '../lib/store.js';
 import { validatePlanRequest, CLEAR_PLAN_REQUEST } from '../lib/plans.js';
@@ -105,6 +106,7 @@ app.http('stripeWebhook', { methods: ['POST'], authLevel: 'anonymous', route: 's
       return json(200, { received: true });
     } catch (e) {
       context.error('Stripe webhook failed', ev?.type, e?.message);
+      await noteHealthEvent('stripe-webhook', false, `${ev?.type || 'event'}: ${e?.message || e}`);
       return json(500, { error: 'Could not process the event.' });   // Stripe tries again later
     }
   } });

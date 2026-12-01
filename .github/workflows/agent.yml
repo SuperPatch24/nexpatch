@@ -3,7 +3,7 @@ name: Agent
 
 on:
   push:
-    paths: ['agent/**', 'api/assets/agent/**', 'api/src/lib/agentrelease.js', '.github/workflows/agent.yml']
+    paths: ['agent/**', 'api/assets/agent/**', 'api/src/lib/agentrelease.js', 'api/src/lib/peauth.js', '.github/workflows/agent.yml']
   pull_request:
     paths: ['agent/**', 'api/assets/agent/**', 'api/src/lib/agentrelease.js']
   workflow_dispatch:
@@ -25,10 +25,10 @@ jobs:
           go vet ./...
           GOOS=windows GOARCH=amd64 go vet ./...
           go test ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Rebuild and compare with the shipped exe
         run: |
-          cp api/assets/agent/nexpatch-agent.exe /tmp/shipped.exe
-          cp api/src/lib/agentrelease.js /tmp/shipped-release.js
-          bash agent/build.sh
-          cmp /tmp/shipped.exe api/assets/agent/nexpatch-agent.exe || { echo "The shipped agent does not match the source. Run agent/build.sh and commit both files."; exit 1; }
-          cmp /tmp/shipped-release.js api/src/lib/agentrelease.js || { echo "agentrelease.js is out of date. Run agent/build.sh."; exit 1; }
+          AGENT_OUT=/tmp/rebuilt.exe RELEASE_OUT=/tmp/rebuilt-release.js bash agent/build.sh
+          node agent/verify.mjs /tmp/rebuilt.exe /tmp/rebuilt-release.js

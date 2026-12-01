@@ -198,6 +198,12 @@ dialog::backdrop{background:rgba(12,20,28,.55)}
 .fix-choice{border:0;padding:0;margin:16px 0 0}.fix-choice legend{font-weight:700;margin-bottom:6px}
 .fix-choice label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
 .fix-choice label:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+.gs{margin-bottom:20px}.gs-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.gs-list li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.gs-list li:first-child{border-top:0}.gs-list .gs-mark{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.gs-list li.done .gs-mark{background:var(--green);border-color:var(--green);color:#fff}.gs-list li.done b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.gs-list li span.small{display:block}
+
 #bxwReview .pk-review{grid-template-columns:max-content minmax(0,1fr)}@media (max-width:600px){#bxwReview .pk-review{grid-template-columns:1fr;gap:2px}#bxwReview dd{margin-bottom:8px}}#bxwReview code,.bx-id code{word-break:break-all}
 .bx-id{margin:-6px 0 10px;min-height:1.2em;overflow-wrap:anywhere}.bx-id code{font-size:.85em}
 .bx-file{margin-top:6px}.bx-file summary{cursor:pointer;padding:4px 0}.bx-file pre{max-height:360px;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.45 var(--font-mono);white-space:pre}
@@ -833,7 +839,7 @@ td,th,.sub,code{overflow-wrap:break-word}
       </div>
     </section>
 
-    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
+    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/status/">Status</a> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
   </div>
 
   <!-- LOGIN -->
@@ -924,6 +930,10 @@ td,th,.sub,code{overflow-wrap:break-word}
       <div class="ov-head">
         <div><p class="eyebrow" id="ovDate" style="margin-bottom:6px"></p><h1 id="ovHello"></h1><p class="lede" id="ovLede" style="margin:0"></p></div>
         <div class="row"><span class="chip" id="ovTenant"></span><a class="btn primary" href="#catalog">Review updates</a></div>
+      </div>
+      <div class="panel gs" id="ovStart" hidden aria-labelledby="gsTitle">
+        <div class="panel-head"><div><h2 id="gsTitle">Get started</h2><p class="small" style="margin:0" id="gsSub"></p></div><button class="btn small ghost" type="button" id="gsHide">Hide this guide</button></div>
+        <ol class="gs-list" id="gsList"></ol>
       </div>
       <div class="kpis" id="ovKpis"></div>
       <div class="ov-grid">
@@ -1112,8 +1122,8 @@ td,th,.sub,code{overflow-wrap:break-word}
     <!-- REPORTS -->
     <section class="view" id="view-reports" aria-labelledby="repTitle">
       <h1 id="repTitle">App reports</h1>
-      <p class="lede">How current your apps are, what was updated, what is still unpatched, Microsoft 365 Apps and iOS apps. Copy any table straight into Excel, or copy a written summary for an email. Looking for device health or Patch Tuesday compliance? Open <a href="#devices">Device insights</a>.</p>
-      <div class="row" style="margin-bottom:20px"><button class="btn primary" type="button" id="repSummaryBtn">Copy summary for email</button><button class="btn" type="button" id="repSnapBtn">Record today’s snapshot</button><span class="small" id="repSource"></span></div>
+      <p class="lede">How current your apps are, what was updated, what is still unpatched, Microsoft 365 Apps and iOS apps. Download any table as an Excel file (or all of them in one workbook), copy it straight into Excel, or copy a written summary for an email. Looking for device health or Patch Tuesday compliance? Open <a href="#devices">Device insights</a>.</p>
+      <div class="row" style="margin-bottom:20px"><button class="btn primary" type="button" id="repSummaryBtn">Copy summary for email</button><button class="btn" type="button" id="repSnapBtn">Record today’s snapshot</button><button class="btn" type="button" id="repAllXlsx">Download all reports (Excel)</button><span class="small" id="repSource"></span></div>
       <div class="repbar" role="tablist" aria-label="App reports" id="repTabs">
         <button type="button" role="tab" data-reptab="exec" aria-selected="true">Summary</button>
         <button type="button" role="tab" data-reptab="apps" aria-selected="false">Apps</button>
@@ -1128,7 +1138,7 @@ td,th,.sub,code{overflow-wrap:break-word}
         <div id="execBody"><p class="empty">Building the summary…</p></div>
       </div>
       <div data-reppanel="publishing" hidden>
-        <div class="row" style="margin-bottom:12px;gap:8px;align-items:center"><label class="small" for="pubRepDays">Period</label><select id="pubRepDays"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button class="btn small" type="button" id="pubRepCsv">Download CSV</button><a class="small" href="#agent" data-view="agent">Device-level install results are on the Device agent page</a></div>
+        <div class="row" style="margin-bottom:12px;gap:8px;align-items:center"><label class="small" for="pubRepDays">Period</label><select id="pubRepDays"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button class="btn small" type="button" id="pubRepCsv">Download CSV</button><button class="btn small" type="button" id="pubRepXlsx">Download Excel</button><a class="small" href="#agent" data-view="agent">Device-level install results are on the Device agent page</a></div>
         <div class="stats" id="pubRepStats"></div>
         <div class="panel"><div class="panel-head"><div><h2>Publishing by app</h2><p class="small" style="margin:0">Most failures first. Time is from start to Intune finishing the upload.</p></div></div><div class="table-wrap"><table class="compact" id="pubRepApps"></table></div></div>
         <div class="grid2"><div class="panel" style="margin-top:0"><div class="panel-head"><h2>Most common errors</h2></div><div class="table-wrap"><table class="compact" id="pubRepErrors"></table></div></div>
@@ -1256,7 +1266,7 @@ td,th,.sub,code{overflow-wrap:break-word}
             <button type="button" data-agtab="installs" aria-pressed="false">Install results</button>
             <button type="button" data-agtab="builds" aria-pressed="false">Windows builds</button>
           </div>
-          <div class="ag-tools"><input type="search" id="agSearch" placeholder="Search" aria-label="Search this report"><button class="btn small" type="button" id="agCsvBtn">Download CSV</button><button class="btn small ghost" type="button" id="agRefresh">Refresh</button></div>
+          <div class="ag-tools"><input type="search" id="agSearch" placeholder="Search" aria-label="Search this report"><button class="btn small" type="button" id="agCsvBtn">Download CSV</button><button class="btn small" type="button" id="agXlsxBtn">Download Excel</button><button class="btn small ghost" type="button" id="agRefresh">Refresh</button></div>
           <div class="table-wrap"><table class="compact" id="agTable"></table></div>
           <p class="small muted" id="agFoot"></p>
         </div>
@@ -1270,7 +1280,7 @@ td,th,.sub,code{overflow-wrap:break-word}
       <div id="vuBody">
         <div class="stats" id="vuStats"></div>
         <div class="panel">
-          <div class="ag-tools"><input type="search" id="vuSearch" placeholder="Search apps or CVE numbers" aria-label="Search vulnerabilities"><select id="vuFilter" aria-label="Show"><option value="all">All affected versions</option><option value="kev">Known exploited only</option><option value="critical">Critical only</option><option value="high">High or critical</option></select><button class="btn small" type="button" id="vuCsv">Download CSV</button><button class="btn small ghost" type="button" id="vuRefresh">Refresh</button></div>
+          <div class="ag-tools"><input type="search" id="vuSearch" placeholder="Search apps or CVE numbers" aria-label="Search vulnerabilities"><select id="vuFilter" aria-label="Show"><option value="all">All affected versions</option><option value="kev">Known exploited only</option><option value="critical">Critical only</option><option value="high">High or critical</option></select><button class="btn small" type="button" id="vuCsv">Download CSV</button><button class="btn small" type="button" id="vuXlsx">Download Excel</button><button class="btn small ghost" type="button" id="vuRefresh">Refresh</button></div>
           <div class="table-wrap"><table class="compact" id="vuTable"></table></div>
           <p class="small muted" id="vuFoot"></p>
         </div>
@@ -1911,6 +1921,15 @@ td,th,.sub,code{overflow-wrap:break-word}
   <div class="dlg-foot"><button class="btn" type="button" id="plCheck">Check winget</button><button class="btn primary" type="button" id="plSave">Save</button></div>
 </dialog>
 
+<main id="notFound" hidden aria-labelledby="nfTitle" style="min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)">
+  <div style="max-width:520px">
+    <a href="/" aria-label="NexpatchOnline home"><img src="/nexpatch-logo.svg" alt="NexpatchOnline" style="height:34px;width:auto"></a>
+    <h1 id="nfTitle" style="margin:28px 0 8px">This page doesn’t exist</h1>
+    <p class="lede" style="margin:0 0 20px">The address <code id="nfPath"></code> isn’t a page on NexpatchOnline. It may have moved, or the link has a typo.</p>
+    <div class="row"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="/#login">Sign in</a><a class="btn ghost" href="/docs/company-admin/">Documentation</a></div>
+    <p class="small" style="margin-top:20px">Something not working? See the <a href="/status/">status page</a> or email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a>.</p>
+  </div>
+</main>
 <dialog id="acQuickDlg" aria-labelledby="acqTitle" style="width:min(560px,96vw)">
   <div class="dlg-head"><h2 id="acqTitle">Deploy this to devices</h2><button class="btn ghost" type="button" id="acqClose">Not now</button></div>
   <div class="dlg-body">
@@ -2068,9 +2087,64 @@ function freshOrg(){ const f=freshDemo(); f.apps.forEach(a=>{ a.fleet=[0,0,0,0];
 function fresh(){ return isSampleData() ? freshDemo() : freshOrg(); }
 function load(){ try{ const scope=sessionScope(); const raw = localStorage.getItem(KEY+'-'+scope) || (scope==='demo' ? (localStorage.getItem(KEY) || localStorage.getItem('patch'+'line-v1')) : null);
   if(raw){ const d = JSON.parse(raw); if(d && d.apps) return Object.assign(fresh(), d); } }catch(e){} return fresh(); }
-function save(){ try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){} if(typeof queueSync==='function') queueSync(); }
 S = load();
 
+/* ---------- Shared settings: stored per organization on the server (/api/org/state) ----------
+   The browser keeps a copy for speed; the server copy is the one every admin sees. Only what changed is sent,
+   as a patch per setting, so admins editing different apps or options don't overwrite each other. */
+const SHARED_KEYS=['apps','auto','settings','policy','pubPrefs','discIgnored','deployments'];
+const LIST_KEYS={apps:true,deployments:true};
+const SYNC={base:{}, revs:{}, ready:false, timer:null, busy:false, again:false, lastPull:0, warned:false, scope:''};
+const jclone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+// Device counts, CVE counts and the newest version come from inventory; each browser works them out, so they aren't shared.
+const DERIVED_APP=['fleet','cves','latest'];
+function sharedView(k,v){ if(v===undefined||v===null) return LIST_KEYS[k]?[]:{}; return k==='apps'&&Array.isArray(v) ? v.map(a=>{ const c={...a}; DERIVED_APP.forEach(f=>delete c[f]); return c; }) : v; }
+function applyShared(k,v){ if(k!=='apps'){ S[k]=v; return; }
+  const loc=new Map((S.apps||[]).map(a=>[a.id,a]));
+  S.apps=(v||[]).map(a=>{ const l=loc.get(a.id)||{}; return {...a, fleet:l.fleet||[0,0,0,0], cves:l.cves||0, latest:l.latest||''}; }); }
+function canSyncWrite(){ const r=SERVER.me&&SERVER.me.role; return !r || r==='admin' || r==='owner'; }
+function sharedPatch(key, before, now){
+  if(before===undefined) return {replace:jclone(now)};
+  const set={}, del=[];
+  if(LIST_KEYS[key]){ const b=new Map((before||[]).map(x=>[String(x.id),JSON.stringify(x)])), n=new Map((now||[]).map(x=>[String(x.id),x]));
+    for(const [id,x] of n) if(b.get(id)!==JSON.stringify(x)) set[id]=x;
+    for(const id of b.keys()) if(!n.has(id)) del.push(id);
+  } else { const b=before||{}, n=now||{};
+    for(const k of Object.keys(n)) if(JSON.stringify(b[k])!==JSON.stringify(n[k])) set[k]=n[k];
+    for(const k of Object.keys(b)) if(!(k in n)) del.push(k); }
+  return Object.keys(set).length||del.length ? {set,del} : null; }
+function queueSync(){ if(!SYNC.ready || SYNC.scope!==sessionScope() || !liveMode() || !canSyncWrite()) return; clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushShared,700); }
+async function pushShared(){
+  if(SYNC.busy){ SYNC.again=true; return; } SYNC.busy=true;
+  try{ const changes={};
+    for(const k of SHARED_KEYS){ const p=sharedPatch(k, SYNC.base[k], sharedView(k,S[k])); if(p) changes[k]=p; }
+    if(!Object.keys(changes).length) return;
+    const r=await api('/org/state','PUT',{changes});
+    let differs=false;
+    for(const [k,v] of Object.entries(r.keys||{})){ if(JSON.stringify(v.value)!==JSON.stringify(sharedView(k,S[k]))) differs=true; applyShared(k,v.value); SYNC.base[k]=jclone(v.value); SYNC.revs[k]=v.rev; }
+    try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){}
+    SYNC.warned=false; if(differs) rerenderCurrent();
+  }catch(e){ if(!SYNC.warned){ SYNC.warned=true; toast('Your change is saved in this browser, but not shared yet: '+e.message); } }
+  finally{ SYNC.busy=false; if(SYNC.again){ SYNC.again=false; queueSync(); } } }
+// Reads the shared settings. The first time an organization has none, this browser's settings become the shared ones.
+async function pullShared(first){
+  if(!liveMode()) return; if(SYNC.scope!==sessionScope()){ SYNC.base={}; SYNC.revs={}; SYNC.ready=false; SYNC.scope=sessionScope(); }
+  SYNC.lastPull=Date.now();
+  try{ const r=await api('/org/state'); const keys=r.keys||{}; let changed=false;
+    for(const k of SHARED_KEYS){ const v=keys[k]; if(!v) continue;
+      if(!first && SYNC.revs[k]===v.rev) continue;
+      if(!first && sharedPatch(k, SYNC.base[k], sharedView(k,S[k]))) continue;   // unsaved local change: push it first; the merge comes back
+      if(JSON.stringify(sharedView(k,S[k]))!==JSON.stringify(v.value)) changed=true;
+      applyShared(k,v.value); SYNC.base[k]=jclone(v.value); SYNC.revs[k]=v.rev; }
+    if(first) for(const k of SHARED_KEYS) if(!keys[k]) delete SYNC.base[k];   // not on the server yet: uploaded on the next save
+    SYNC.ready=true;
+    try{ localStorage.setItem(KEY+'-'+sessionScope(), JSON.stringify(S)); }catch(e){}
+    if(first && SHARED_KEYS.some(k=>!keys[k])) queueSync();
+    if(changed && !first) rerenderCurrent();
+  }catch(e){ if(e.status!==401) SYNC.ready=false; } }
+function rerenderCurrent(){ const v=(document.querySelector('.view.active')||{}).id, a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if(v&&v.startsWith('view-')&&!document.querySelector('dialog[open]')) render(v.slice(5)); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && SYNC.ready && Date.now()-SYNC.lastPull>30000) pullShared(false); });
 /* ---------- Helpers ---------- */
 const $ = (s,el=document)=>el.querySelector(s);
 const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
@@ -2560,7 +2634,10 @@ function showPublic(p){ $('#app').hidden=true; $('#public').hidden=false; docume
 let AC_TAB='activity';
 const AC_TAB_HASH={'app-control':'activity','ac-base':'base','ac-supplemental':'supplemental','ac-reports':'reports'};
 const CONNECT_HASH={'connect':'setup','connect-permissions':'permissions'};
-function route(){ const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
+// The site sends unknown addresses here (single-page app). Only these paths belong to this page.
+const OWN_PATHS=['/','/index.html','/consent'];
+const IS_404=!OWN_PATHS.includes(location.pathname.replace(/[/]+$/,'')||'/');
+function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
   if(h==='home' || h==='login' || !SESSION){ showPublic(h==='login' || (!SESSION && VIEWS.includes(h)) ? 'login' : 'home'); return; }
   $('#public').hidden=true; $('#app').hidden=false; document.body.classList.remove('is-public');
   const v = VIEWS.includes(h) ? h : 'overview';
@@ -2658,6 +2735,11 @@ async function reportSignIn(){
 // Browser tests on this machine only: a test can answer API calls with sample data. Ignored on any real address.
 function apiHeaders(path, token, json){ const h={ Authorization:'Bearer '+token }; if(json) h['Content-Type']='application/json'; if(CTX && !/^\/(session|legal|partner)\//.test(path)) h['x-nexpatch-context']=CTX; return h; }
 const TEST_HOOK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.__NX_TEST ? window.__NX_TEST : null;
+// Plain words for errors the server didn't explain itself.
+const API_ERR={403:'You don\u2019t have permission to do that. Ask an owner of your organization.',404:'That item no longer exists. Refresh the page.',
+  413:'That is too large to save.',429:'Too many requests in a short time. Wait a few minutes and try again.',
+  500:'NexpatchOnline had a problem doing that. Try again in a minute; if it keeps happening, check nexpatchonline.com/status or contact support.',
+  502:'NexpatchOnline is restarting or busy. Try again in a minute.',503:'NexpatchOnline is restarting or busy. Try again in a minute.',504:'That took too long. Try again in a minute.'};
 async function api(path, method, body, retried){
   if (TEST_HOOK && TEST_HOOK.api) return TEST_HOOK.api(path, method, body);
   if(!API_ON || !PCA) throw new Error('The NexpatchOnline backend isn\u2019t set up on this site yet.');
@@ -2673,11 +2755,11 @@ async function api(path, method, body, retried){
   catch(e){ if(window.msal && e instanceof msal.InteractionRequiredAuthError){ await PCA.acquireTokenRedirect({ scopes:[API_SCOPE], account }); return new Promise(()=>{}); } throw new Error(friendlyAuthError(e)); }
   let res;
   try{ res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+path, { method:method||'GET', headers: apiHeaders(path, token, !!body), body: body ? JSON.stringify(body) : undefined }); }
-  catch(e){ throw new Error('Couldn\u2019t reach the NexpatchOnline backend. Check apiBaseUrl in config.js and the CORS setting.'); }
+  catch(e){ throw new Error(navigator.onLine===false?'You\u2019re offline. Check your internet connection and try again.':'NexpatchOnline can\u2019t be reached right now. Try again in a minute, or check nexpatchonline.com/status.'); }
   let out={}; try{ out=await res.json(); }catch(e){}
   if(res.status===401 && out.code) return sessionChallenge(out, account, ()=>api(path, method, body), retried);
   if(res.status===428 && !legalPromise){ try{ legalGate(await api('/legal/status')); }catch(e){} }
-  if(!res.ok){ const err=new Error(out.error || ('The server returned an error ('+res.status+').')); err.status=res.status; throw err; }
+  if(!res.ok){ const err=new Error(out.error || API_ERR[res.status] || (res.status>=500?API_ERR[500]:'NexpatchOnline couldn\u2019t do that (error '+res.status+'). Try again, or contact support.')); err.status=res.status; throw err; }
   return out;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2730,13 +2812,14 @@ function legalGate(lg){
 async function loadFromServer(){
   if(!API_ON || !SESSION || SESSION.demo || !PCA) return;
   try{
-    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; await activateTenant(); CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await mergeSharedCatalog(); await syncNow(); return; }
+    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; await activateTenant(); CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await pullShared(true); await mergeSharedCatalog(); await syncNow(); return; }
     SERVER.me=await api('/me');
     if(SERVER.me.legal && (SERVER.me.legal.needsTerms||SERVER.me.legal.needsDpa)){ await legalGate(SERVER.me.legal); SERVER.me=await api('/me'); }
     if(CTX && !SERVER.me.partner){ setContext(''); return; }
     drawCtxBanner();
     $('#adminCenterLink').hidden=!SERVER.me.platformAdmin;
     const t=SERVER.me.tenant;
+    if(t && t.status==='active') await pullShared(true);
     await mergeSharedCatalog();
     if(t && t.status==='active'){
       if(!S.settings.tenant) S.settings.tenant=t.tenantId;
@@ -2785,7 +2868,30 @@ $('#yr').textContent=new Date().getFullYear();
 
 /* ---------- Overview ---------- */
 function f0total(){ return fleetStats().total; }
+/* ---------- Overview: getting-started guide for a new organization ---------- */
+const GS={members:null, agentDevices:null};
+function gsSteps(){ const t=(SERVER.me&&SERVER.me.tenant)||{}, setup=t.setup||{};
+  return [
+    {id:'connect', title:'Connect your organization', text:'Approve NexpatchOnline’s access to Intune.', done:t.status==='active', href:'#connect', cta:'Connect'},
+    {id:'sync', title:'Sync your apps from Intune', text:'See what’s installed and what’s out of date.', done:!!(S.imported||t.lastSyncAt), href:'#connect', cta:'Sync'},
+    {id:'publish', title:'Publish your first update', text:'Pick an app in the catalog and publish it to a pilot group.', done:(S.deployments||[]).length>0, href:'#catalog', cta:'Open catalog'},
+    {id:'auto', title:'Turn on auto-publish for an app', text:'New versions then go to your rings on their own.', done:Object.values(S.auto||{}).some(Boolean), href:'#catalog', cta:'Choose apps'},
+    {id:'agent', title:'Deploy the device agent', text:'Faster inventory, device health and App Control events.', done:!!setup.agentPublished, href:'#agent', cta:'Set up'},
+    {id:'invite', title:'Invite a colleague', text:'Give another admin or a viewer access.', done:GS.members!=null&&GS.members>1, href:'#users', cta:'Invite'},
+    {id:'ac', title:'Optional: start App Control in Audit mode', text:'See what would be blocked before you enforce anything.', done:!!setup.appControlBase, href:'#ac-base', cta:'Open', optional:true}
+  ]; }
+function renderGettingStarted(){ const box=$('#ovStart'); if(!box) return;
+  if(!liveMode() || (S.settings&&S.settings.gettingStartedHidden)){ box.hidden=true; return; }
+  const steps=gsSteps(), req=steps.filter(x=>!x.optional), done=req.filter(x=>x.done).length;
+  if(done===req.length && (S.settings&&S.settings.gettingStartedDoneSeen)){ box.hidden=true; return; }
+  box.hidden=false;
+  $('#gsSub').textContent=done===req.length?'All set. You can hide this guide.':done+' of '+req.length+' done.';
+  $('#gsList').innerHTML=steps.map((x,i)=>'<li class="'+(x.done?'done':'')+'"><span class="gs-mark" aria-hidden="true">'+(x.done?'✓':(i+1))+'</span><div><b>'+esc(x.title)+'</b><span class="small">'+esc(x.text)+'</span></div>'+(x.done?'<span class="small">Done</span>':'<a class="btn small" href="'+x.href+'">'+esc(x.cta)+'</a>')+'</li>').join('');
+  if(done===req.length){ S.settings.gettingStartedDoneSeen=true; save(); }
+  if(GS.members==null && liveMode()){ GS.members=-1; api('/users').then(r=>{ GS.members=(r.people||[]).length; renderGettingStarted(); }).catch(()=>{}); } }
+$('#gsHide').addEventListener('click',()=>{ S.settings.gettingStartedHidden=true; save(); renderGettingStarted(); toast('Guide hidden. Everything is still in the menu.'); });
 function renderOverview(){
+  renderGettingStarted();
   const f=fleetStats(), hr=new Date().getHours(), first=((SESSION&&SESSION.name)||'there').split(' ')[0];
   const vulnApps=S.apps.filter(a=>a.fleet[3]>0);
   $('#ovDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -3118,6 +3224,9 @@ const GUIDE=(anchor,txt)=>'<p><a href="/docs/company-admin/#'+anchor+'" target="
 const DOCS=[
  {topic:'Getting started',title:'Illustrated company admin guide',body:'<p>The full guide, with a numbered screenshot for every step: connecting, publishing, deployments, vulnerabilities, reports, the device agent, users, IT partners, billing and troubleshooting.</p>'+GUIDE('start','Open the company admin guide')},
  {topic:'Application catalog',title:'Publish to several groups at once (Update only and Install)',body:'<ol><li>Click <b>Publish</b> on an app and choose <b>Assign to groups</b>.</li><li>For each assignment choose a <b>Deployment</b>: <b>Update only</b> patches devices that already have the app; <b>Install</b> installs it on new and existing devices.</li><li>Choose the intent (Required, Available or Uninstall) and the target.</li><li>Click <b>+ Add assignment</b> for more.</li><li>Click <b>Publish to Intune</b>. If you mixed Update only and Install, two apps are created in Intune and published together.</li></ol>'+GUIDE('publish','Step by step with screenshots')},
+ {topic:'Getting started',title:'Use the Get started guide',body:'<p>New organizations see a <b>Get started</b> checklist on the Overview: connect, sync, publish a first update, turn on auto-publish, deploy the device agent and invite a colleague. Steps tick themselves off. <b>Hide this guide</b> hides it for everyone in your organization.</p><p>Your catalog, auto-publish switches, rings, App Control builder options and saved publish options are shared by every admin in your organization, on any computer.</p>'+GUIDE('overview','Step by step with screenshots')},
+ {topic:'Reports',title:'Download reports as Excel',body:'<ol><li>Open <b>Apps</b>, then <b>App reports</b>.</li><li>Click <b>Download all reports (Excel)</b> for one workbook with a sheet per report, or <b>Download Excel</b> on any single table.</li><li>Vulnerabilities, Device agent and Publishing also have <b>Download Excel</b> next to Download CSV.</li></ol><p>Headers are frozen with filters, and numbers stay numbers so you can sort and total them.</p>'+GUIDE('reports','Step by step with screenshots')},
+ {topic:'Getting started',title:'Check whether NexpatchOnline is working',body:'<p>Open <a href="/status/" target="_blank" rel="noopener">nexpatchonline.com/status</a>. It shows the portal, publishing to Intune, app packaging and device agent reports, with the last 30 days and any notice from the NexpatchOnline team.</p>'},
  {topic:'Application catalog',title:'Deploy a Chrome or Edge extension',body:'<ol><li>Open <b>Apps</b>, then <b>Browser extensions</b>, and click <b>Deploy a browser extension</b>.</li><li>Tick Chrome, Edge or both, and paste each extension\u2019s store link or ID.</li><li>Choose <b>Install it for everyone</b> or <b>Allow users to install it</b>.</li><li>Name it, pick a pilot group and click <b>Deploy to Intune</b>.</li></ol><p>NexpatchOnline creates a Win32 app with install and uninstall scripts that set the browser\u2019s extension policy. <b>Remove from devices</b> runs the uninstall script.</p>'+GUIDE('browser-extensions','Step by step with screenshots')},
  {topic:'Security',title:'Fix vulnerabilities in one click',body:'<ol><li>Open <b>Vulnerabilities</b>. Known exploited flaws come first.</li><li>Click <b>Fix now</b> on an app.</li><li>Choose <b>Every device that has the app, now</b> or <b>Through my rollout rings</b>, and the install deadline.</li><li>Click <b>Publish the update</b>. It is published as Update only and Required, so it reaches only the devices that have the app.</li></ol>'+GUIDE('vulnerabilities','Step by step with screenshots')},
  {topic:'Reports',title:'Download or print the summary report',body:'<ol><li>Open <b>App reports</b>. The <b>Summary</b> tab opens first.</li><li>Click <b>Download report</b> for a colored file anyone can open, or <b>Print or save as PDF</b>.</li></ol>'+GUIDE('reports','Step by step with screenshots')},
@@ -3312,7 +3421,7 @@ function drawAcAgent(){ const d=ACAG, sub=$('#acAgentSub'), body=$('#acAgentBody
   const mi=bases.some(b=>b.managedInstaller);
   body.innerHTML=(bases.length?'<div class="table-wrap"><table class="compact"><thead><tr><th>Base policy</th><th>Mode</th><th>Agent</th></tr></thead><tbody>'+bases.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td><span class="pill '+(b.mode==='audit'?'p-upd':'p-cur')+'">'+(b.mode==='audit'?'Audit':'Enforce')+'</span></td><td><span class="pill '+(b.allowed?'p-cur':b.mode==='audit'?'p-upd':'p-vuln')+'">'+(b.allowed?'Allowed':b.mode==='audit'?'Would be blocked':'Blocked')+'</span><span class="sub">'+acagWhere(b)+'</span></td></tr>').join('')+'</tbody></table></div>':'')
     +'<details class="small" style="margin-top:10px"><summary>What “Allow the agent” adds</summary><p style="margin:8px 0 4px">For each base policy, a supplemental policy named <b>NexpatchOnline Agent allow (base policy name)</b>, assigned to the same groups, with:</p><ul style="margin:0;padding-left:18px;line-height:1.6">'
-    +(d.rules||[]).map(r=>'<li>'+(r.kind==='hash'?esc(r.label)+': file hash <code style="overflow-wrap:anywhere">'+esc(r.hash)+'</code>':'Folder <code>'+esc(r.path)+'</code> (only administrators can write there)')+'</li>').join('')
+    +(d.rules||[]).map(r=>'<li>'+(r.kind==='hash'?esc(r.label)+': file hash <code style="overflow-wrap:anywhere">'+esc(r.hash)+'</code>':r.kind==='publisher'?'Publisher <b>'+esc(r.publisher)+'</b>, issued by '+esc(r.issuer)+' (covers every agent version signed by NexpatchOnline)':'Folder <code>'+esc(r.path)+'</code> (only administrators can write there)')+'</li>').join('')
     +'</ul><p style="margin:8px 0 0">The hash covers the installer Intune runs from its download cache; the folder covers the installed agent. When you publish a new agent version, its hash is added to these policies.</p>'
     +'<p style="margin:8px 0 0"><b>Also recommended:</b> '+(mi?'your base policy trusts Intune as a managed installer. Make sure <b>Managed installer</b> is turned on in the Intune admin center (Endpoint security, App Control for Business, Managed installer). It only covers apps installed after it is turned on.':'turn on <b>Managed installer</b> in the Intune admin center (Endpoint security, App Control for Business) and in your base policy, so every app Intune installs is trusted.')+'</p></details>'
     +'<ul class="todo" id="acAgentLog" style="margin-top:10px"></ul>';
@@ -3722,6 +3831,18 @@ $('#repResImportBtn').addEventListener('click',async()=>{ try{ let d=JSON.parse(
   if(!r.length) throw 0; let uploaded=false; if(liveMode()){ try{ const saved=await api('/reports/install-results','POST',{reports:r}); uploaded=saved.saved>0; }catch(e){ toast('Imported locally, but platform reporting upload failed: '+e.message); } }
   S.results=r; S.resultsImported=true; save(); $('#repResImport').value=''; renderReports(); toast('Imported results for '+r.length+' apps'+(uploaded?' and shared with Nexpatch platform reporting': '')); }catch(e){ toast('Paste the JSON the results script copied'); } });
 $('#repExposure').addEventListener('click', e=>{ const b=e.target.closest('[data-pub]'); if(b) openPublish(b.dataset.pub); });
+// Every "Copy for Excel" table also downloads as an Excel file, and the Reports page downloads them all as one workbook.
+const repTitle=b=>{ const p=b.closest('.panel'); const h=p&&p.querySelector('h2,h3'); return (h?h.textContent:b.dataset.rep||'Report').trim(); };
+$$('[data-rep]').forEach(b=>{ const x=document.createElement('button'); x.type='button'; x.className=b.className; x.dataset.repx=b.dataset.rep; x.textContent='Download Excel';
+  if(b.parentElement.classList.contains('panel-head')){ const w=document.createElement('div'); w.className='row'; w.style.gap='8px'; b.replaceWith(w); w.append(b,x); } else b.after(x); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-repx]'); if(!b) return; const r=REP[b.dataset.repx]; if(!r||!r.rows.length){ toast('This table is empty'); return; }
+  downloadXlsx(b.dataset.repx.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),[{name:repTitle(b),head:r.head,rows:r.rows}]); toast('Downloaded '+r.rows.length+' rows as Excel'); });
+$('#repAllXlsx').addEventListener('click',()=>downloadAllReports());
+function downloadAllReports(){ const seen=new Set(), sheets=[];
+  $$('#view-reports [data-rep]').forEach(b=>{ const k=b.dataset.rep, r=REP[k]; if(seen.has(k)||!r||!r.rows.length) return; seen.add(k); sheets.push({name:repTitle(b),head:r.head,rows:r.rows}); });
+  if(typeof PUBREP!=='undefined'&&PUBREP&&PUBREP.apps&&PUBREP.apps.length){ const [head,...rows]=pubRepTable(); sheets.push({name:'Publishing',head,rows}); }
+  if(!sheets.length){ toast('The reports are empty. Sync with Intune first.'); return; }
+  downloadXlsx('reports',sheets); toast('Downloaded '+sheets.length+' report'+(sheets.length===1?'':'s')+' as one Excel workbook'); }
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-rep]'); if(!b) return; const r=REP[b.dataset.rep]; if(!r||!r.rows.length){ toast('This table is empty'); return; }
   const tsv=[r.head].concat(r.rows).map(row=>row.map(c=>String(c==null?'':c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\r\n');
   const ok=await copyText(tsv); toast(ok?'Copied '+r.rows.length+' rows. Paste into Excel.':'Copy failed. Try again.'); });
@@ -3833,10 +3954,52 @@ async function loadPubRep(){ const st=$('#pubRepStats');
     $('#pubRepFails').innerHTML=thead(['App','When','By','Error'])+'<tbody>'+(r.failures.length?r.failures.map(f=>'<tr><td>'+esc(f.app)+'</td><td>'+esc(new Date(f.at).toLocaleString())+'</td><td class="small">'+esc(f.by)+'</td><td class="small">'+esc(f.error)+'</td></tr>').join(''):emptyRow(4,'No failures in this period.'))+'</tbody>';
   }catch(e){ st.innerHTML='<div class="note">'+esc(e.message)+'</div>'; } }
 $('#pubRepDays').addEventListener('change',loadPubRep);
-$('#pubRepCsv').addEventListener('click',()=>{ if(!PUBREP) return; downloadFile('nexpatchonline-publishing-'+new Date().toISOString().slice(0,10)+'.csv', agCsv([['App','Publishes','Succeeded','Failed','Success rate %','Typical minutes','Last version','Last publish','Last error'],...PUBREP.apps.map(a=>[a.app,a.total,a.succeeded,a.failed,a.successRate==null?'':a.successRate,a.medianMinutes,a.lastVersion,a.lastAt,a.lastError])])); });
+function pubRepTable(){ return [['App','Publishes','Succeeded','Failed','Success rate %','Typical minutes','Last version','Last publish','Last error'],...PUBREP.apps.map(a=>[a.app,a.total,a.succeeded,a.failed,a.successRate==null?'':a.successRate,a.medianMinutes,a.lastVersion,a.lastAt,a.lastError])]; }
+$('#pubRepCsv').addEventListener('click',()=>{ if(!PUBREP) return; downloadFile('nexpatchonline-publishing-'+new Date().toISOString().slice(0,10)+'.csv', agCsv(pubRepTable())); });
+$('#pubRepXlsx').addEventListener('click',()=>{ if(!PUBREP) return; const [head,...rows]=pubRepTable(); downloadXlsx('publishing',[{name:'Publishing',head,rows}]); });
 $$('[data-reptab]').forEach(b=>b.addEventListener('click',()=>{ showRepTab(b.dataset.reptab); if(b.dataset.reptab==='publishing') loadPubRep(); if(b.dataset.reptab==='exec') renderExec(); }));
 
 let DEV=null;
+/* ---------- Excel (.xlsx) export, built in the browser: no library, no upload ----------
+   sheets: [{ name, head: [...], rows: [[...]] }]. Strings are stored as text (never formulas); numbers as numbers. */
+const XLSX_CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function xlsxCrc(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=XLSX_CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function xlsxZip(files){ const enc=new TextEncoder(), parts=[], dir=[]; let off=0;
+  const u16=v=>[v&255,(v>>>8)&255], u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const [name,text] of files){ const nb=enc.encode(name), data=enc.encode(text), crc=xlsxCrc(data);
+    const head=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    parts.push(head,nb,data);
+    dir.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=head.length+nb.length+data.length; }
+  const dirLen=dir.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(dirLen),...u32(off),...u16(0)]);
+  return new Blob([...parts,...dir,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
+const xlsxEsc=v=>String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function xlsxCol(i){ let s=''; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+function xlsxIsNum(v){ return typeof v==='number' ? isFinite(v) : (typeof v==='string' && /^-?(0|[1-9]\d{0,13})(\.\d+)?$/.test(v.trim())); }
+function xlsxSheet(head,rows){ const all=[head,...rows], width=Math.max(1,...all.map(r=>r.length));
+  const widths=Array.from({length:width},(_,c)=>Math.min(60,Math.max(8,...all.slice(0,500).map(r=>String(r[c]==null?'':r[c]).length+2))));
+  const cell=(v,r,c,hdr)=>{ const ref=xlsxCol(c)+(r+1); if(v==null||v==='') return hdr?'<c r="'+ref+'" s="1"/>':'';
+    if(!hdr && xlsxIsNum(v)) return '<c r="'+ref+'"><v>'+Number(v)+'</v></c>';
+    return '<c r="'+ref+'" t="inlineStr"'+(hdr?' s="1"':'')+'><is><t xml:space="preserve">'+xlsxEsc(v)+'</t></is></c>'; };
+  const last=xlsxCol(width-1)+all.length;
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    +'<dimension ref="A1:'+last+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    +'<cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'
+    +all.map((r,ri)=>'<row r="'+(ri+1)+'">'+Array.from({length:width},(_,c)=>cell(r[c],ri,c,ri===0)).join('')+'</row>').join('')
+    +'</sheetData>'+(rows.length?'<autoFilter ref="A1:'+last+'"/>':'')+'</worksheet>'; }
+function xlsxBlob(sheets){ const used=new Set();
+  const names=sheets.map(s=>{ let n=String(s.name||'Sheet').replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'Sheet', b=n, i=2; while(used.has(n.toLowerCase())) n=(b.slice(0,28)+' '+i++); used.add(n.toLowerCase()); return n; });
+  const files=[
+    ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map((n,i)=>'<sheet name="'+xlsxEsc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets>'
+      +'<definedNames>'+sheets.map((s,i)=>s.rows.length?'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xlsxEsc(names[i]).replace(/'/g,"''")+'\'!$A$1:$'+xlsxCol(Math.max(1,...[s.head,...s.rows].map(r=>r.length))-1)+'$'+(s.rows.length+1)+'</definedName>':'').join('')+'</definedNames></workbook>'],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3B4FD8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml', xlsxSheet(s.head||[], s.rows||[])])];
+  return xlsxZip(files); }
+function downloadXlsx(base, sheets){ const a=document.createElement('a'); a.href=URL.createObjectURL(xlsxBlob(sheets)); a.download='nexpatchonline-'+base+'-'+new Date().toISOString().slice(0,10)+'.xlsx'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
 function downloadFile(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
 async function loadDeviceReports(){
   if(!liveMode()){ $('#devSource').textContent='Connect an active Intune tenant on the Connect page to see device reports.'; $('#devStats').innerHTML=''; $('#devTable').innerHTML=''; $('#ptStats').innerHTML=''; $('#ptCycles').innerHTML=''; $('#ptDevices').innerHTML=''; $('#insSource').textContent='Connect an active Intune tenant on the Connect page to see device insights.'; $('#insStats').innerHTML=''; $('#m365Source').textContent='Connect an active Intune tenant to see Microsoft 365 Apps updates.'; return; }
@@ -4042,6 +4205,7 @@ $$('[data-agtab]').forEach(b=>b.addEventListener('click',()=>{ AG.tab=b.dataset.
 $('#agSearch').addEventListener('input',drawAgTable);
 $('#agRefresh').addEventListener('click',loadAgent);
 $('#agCsvBtn').addEventListener('click',()=>{ const t=agRows(); downloadFile('nexpatchonline-agent-'+AG.tab+'-'+new Date().toISOString().slice(0,10)+'.csv', agCsv([t.head,...t.rows.map(x=>x.csv)])); });
+$('#agXlsxBtn').addEventListener('click',()=>{ const t=agRows(); const tab=(document.querySelector('.ag-tabs [aria-pressed="true"]')||{}).textContent||AG.tab; downloadXlsx('agent-'+AG.tab,[{name:tab,head:t.head,rows:t.rows.map(x=>x.csv)}]); });
 let AG_TIMER=null;
 $('#agGroup').addEventListener('input',()=>{ const inp=$('#agGroup'),list=$('#agGroupList'),q=inp.value.trim(); clearTimeout(AG_TIMER); if(q.length<2){ list.hidden=true; return; }
   AG_TIMER=setTimeout(async()=>{ list.hidden=false; list.innerHTML='<div class="gp-empty">Searching\u2026</div>';
@@ -4156,8 +4320,9 @@ $('#vuSearch').addEventListener('input',()=>VU.data&&drawVulns());
 $('#vuFilter').addEventListener('change',()=>VU.data&&drawVulns());
 $('#vuRefresh').addEventListener('click',loadVulns);
 $('#vuTable').addEventListener('click',e=>{ const b=e.target.closest('[data-vuopen]'); if(!b) return; const k=b.dataset.vuopen; VU.open.has(k)?VU.open.delete(k):VU.open.add(k); drawVulns(); });
-$('#vuCsv').addEventListener('click',()=>{ if(!VU.data) return; const rows=[]; for(const e of vuRows()) for(const v of e.top) rows.push([e.app,e.version,e.devices,v.id,v.score==null?'':v.score,v.sev,v.kev?'Yes':'',v.kevDue,e.fix.status==='fixed'?'Update to '+e.fix.version:e.fix.status==='partial'?e.fix.version+' still affected':'',v.sum]);
-  downloadFile('nexpatchonline-vulnerabilities-'+new Date().toISOString().slice(0,10)+'.csv', agCsv([['App','Version','Devices','CVE','Score','Severity','Known exploited','CISA fix-by','Fix','Summary'],...rows])); });
+function vuTable(){ const rows=[]; for(const e of vuRows()) for(const v of e.top) rows.push([e.app,e.version,e.devices,v.id,v.score==null?'':v.score,v.sev,v.kev?'Yes':'',v.kevDue,e.fix.status==='fixed'?'Update to '+e.fix.version:e.fix.status==='partial'?e.fix.version+' still affected':'',v.sum]); return [['App','Version','Devices','CVE','Score','Severity','Known exploited','CISA fix-by','Fix','Summary'],...rows]; }
+$('#vuCsv').addEventListener('click',()=>{ if(!VU.data) return; downloadFile('nexpatchonline-vulnerabilities-'+new Date().toISOString().slice(0,10)+'.csv', agCsv(vuTable())); });
+$('#vuXlsx').addEventListener('click',()=>{ if(!VU.data) return; const [head,...rows]=vuTable(); downloadXlsx('vulnerabilities',[{name:'Vulnerabilities',head,rows}]); });
 /* ---------- Automation ---------- */
 const AUTO={rules:[],editing:'',max:10};
 const durText=m=>{m=Number(m)||0;if(m===0)return'right away';const u=m%1440===0?[m/1440,'day']:m%60===0?[m/60,'hour']:[m,'minute'];return u[0]+' '+u[1]+(u[0]===1?'':'s')};
@@ -4632,7 +4797,7 @@ async function loadPartners(){ const panel=$('#orgPartners'); if(!liveMode()||(S
   }catch(e){ $('#orgPartnerTable').innerHTML='<tbody>'+emptyRow(1,esc(e.message))+'</tbody>'; } }
 $('#orgPartnerForm').addEventListener('submit',async e=>{ e.preventDefault(); const m=$('#orgPartnerMsg'); m.textContent='Checking the code…';
   try{ const r=await api('/partner/accept','POST',{code:$('#orgPartnerCode').value,access:$('#orgPartnerAccess').value}); $('#orgPartnerCode').value=''; m.textContent=r.partner.name+' now has '+r.partner.accessName+' access.'; loadPartners(); }catch(err){ m.textContent=err.message; } });
-if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; }
+if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; TEST_HOOK.pullShared = pullShared; TEST_HOOK.save = save; TEST_HOOK.sync = SYNC; }
 initAuth().catch(()=>{}).finally(()=>{ route(); loadFromServer(); });
 })();
 </script>

@@ -5,6 +5,7 @@ import { getTenant, saveTenant, listMemberRows, saveMemberRow, memberKey, audit 
 import { isEntraAdmin } from '../lib/access.js';
 import { trialFields } from '../lib/plan.js';
 import { isTier } from '../lib/plans.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 // POST /api/tenant/activate – called after an administrator approves NexpatchOnline.
 // Allowed for Entra Global/Intune administrators, existing owners, or the very first activation of an organization.
@@ -14,6 +15,8 @@ app.http('tenantActivate', {
   route: 'tenant/activate',
   handler: withUser(async (req, _ctx, user) => {
     const tid = user.tenantId;
+    await rateLimit('signupIp', clientIp(req));
+    await rateLimit('signup', tid);
     const body = await req.json().catch(() => ({}));
     const interest = isTier(body?.interestTier) ? { interestTier: body.interestTier, interestAppControl: body.interestAppControl === true } : {};
     const existing = await getTenant(tid);

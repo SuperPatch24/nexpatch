@@ -1,9 +1,11 @@
 import { app } from '@azure/functions';
+import { noteHealthEvent } from '../lib/healthevents.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, listRows, listAllTenants, putRow, audit } from '../lib/store.js';
 import { validatePlanRequest, CLEAR_PLAN_REQUEST } from '../lib/plans.js';
 import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription } from '../lib/billing.js';
 import { platformRole } from '../lib/platform.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 const SITE = () => String(process.env.PUBLIC_APP_URL || process.env.WEBSITE_URL || 'https://nexpatchonline.com').replace(/\/$/, '');
 const iso = () => new Date().toISOString();
@@ -30,6 +32,7 @@ const devicesOf = async tid => (await listRows('Inventory', tid, 20000)).reduce(
 // Pay for a plan: returns a Stripe Checkout address the browser opens.
 app.http('billingCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 'billing/checkout',
   handler: withUser(async (req, _c, user) => {
+    await rateLimit('checkout', user.tenantId);
     const t = await getTenant(user.tenantId);
     if (!t) throw new HttpError(404, 'Your organization isn’t connected yet.');
     if (!billingConfigured()) throw new HttpError(503, 'Online payment isn’t set up yet. Send a plan request and NexpatchOnline will arrange it.');
@@ -105,6 +108,7 @@ app.http('stripeWebhook', { methods: ['POST'], authLevel: 'anonymous', route: 's
       return json(200, { received: true });
     } catch (e) {
       context.error('Stripe webhook failed', ev?.type, e?.message);
+      await noteHealthEvent('stripe-webhook', false, `${ev?.type || 'event'}: ${e?.message || e}`);
       return json(500, { error: 'Could not process the event.' });   // Stripe tries again later
     }
   } });

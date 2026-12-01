@@ -3,6 +3,7 @@ import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, listJobs, audit } from '../lib/store.js';
 import { ACCESS, INVITE_DAYS, newInviteCode, codeHash, looksLikeCode, cleanAccess, customerSummary } from '../lib/partners.js';
 import { deviceHealth } from '../lib/deviceagent.js';
+import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 const NO_PARTNER = { partner: false };                // these are about the signed-in person's own organization
 const L = 'PartnerLinks', OF = 'PartnerOf', INV = 'PartnerInvites';
@@ -20,6 +21,7 @@ async function ownTenant(user) {
 app.http('partnerInviteCreate', { methods: ['POST'], authLevel: 'anonymous', route: 'partner/invites',
   handler: withUser(async (req, _c, user) => {
     const t = await ownTenant(user);
+    await rateLimit('partnerInvite', user.tenantId);
     const b = await readJson(req).catch(() => ({}));
     const pending = (await listRows(INV, 'code', 5000)).filter(r => r.mspTenantId === user.tenantId && !r.usedAt && Date.parse(r.expiresAt) > Date.now());
     if (pending.length >= 25) throw new HttpError(429, 'You have 25 open invitations. Wait for some to be used or remove them.');

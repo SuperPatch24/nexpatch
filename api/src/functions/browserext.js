@@ -5,7 +5,7 @@ import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getTenant, getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { graph } from '../lib/graph.js';
 import { planStatus } from '../lib/plan.js';
-import { featureOn, featureMessage } from '../lib/tenantsettings.js';
+import { anyFeatureOn, featureMessage } from '../lib/tenantsettings.js';
 import { normalizeGroupInputs } from '../lib/acgroups.js';
 import { buildContent } from '../lib/intunewin.js';
 import { uploadContent } from '../lib/publisher.js';
@@ -22,7 +22,7 @@ async function activeTenant(tid) {
 }
 function canDeploy(t) {
   if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to deploy browser extensions.');
-  if (!featureOn(t, 'apps')) throw new HttpError(403, featureMessage('apps'));
+  if (!anyFeatureOn(t, 'apps', 'packaging')) throw new HttpError(403, featureMessage('packaging'));
 }
 const shape = r => ({ id: r.rowKey, name: r.name, mode: r.mode, targets: parse(r.targets, []), revision: Number(r.revision) || 1,
   appId: r.appId || '', appName: appName(r), groups: parse(r.groups, []), allDevices: r.allDevices === true, status: r.status || 'deployed',

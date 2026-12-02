@@ -6,6 +6,7 @@ import { withUser, HttpError, readJson } from '../lib/http.js';
 import { putRow, getRow, listRows, listAllTenants, audit, getTenant } from '../lib/store.js';
 import { limitsFor, limitMessage, countThisMonth } from '../lib/plans.js';
 import { platformRole } from '../lib/platform.js';
+import { featureOn, featureMessage } from '../lib/tenantsettings.js';
 import { escapeHtml, notifyPlatformAdmins, sendBrevoEmail } from '../lib/email.js';
 
 const CONTAINER = 'nexpatch-request-installers';
@@ -23,6 +24,7 @@ const shape = r => ({ id:r.rowKey, tenantId:r.partitionKey, name:r.name, publish
 
 app.http('requestCreate', { methods:['POST'], authLevel:'anonymous', route:'requests', handler:withUser(async(req,_ctx,user)=>{
   const b=await readJson(req); const name=String(b.name||'').trim().slice(0,160);
+  if(!featureOn(await getTenant(user.tenantId),'packaging')) throw new HttpError(403,featureMessage('packaging'));
   if(!name) throw new HttpError(400,'Enter the application name.');
   const downloadUrl=String(b.downloadUrl||'').trim().slice(0,2048);
   if(downloadUrl && !/^https:\/\//i.test(downloadUrl)) throw new HttpError(400,'Download links must use HTTPS.');

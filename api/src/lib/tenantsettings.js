@@ -3,8 +3,8 @@
 
 export const ACCESS = ['active', 'suspended', 'revoked'];
 export const FEATURES = {
-  apps:       'Apps and patching',
-  packaging:  'Packaging and publishing',
+  apps:       'Patching',
+  packaging:  'App packaging',
   appControl: 'App Control',
   nightlySync: 'Nightly inventory sync',
   deviceReports: 'Device reports',
@@ -12,7 +12,7 @@ export const FEATURES = {
 };
 
 // Which keys are whole products a company is granted (the rest are functions inside them), in the order the Admin Center shows them.
-export const PRODUCT_FEATURES = ['apps', 'appControl', 'automation', 'deviceReports'];
+export const PRODUCT_FEATURES = ['apps', 'packaging', 'appControl', 'automation', 'deviceReports'];
 export const featureMap = t => Object.fromEntries(Object.keys(FEATURES).map(k => [k, featureOn(t, k)]));
 // Turns a { key: true|false } request into stored fields. Only keys that are named change; unknown keys are ignored.
 export function featureFields(requested = {}) {
@@ -33,7 +33,9 @@ export function accessMessage(t) {
 
 // Features are on unless the operator switched them off.
 export const featureOn = (t, key) => t?.['feat_' + key] !== 'off' && t?.['feat_' + key] !== false;
-export function featureMessage(key) { return `${FEATURES[key] || 'This feature'} is turned off for your organization. Contact NexpatchOnline to enable it.`; }
+export function featureMessage(key) { return `${FEATURES[key] || 'This feature'} is turned off for your organization. Add it from Billing, or contact NexpatchOnline to enable it.`; }
+// Features some screens share: browser extensions and the device agent work with either of two services.
+export const anyFeatureOn = (t, ...keys) => keys.some(k => featureOn(t, k));
 
 // Optional per-organization limit overrides. Blank/absent means "use the plan's limit".
 export function overrideNumber(v) { if (v === '' || v == null) return null; const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 1e6 ? n : null; }

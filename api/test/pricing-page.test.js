@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { TIERS, TRIAL_DAYS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, estimate } from '../src/lib/plans.js';
+import { TIERS, TRIAL_DAYS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_PER_MONTH, estimate } from '../src/lib/plans.js';
 
 const html = readFileSync(fileURLToPath(new URL('../../public/index.html', import.meta.url)), 'utf8');
 const PLANS = JSON.parse(/const PLANS=\/\*plans\*\/(.*?)\/\*end\*\//s.exec(html)[1]);
 
 test('page plan table equals the API plan table', () => {
   assert.equal(PLANS.trialDays, TRIAL_DAYS); assert.equal(PLANS.annualDiscount, ANNUAL_DISCOUNT); assert.equal(PLANS.appControlPerDevice, APP_CONTROL_PER_DEVICE);
+  assert.deepEqual(PLANS.packagingPerMonth, PACKAGING_PER_MONTH);
   for (const k of ['starter', 'pro', 'proplus']) assert.deepEqual(PLANS.tiers[k], TIERS[k], k);
   assert.deepEqual(Object.keys(PLANS.tiers), ['starter', 'pro', 'proplus']);
 });
@@ -21,6 +22,10 @@ test('page estimator gives the same totals as the API estimator', () => {
     if (a.error) continue;
     const p = planEstimate(tier, devices, billing, ac);
     assert.equal(p.total, a.monthly, `${tier} ${devices} ${billing} ${ac}`);
+    for (const m of [1, 2, 3, 4, 5, 6, 7]) {
+      const services = { patching: !!(m & 1), packaging: !!(m & 2), appControl: !!(m & 4) };
+      assert.equal(planEstimate(tier, devices, billing, services).total, estimate({ tier, devices, billing, services }).monthly, `${tier} ${devices} ${billing} ${m}`);
+    }
   }
 });
 test('the page offers the 15-day trial and no longer shows the old plans or the 30-day trial', () => {

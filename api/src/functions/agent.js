@@ -4,7 +4,7 @@ import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { graph } from '../lib/graph.js';
 import { planStatus } from '../lib/plan.js';
-import { featureOn, featureMessage } from '../lib/tenantsettings.js';
+import { featureOn, anyFeatureOn, featureMessage } from '../lib/tenantsettings.js';
 import { LIMITS, newSecret, hashSecret, secretMatches, rateCheck } from '../lib/agentauth.js';
 import { normalizeGroupInputs } from '../lib/acgroups.js';
 import { AGENT_LIMITS, isGuid, cleanReport, deviceHealth, fleetReport, explainExit, toChunks, fromChunks, agentConfig } from '../lib/deviceagent.js';
@@ -43,7 +43,7 @@ app.http('agentEnroll', { methods: ['POST'], authLevel: 'anonymous', route: 'age
       if (!pkgKey && !manualKey) return fail(401, 'Unknown organization or key.');
       const exp = pkgKey ? t.agKeyExpiresAt : t.agManualKeyExpiresAt;
       if (!exp || Date.parse(exp) <= Date.now()) return fail(403, pkgKey ? 'The agent package has expired. Republish the agent from NexpatchOnline.' : 'This test configuration has expired. Download a new one from NexpatchOnline.');
-      if (!featureOn(t, 'apps')) return fail(403, featureMessage('apps'));
+      if (!anyFeatureOn(t, 'apps', 'appControl')) return fail(403, featureMessage('apps'));
       const text = await req.text();
       if (text.length > 4096) return fail(413, 'Request too large.');
       let body; try { body = JSON.parse(text); } catch { return fail(400, 'Body must be JSON.'); }
@@ -224,7 +224,7 @@ app.http('agentPublish', { methods: ['POST'], authLevel: 'anonymous', route: 'ag
   handler: withUser(async (req, _c, user) => {
     const t = await activeTenant(user.tenantId);
     if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to deploy the agent.');
-    if (!featureOn(t, 'apps')) throw new HttpError(403, featureMessage('apps'));
+    if (!anyFeatureOn(t, 'apps', 'appControl')) throw new HttpError(403, featureMessage('apps'));
     const body = await readJson(req);
     const groups = await resolveGroups(user.tenantId, body.groups);
     const allDevices = body.allDevices === true;

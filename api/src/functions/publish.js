@@ -38,10 +38,11 @@ app.http('publishStart', {
     const t = await getTenant(user.tenantId);
     if (!t || t.status !== 'active') throw new HttpError(409, 'Connect your organization on the Connect page before publishing.');
     if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to keep publishing apps.');
-    if (!featureOn(t, 'apps')) throw new HttpError(403, featureMessage('apps'));
-    if (!featureOn(t, 'packaging')) throw new HttpError(403, featureMessage('packaging'));
     const { app: a, options } = await readJson(req);
     const source = a?.source === 'msstore' ? 'msstore' : a?.source === 'package' ? 'package' : 'winget';
+    // Packaged apps are the App packaging service; catalog apps are Patching.
+    const need = source === 'package' ? 'packaging' : 'apps';
+    if (!featureOn(t, need)) throw new HttpError(403, featureMessage(need));
     if (!a || !a.name) throw new HttpError(400, 'The app name is required.');
     if (source === 'msstore') {
       const entry = await getRow('Catalog', 'global', String(a.catalogId || ''));

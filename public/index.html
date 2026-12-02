@@ -83,7 +83,7 @@ a{color:var(--teal)}
 
 .shell{display:grid;grid-template-columns:232px 1fr;min-height:100%}
 /* products the platform operator has switched off for this company */
-body[data-off~=appControl] .nav-group[data-group=appcontrol],body[data-off~=automation] .nav a[data-view=automation],body[data-off~=apps] .nav a[data-view=catalog],body[data-off~=apps] .nav a[data-view=agent],body[data-off~=apps] .nav a[data-view=vulnerabilities],body[data-off~=apps] .nav a[data-view=discovery],body[data-off~=apps] .nav a[data-view=deployments],body[data-off~=deviceReports] .nav a[data-view=devices]{display:none}
+body[data-off~=appControl] .nav-group[data-group=appcontrol],body[data-off~=automation] .nav a[data-view=automation],body[data-off~=apps][data-off~=packaging] .nav a[data-view=catalog],body[data-off~=apps][data-off~=appControl] .nav a[data-view=agent],body[data-off~=apps] .nav a[data-view=vulnerabilities],body[data-off~=apps] .nav a[data-view=discovery],body[data-off~=apps][data-off~=packaging] .nav a[data-view=deployments],body[data-off~=apps][data-off~=packaging] .nav a[data-view=browser-extensions],body[data-off~=apps][data-off~=packaging] .nav a[data-view=reports],body[data-off~=packaging] .nav a[data-view=packaging],body[data-off~=packaging] .nav a[data-view=requests],body[data-off~=packaging] #openPackagingWizard,body[data-off~=deviceReports] .nav a[data-view=devices]{display:none}
 .nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px));padding:24px 14px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font-weight:700;font-size:1.15rem}
 .brand svg{flex:none}
@@ -620,6 +620,8 @@ tr[data-agopen]:hover td{background:var(--sunk, rgba(0,0,0,.03))}
 .ctx-banner b{font-weight:800}
 .ctx-banner .btn{background:#fff;color:var(--teal);border-color:#fff}
 body.in-partner .nav a[data-view=customers],body.in-partner .nav a[data-view=users]{display:none}
+#catalogPackaging .field input,#catalogPackaging .field select{min-width:0;max-width:100%}
+.svc-pick{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;display:grid;gap:6px}.svc-pick legend{padding:0 6px;font-weight:650}.svc-pick .check{margin:0}
 .cu-att{margin:4px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--red)}
 .cu-att li+li{margin-top:2px}
 .cu-code{font:600 1.25rem/1.2 var(--font-mono);letter-spacing:.04em;padding:10px 14px;border:1px dashed var(--teal);border-radius:8px;background:var(--teal-soft);color:var(--ink);display:inline-block}
@@ -823,13 +825,13 @@ td,th,.sub,code{overflow-wrap:break-word}
       <p class="lede">Every plan starts with a 15-day free trial with Pro limits and no credit card. Proposed launch pricing in USD. Final billing, plan limits and checkout will be confirmed before paid subscriptions are enabled.</p>
       <div class="features" id="planCards"></div>
       <p class="small" id="planNotes"></p>
-      <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Platform license plus per-device usage. App Control is optional.</p></div></div>
+      <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Choose any mix of Patching, App packaging and App Control. Each plan includes the platform license.</p></div></div>
         <div class="grid2" style="margin-top:12px">
           <label class="field"><span>Managed devices</span><input id="estDevices" type="number" min="1" max="100000" value="100"></label>
           <label class="field"><span>Plan</span><select id="estTier"></select></label>
           <label class="field"><span>Billing for the platform license</span><select id="estBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
-          <label class="check" style="align-self:end"><input type="checkbox" id="estAC"><span>Add App Control</span></label>
-        </div>
+          </div>
+        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
         <dl class="pk-review" id="estOut" aria-live="polite"></dl>
         <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
       </div>
@@ -854,14 +856,6 @@ td,th,.sub,code{overflow-wrap:break-word}
         <div class="row"><button class="btn primary lg" type="button" data-trial="pro">Try it free for 15 days</button><button class="btn lg" type="button" data-go="login">Sign in</button><button class="btn lg" type="button" data-demo>Explore with sample data</button></div>
       </div>
     </div>
-
-    <section class="wrap sec" aria-labelledby="ctaTitle">
-      <div class="final-cta">
-        <h2 id="ctaTitle">Start with this month’s Patch Tuesday.</h2>
-        <p>Connect your Intune tenant in a few minutes. Your first compliance report is ready after the first sync. No credit card, no agents, 15 days free.</p>
-        <div class="row"><button class="btn lg cta-solid" type="button" data-trial="pro">Try it free for 15 days</button><button class="btn lg cta-ghost" type="button" data-demo>Explore with sample data</button></div>
-      </div>
-    </section>
 
     <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/status/">Status</a> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
   </div>
@@ -913,6 +907,7 @@ td,th,.sub,code{overflow-wrap:break-word}
     <a href="#automation" data-view="automation">Automation</a>
     <div class="nav-group" data-group="apps"><button type="button" class="nav-h" aria-expanded="true" aria-controls="ng-apps">Apps</button><div class="nav-items" id="ng-apps">
     <a href="#catalog" data-view="catalog">Catalog <span class="count" id="navCount"></span></a>
+    <a href="#packaging" data-view="packaging">App packaging</a>
     <a href="#browser-extensions" data-view="browser-extensions">Browser extensions</a>
     <a href="#discovery" data-view="discovery">Discovery</a>
     <a href="#deployments" data-view="deployments">Deployments</a>
@@ -998,7 +993,7 @@ td,th,.sub,code{overflow-wrap:break-word}
           <button type="button" data-filter="vuln">Vulnerable</button>
           <button type="button" data-filter="auto">Auto-publish</button>
         </div>
-        <a class="btn" href="#browser-extensions" data-view="browser-extensions" style="margin-left:auto">Browser extensions</a><button class="btn primary" type="button" id="openPackagingWizard">Package a new app</button>
+        <a class="btn" href="#browser-extensions" data-view="browser-extensions" style="margin-left:auto">Browser extensions</a><a class="btn primary" href="#packaging" data-view="packaging" id="openPackagingWizard">Package a new app</a>
         
       </div>
       <div class="table-wrap">
@@ -1008,10 +1003,35 @@ td,th,.sub,code{overflow-wrap:break-word}
         </table>
       </div>
       <p class="small" style="margin-top:12px">Microsoft Store entries appear in this same catalog. Only entries verified by a NexpatchOnline catalog administrator can be deployed. Store app update behaviour is managed by Microsoft Store / Intune, not Nexpatch auto-publish.</p>
-      <details class="panel" id="catalogPackaging" style="margin-top:20px">
-        <summary style="cursor:pointer;font-weight:750;font-size:1.08rem">Package a new Windows app <span class="small">· secure intake, detection, dependencies and upgrades</span></summary>
-        <div style="margin-top:18px">
-          <p class="lede">Prepare an MSI or EXE for quarantine, security checks and conversion by the dedicated Windows worker. No installer is executed by the Nexpatch API.</p>
+    </section>
+
+    <!-- DISCOVERY -->
+    <section class="view" id="view-discovery" aria-labelledby="discTitle">
+      <h1 id="discTitle">Discovery</h1>
+      <p class="lede">Apps found on your devices that NexpatchOnline isn’t managing yet. Select an app for review. New installers and custom packages can be prepared from Apps → Catalog.</p>
+      <div class="stats" id="discStats"></div>
+      <div class="toolbar">
+        <input class="search" id="discSearch" type="search" placeholder="Search discovered apps" aria-label="Search discovered apps">
+        <div class="seg" role="group" aria-label="Filter">
+          <button type="button" data-dfilter="patch" aria-pressed="true">Patchable</button>
+          <button type="button" data-dfilter="unknown">Not matched</button>
+          <button type="button" data-dfilter="managed">Managed</button>
+          <button type="button" data-dfilter="hidden">Microsoft, OEM, ignored</button>
+          <button type="button" data-dfilter="all">All</button>
+        </div>
+        <a class="btn" href="#catalog" data-view="catalog" style="margin-left:auto">Open app catalog</a>
+      </div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Installs</th><th>Versions</th><th>Status</th><th>Winget package</th><th></th></tr></thead><tbody id="discBody"></tbody></table></div>
+      <p class="small" id="discSource" style="margin-top:12px"></p>
+    </section>
+
+    <!-- DEPLOYMENTS -->
+    <!-- BROWSER EXTENSIONS -->
+    <!-- APP PACKAGING -->
+    <section class="view" id="view-packaging" aria-labelledby="pkgTitle">
+      <h1 id="pkgTitle">App packaging</h1>
+      <p class="lede">Turn your own MSI or EXE installers into Intune apps. Uploads go to private quarantine, are checked and converted, and nothing reaches Intune until you approve it.</p>
+      <div id="catalogPackaging">
           <div class="grid2" style="align-items:start">
             <form class="panel" id="packWizard">
               <div class="panel-head"><div><span class="eyebrow">Application intake · secure upload</span><h2>Application details</h2></div><span class="pill p-neutral">Quarantine workflow</span></div>
@@ -1042,34 +1062,11 @@ td,th,.sub,code{overflow-wrap:break-word}
             <div class="panel"><h2>Secure packaging pipeline</h2><ol class="steps"><li>Private, short-lived upload to quarantine storage</li><li>Server-side SHA-256 verification and Authenticode signature check</li><li>Microsoft Defender Antivirus scan on the dedicated Windows worker</li><li>Official Microsoft Win32 Content Prep Tool conversion</li><li>Isolated install / uninstall test VM (separate test stage)</li><li>Company approval before publication or deployment</li></ol><p class="small">Conversion requires the separately deployed Windows worker, Defender Antivirus, private Azure Blob Storage and Queue Storage. A converted package is not tested or approved until those stages are recorded.</p><h3 style="margin-top:22px">Packaging jobs</h3><div class="table-wrap"><table class="compact"><thead><tr><th>Application</th><th>Stage</th><th>Security</th><th>Test</th><th>Artifact</th></tr></thead><tbody id="pkJobsBody"><tr><td colspan="5" class="empty">No packaging jobs yet.</td></tr></tbody></table></div><h3 style="margin-top:22px">Saved packaging drafts</h3><div class="table-wrap"><table class="compact"><thead><tr><th>Application</th><th>Type</th><th>Status</th><th>Created</th></tr></thead><tbody id="pkDraftsBody"><tr><td colspan="4" class="empty">No drafts saved yet.</td></tr></tbody></table></div></div>
           </div>
         </div>
-      </details>
     </section>
 
-    <!-- DISCOVERY -->
-    <section class="view" id="view-discovery" aria-labelledby="discTitle">
-      <h1 id="discTitle">Discovery</h1>
-      <p class="lede">Apps found on your devices that NexpatchOnline isn’t managing yet. Select an app for review. New installers and custom packages can be prepared from Apps → Catalog.</p>
-      <div class="stats" id="discStats"></div>
-      <div class="toolbar">
-        <input class="search" id="discSearch" type="search" placeholder="Search discovered apps" aria-label="Search discovered apps">
-        <div class="seg" role="group" aria-label="Filter">
-          <button type="button" data-dfilter="patch" aria-pressed="true">Patchable</button>
-          <button type="button" data-dfilter="unknown">Not matched</button>
-          <button type="button" data-dfilter="managed">Managed</button>
-          <button type="button" data-dfilter="hidden">Microsoft, OEM, ignored</button>
-          <button type="button" data-dfilter="all">All</button>
-        </div>
-        <a class="btn" href="#catalog" data-view="catalog" style="margin-left:auto">Open app catalog</a>
-      </div>
-      <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Installs</th><th>Versions</th><th>Status</th><th>Winget package</th><th></th></tr></thead><tbody id="discBody"></tbody></table></div>
-      <p class="small" id="discSource" style="margin-top:12px"></p>
-    </section>
-
-    <!-- DEPLOYMENTS -->
-    <!-- BROWSER EXTENSIONS -->
     <section class="view" id="view-browser-extensions" aria-labelledby="bxTitle">
       <h1 id="bxTitle">Browser extensions</h1>
-      <p class="lede">Install a Chrome or Edge extension for everyone, or allow users to install it themselves. NexpatchOnline builds a small Win32 app with install and uninstall scripts that set the browser’s extension policy, and Intune deploys it.</p>
+      <p class="lede">Install a Chrome or Edge extension for everyone, or allow users to install it themselves. Intune deploys it to the groups you choose.</p>
       <div class="panel" id="bxList">
         <div class="panel-head"><div><h2>Deployed extensions</h2><p class="small" style="margin:0">Each extension is one Win32 app in Intune, named “Browser extension: …”.</p></div><div class="row"><button class="btn small" type="button" id="bxRefresh">Refresh</button><button class="btn small primary" type="button" id="bxAdd">Deploy a browser extension</button></div></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>Extension</th><th>Browsers</th><th>How</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody id="bxBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
@@ -1121,16 +1118,6 @@ td,th,.sub,code{overflow-wrap:break-word}
           </li>
         </ol>
       </div>
-      <details class="panel small" style="margin-top:16px"><summary style="cursor:pointer"><b>How it works</b></summary>
-        <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">
-          <li>The Win32 app holds <code>install.cmd</code>, <code>install.ps1</code>, <code>uninstall.cmd</code> and <code>uninstall.ps1</code>. Intune runs the .cmd file as SYSTEM, and it runs the matching PowerShell script.</li>
-          <li>The install script adds the extension ID to <code>ExtensionInstallAllowlist</code> and, for “Install it for everyone”, adds <code>ID;update URL</code> to <code>ExtensionInstallForcelist</code>, under <code>HKLM\SOFTWARE\Policies\Google\Chrome</code> or <code>HKLM\SOFTWARE\Policies\Microsoft\Edge</code>. Other entries in those lists are kept.</li>
-          <li>A detection script checks the entries are there. If someone removes them, Intune puts them back at its next check.</li>
-          <li><b>Remove from devices</b> assigns the app as Uninstall, which takes the entries out again. A force-installed extension is then removed by the browser.</li>
-          <li>Logs on the device: <code>C:\ProgramData\NexpatchOnline\BrowserExtensions</code>.</li>
-          <li>If an Intune configuration profile already sets the same list, it can replace these entries. Use one or the other for each browser.</li>
-        </ul>
-      </details>
     </section>
 
     <section class="view" id="view-deployments" aria-labelledby="depTitle">
@@ -1988,8 +1975,8 @@ td,th,.sub,code{overflow-wrap:break-word}
     <p class="small" id="planReqNow"></p>
     <label class="field"><span>Plan</span><select id="planReqTier"></select></label>
     <label class="field"><span>Platform license billing</span><select id="planReqBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
-    <div class="check"><input type="checkbox" id="planReqAC"><label for="planReqAC"><b>App Control add-on</b> (priced per device)</label></div>
-    <p class="small" style="margin:-4px 0 8px">App Control uses its own Microsoft permissions. If you add it, an administrator approves them separately on the Connect page. Without it you only approve the permissions for apps and patching.</p>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planReqPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planReqPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="planReqAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+    <p class="small" style="margin:-4px 0 8px">App Control uses its own Microsoft permissions. If you add it, an administrator approves them separately on the Connect page.</p>
     <dl class="pk-review" id="planReqEst" style="margin-top:12px"></dl>
     <label class="field"><span>Note for NexpatchOnline (optional)</span><input type="text" id="planReqNote" maxlength="300"></label>
     <p class="small" id="planReqHow">This sends your request to NexpatchOnline. Nothing is charged here: we confirm the plan with you and activate it, and your limits change when we do.</p>
@@ -2038,9 +2025,9 @@ td,th,.sub,code{overflow-wrap:break-word}
     <p class="small" id="planDlgOrg"></p>
     <label class="field"><span>Plan</span><select id="planDlgTier"><option value="starter">Starter (up to 25 devices, monthly only)</option><option value="pro">Pro</option><option value="proplus">Pro Plus</option><option value="enterprise">Enterprise (custom limits)</option></select></label>
     <label class="field"><span>Platform license billing</span><select id="planDlgBilling"><option value="monthly">Monthly</option><option value="annual">Annual</option></select></label>
-    <div class="check"><input type="checkbox" id="planDlgAC"><label for="planDlgAC"><b>App Control add-on</b> (priced per device)</label></div>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planDlgPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="planDlgAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
     <label class="field"><span>Note (invoice number, agreed terms…)</span><input type="text" id="planDlgNote" maxlength="200"></label>
-    <p class="small">This records the plan and sets the monthly limits. It does not bill anyone: billing is handled outside NexpatchOnline for now.</p>
+    <p class="small">This records the plan and sets the monthly limits, and switches Patching, App packaging and App Control on or off to match the services. You can still change each one in the Admin Center under Company access. It does not bill anyone.</p>
     <p id="planDlgMsg" class="small" style="margin:8px 0 0"></p>
   </div>
   <div class="dlg-foot"><button class="btn primary" type="button" id="planDlgSave">Save plan</button></div>
@@ -2651,7 +2638,7 @@ function policyScript(){
 }
 
 /* ---------- Router ---------- */
-const VIEWS=['overview','devices','agent','vulnerabilities','catalog','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
+const VIEWS=['overview','devices','agent','vulnerabilities','catalog','packaging','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
 let SESSION=null; try{ SESSION=JSON.parse(localStorage.getItem('nexpatch-session')||'null'); }catch(e){}
 function setSession(s){ const before=sessionScope(); SESSION=s; window.__nxSession=s; try{ if(s) localStorage.setItem('nexpatch-session', JSON.stringify(s)); else localStorage.removeItem('nexpatch-session'); }catch(e){} if(sessionScope()!==before) S=load(); }
 function showPublic(p){ document.documentElement.removeAttribute('data-nx-app'); $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
@@ -2661,7 +2648,7 @@ const CONNECT_HASH={'connect':'setup','connect-permissions':'permissions'};
 // The site sends unknown addresses here (single-page app). Only these paths belong to this page.
 const OWN_PATHS=['/','/index.html','/consent'];
 const IS_404=!OWN_PATHS.includes(location.pathname.replace(/[/]+$/,'')||'/');
-function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; const r=document.querySelector('meta[name=robots]'); if(r) r.content='noindex'; const c=document.querySelector('link[rel=canonical]'); if(c) c.remove(); return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : (h0==='packaging'?'catalog':h0)); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
+function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; const r=document.querySelector('meta[name=robots]'); if(r) r.content='noindex'; const c=document.querySelector('link[rel=canonical]'); if(c) c.remove(); return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : h0); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
   if(h==='home' || h==='login' || !SESSION){ showPublic(h==='login' || (!SESSION && VIEWS.includes(h)) ? 'login' : 'home'); return; }
   $('#public').hidden=true; $('#app').hidden=false; document.body.classList.remove('is-public');
   const v = VIEWS.includes(h) ? h : 'overview';
@@ -2670,7 +2657,7 @@ function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='catalog') loadPackageDrafts(); if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -3251,7 +3238,7 @@ const DOCS=[
  {topic:'Getting started',title:'Use the Get started guide',body:'<p>New organizations see a <b>Get started</b> checklist on the Overview: connect, sync, publish a first update, turn on auto-publish, deploy the device agent and invite a colleague. Steps tick themselves off. <b>Hide this guide</b> hides it for everyone in your organization.</p><p>Your catalog, auto-publish switches, rings, App Control builder options and saved publish options are shared by every admin in your organization, on any computer.</p>'+GUIDE('overview','Step by step with screenshots')},
  {topic:'Reports',title:'Download reports as Excel',body:'<ol><li>Open <b>Apps</b>, then <b>App reports</b>.</li><li>Click <b>Download all reports (Excel)</b> for one workbook with a sheet per report, or <b>Download Excel</b> on any single table.</li><li>Vulnerabilities, Device agent and Publishing also have <b>Download Excel</b> next to Download CSV.</li></ol><p>Headers are frozen with filters, and numbers stay numbers so you can sort and total them.</p>'+GUIDE('reports','Step by step with screenshots')},
  {topic:'Getting started',title:'Check whether NexpatchOnline is working',body:'<p>Open <a href="/status/" target="_blank" rel="noopener">nexpatchonline.com/status</a>. It shows the portal, publishing to Intune, app packaging and device agent reports, with the last 30 days and any notice from the NexpatchOnline team.</p>'},
- {topic:'Application catalog',title:'Deploy a Chrome or Edge extension',body:'<ol><li>Open <b>Apps</b>, then <b>Browser extensions</b>, and click <b>Deploy a browser extension</b>.</li><li>Tick Chrome, Edge or both, and paste each extension\u2019s store link or ID.</li><li>Choose <b>Install it for everyone</b> or <b>Allow users to install it</b>.</li><li>Name it, pick a pilot group and click <b>Deploy to Intune</b>.</li></ol><p>NexpatchOnline creates a Win32 app with install and uninstall scripts that set the browser\u2019s extension policy. <b>Remove from devices</b> runs the uninstall script.</p>'+GUIDE('browser-extensions','Step by step with screenshots')},
+ {topic:'Application catalog',title:'Deploy a Chrome or Edge extension',body:'<ol><li>Open <b>Apps</b>, then <b>Browser extensions</b>, and click <b>Deploy a browser extension</b>.</li><li>Tick Chrome, Edge or both, and paste each extension\u2019s store link or ID.</li><li>Choose <b>Install it for everyone</b> or <b>Allow users to install it</b>.</li><li>Name it, pick a pilot group and click <b>Deploy to Intune</b>.</li></ol><p>Intune deploys it to the groups you chose. <b>Remove from devices</b> takes it off again.</p>'+GUIDE('browser-extensions','Step by step with screenshots')},
  {topic:'Security',title:'Fix vulnerabilities in one click',body:'<ol><li>Open <b>Vulnerabilities</b>. Known exploited flaws come first.</li><li>Click <b>Fix now</b> on an app.</li><li>Choose <b>Every device that has the app, now</b> or <b>Through my rollout rings</b>, and the install deadline.</li><li>Click <b>Publish the update</b>. It is published as Update only and Required, so it reaches only the devices that have the app.</li></ol>'+GUIDE('vulnerabilities','Step by step with screenshots')},
  {topic:'Reports',title:'Download or print the summary report',body:'<ol><li>Open <b>App reports</b>. The <b>Summary</b> tab opens first.</li><li>Click <b>Download report</b> for a colored file anyone can open, or <b>Print or save as PDF</b>.</li></ol>'+GUIDE('reports','Step by step with screenshots')},
  {topic:'Administration',title:'Give an IT partner (MSP) access',body:'<ol><li>Ask your partner for a code (NXP-XXXX-XXXX-XXXX). It works once, for 7 days.</li><li>Open <b>Company profile</b>, then <b>IT partners</b>.</li><li>Enter the code, choose <b>Manage</b> or <b>View only</b>, and click <b>Give access</b>. Only owners can do this.</li></ol><p>Partners can never change your users, billing or terms. Remove them at any time.</p>'+GUIDE('partners','Step by step with screenshots')},
@@ -4135,38 +4122,44 @@ function renderPackageDetection(){
   $('#pkDetectFields').innerHTML=html;$('#pkDetectPreview').textContent=hint;
 }
 $('#pkDetectType').addEventListener('change',renderPackageDetection);$('#pkType').addEventListener('change',()=>{if($('#pkDetectType').value==='auto')renderPackageDetection();});
-$('#openPackagingWizard')?.addEventListener('click',()=>{const d=$('#catalogPackaging');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});fillPackageCatalogPickers();renderPackageDetection();});
-$('#catalogPackaging')?.addEventListener('toggle',()=>{if($('#catalogPackaging').open){fillPackageCatalogPickers();renderPackageDetection();}});
 renderPackageDetection();
 /* ---------- Plans and pricing (mirrors api/src/lib/plans.js; a test keeps them equal) ---------- */
-const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"tiers":{"starter":{"label":"Starter","flat":19,"perDevice":0,"maxDevices":25,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":1.0,"maxDevices":150,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":1.0,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
+const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"packagingPerMonth":{"starter":15,"pro":39,"proplus":99},"tiers":{"starter":{"label":"Starter","flat":19,"perDevice":0,"maxDevices":25,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":1.0,"maxDevices":150,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":1.0,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
 const money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const money2=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round(n*100)/100;
-function planEstimate(tier,devices,billing,ac){const t=PLANS.tiers[tier];if(!t)return null;const n=Math.max(0,Math.floor(Number(devices)||0)),annual=billing==='annual'&&t.annual;
- const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=r2(t.perDevice*n),appc=ac?r2(PLANS.appControlPerDevice*n):0;return{platform,usage,appc,total:r2(platform+usage+appc),annual,n,over:n>t.maxDevices}}
+function planEstimate(tier,devices,billing,svc){const t=PLANS.tiers[tier];if(!t)return null;const n=Math.max(0,Math.floor(Number(devices)||0)),annual=billing==='annual'&&t.annual;
+ const sv=svc&&typeof svc==='object'?svc:{patching:true,packaging:false,appControl:!!svc};
+ const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=sv.patching?r2(t.perDevice*n):0,pkg=sv.packaging?r2(PLANS.packagingPerMonth[tier]||0):0,appc=sv.appControl?r2(PLANS.appControlPerDevice*n):0;return{platform,usage,pkg,appc,total:r2(platform+usage+pkg+appc),annual,n,over:n>t.maxDevices,sv}}
+const SVC_LABEL={patching:'Patching',packaging:'App packaging',appControl:'App Control'};
+function svcRead(p){return{patching:$('#'+p+'Patch').checked,packaging:$('#'+p+'Pkg').checked,appControl:$('#'+p+'AC').checked}}
+function svcWrite(p,s){s=s||{patching:true};$('#'+p+'Patch').checked=!!s.patching;$('#'+p+'Pkg').checked=!!s.packaging;$('#'+p+'AC').checked=!!s.appControl}
+const svcAny=s=>!!(s&&(s.patching||s.packaging||s.appControl));
+const svcText=s=>Object.keys(SVC_LABEL).filter(k=>s&&s[k]).map(k=>SVC_LABEL[k]).join(', ')||'no services';
+function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging',money(e.pkg)+' / month']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
+
 function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;
  const card=(id)=>{const t=T[id];return '<div class="feature"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:2rem;margin:4px 0">'+money(t.flat)+' <small>/ month</small></h3>'+
-  '<p>'+(t.perDevice?'platform license, plus <b>'+money2(t.perDevice)+'</b> per device per month':'flat price, no per-device charge')+'</p>'+
+  '<p>platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per device per month':'included, no per-device charge')+'; App packaging <b>'+money(PLANS.packagingPerMonth[id])+'</b> per month.</p>'+
   '<p><b>Up to '+t.maxDevices.toLocaleString()+' devices</b></p><p>'+t.customApps+' custom app builds and '+t.packageRequests+' app package requests per month</p>'+
   '<p class="small">'+(t.annual?'Annual license: '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year (save 15%).':'Monthly billing only.')+'</p>'+
   '<button class="btn primary" type="button" data-trial="'+id+'">Start 15-day free trial</button></div>'};
  el.innerHTML=['starter','pro','proplus'].map(card).join('')+'<div class="feature"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p>Custom device counts, app creation and request limits, multi-tenant environments, onboarding, security reviews and priority support.</p><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales for a quote</button></div>';
- $('#planNotes').textContent='App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per device per month on any plan. Annual billing discounts the platform license by 15%; per-device usage is billed monthly. Starter has no annual option and no per-device charge. Plans, prices and limits are proposed and not yet billed.';
+ $('#planNotes').textContent='Pick the services you need: Patching, App packaging, App Control, or any mix of them. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per device per month on any plan. Annual billing discounts the platform license by 15%. Starter has no annual option and no per-device charge. Plans, prices and limits are proposed and not yet billed.';
  $('#estTier').innerHTML=['starter','pro','proplus'].map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');estUpdate(true)}
 function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=['starter','pro','proplus'].find(i=>PLANS.tiers[i].maxDevices>=d);
  if(auto){ if(!fit){ $('#estTier').value='proplus'; } else $('#estTier').value=fit; }
  const tier=$('#estTier').value,t=PLANS.tiers[tier];const bill=$('#estBilling');bill.querySelector('[value=annual]').disabled=!t.annual;if(!t.annual)bill.value='monthly';
- const e=planEstimate(tier,d,bill.value,$('#estAC').checked);
- orgRows($('#estOut'),[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],['Device usage',t.perDevice?e.n.toLocaleString()+' devices × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included'],...($('#estAC').checked?[['App Control',e.n.toLocaleString()+' devices × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]);
- $('#estMsg').textContent=!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' devices: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' devices. Pick '+PLANS.tiers[fit].label+' or larger.':''}
-['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
-$('#estTrial').addEventListener('click',()=>startTrial($('#estTier').value,$('#estAC').checked));
+ const sv=svcRead('est'),e=planEstimate(tier,d,bill.value,sv);
+ orgRows($('#estOut'),svcRows(e,t,e.n.toLocaleString()+' devices'));$('#estTrial').disabled=!svcAny(sv);
+ $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' devices: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' devices. Pick '+PLANS.tiers[fit].label+' or larger.':''}
+['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estPkg','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
+$('#estTrial').addEventListener('click',()=>startTrial($('#estTier').value,svcRead('est')));
 /* "Try it free": remember which plan the visitor looked at, then send them to sign in. Nothing is charged; the trial starts when they connect. */
-function startTrial(tier,ac){try{localStorage.setItem('nexpatch.interest',JSON.stringify({tier:PLANS.tiers[tier]?tier:'pro',appControl:!!ac}))}catch(e){}location.hash='#login'}
+function startTrial(tier,sv){sv=sv&&typeof sv==='object'?sv:null;try{localStorage.setItem('nexpatch.interest',JSON.stringify({tier:PLANS.tiers[tier]?tier:'pro',appControl:!!(sv&&sv.appControl),services:sv}))}catch(e){}location.hash='#login'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');if(b)startTrial(b.dataset.trial,false)});
 let _interest=null;function takeInterestOnce(){if(_interest===null)_interest=takeInterest();return _interest}
-function takeInterest(){try{const v=JSON.parse(localStorage.getItem('nexpatch.interest')||'null');localStorage.removeItem('nexpatch.interest');return v&&PLANS.tiers[v.tier]?{interestTier:v.tier,interestAppControl:!!v.appControl}:{}}catch(e){return{}}}
+function takeInterest(){try{const v=JSON.parse(localStorage.getItem('nexpatch.interest')||'null');localStorage.removeItem('nexpatch.interest');return v&&PLANS.tiers[v.tier]?{interestTier:v.tier,interestAppControl:!!v.appControl,...(svcAny(v.services)?{interestServices:v.services}:{})}:{}}catch(e){return{}}}
 renderPlanCards();
 
 /* ---------- Change plan (company side): sends a request, the operator activates it ---------- */
@@ -4174,20 +4167,20 @@ let ORG_D=null;
 function planReqSync(){const B=(ORG_D&&ORG_D.billing)||{},canPay=!!B.enabled&&!B.subscribed&&$('#planReqTier').value!=='enterprise';$('#planReqPay').hidden=!canPay;$('#planReqSend').className=canPay?'btn':'btn primary';$('#planReqHow').textContent=canPay?'Pay by card on Stripe\u2019s secure page and your plan starts as soon as the payment goes through. Prices are in US dollars and the per-device part follows the devices you have. Or send a request and we will arrange it with you.':B.subscribed?'You already have a subscription. Send a request and we will change it for you. Use Manage billing for your card and invoices.':'This sends your request to NexpatchOnline. Nothing is charged here: we confirm the plan with you and activate it, and your limits change when we do.';const t=PLANS.tiers[$('#planReqTier').value];const ann=$('#planReqBilling').querySelector('[value=annual]');ann.disabled=!!t&&!t.annual;if(t&&!t.annual)$('#planReqBilling').value='monthly';
  const dev=(ORG_D&&ORG_D.entitlements&&ORG_D.entitlements.usage&&ORG_D.entitlements.usage.devicesSeen)||0;
  if(!t){orgRows($('#planReqEst'),[['Price','Custom: we will contact you']]);return}
- const e=planEstimate($('#planReqTier').value,dev,$('#planReqBilling').value,$('#planReqAC').checked);
- orgRows($('#planReqEst'),[['Platform license',money(e.platform)+' / month'],['Devices (about '+dev.toLocaleString()+')',t.perDevice?money(e.usage)+' / month':'Included'],...($('#planReqAC').checked?[['App Control',money2(e.appc)+' / month']]:[]),['Estimated total',money2(e.total)+' / month'],...(e.over?[['Heads up','This plan covers up to '+t.maxDevices.toLocaleString()+' devices']]:[])]);}
+ const sv=svcRead('planReq'),e=planEstimate($('#planReqTier').value,dev,$('#planReqBilling').value,sv);$('#planReqPay').disabled=$('#planReqSend').disabled=!svcAny(sv);
+ orgRows($('#planReqEst'),[...svcRows(e,t,'about '+dev.toLocaleString()+' devices'),...(!svcAny(sv)?[['Services','Choose at least one']]:[]),...(e.over?[['Heads up','This plan covers up to '+t.maxDevices.toLocaleString()+' devices']]:[])]);}
 function drawPlanReq(d){const el=$('#orgPlanReq'),admin=['admin','owner'].includes(currentRole());$('#orgChangePlan').hidden=!admin;$('#orgBilling').hidden=!(admin&&d.billing&&d.billing.enabled&&d.billing.hasCustomer);el.textContent='';
  const r=d.planRequest;if(!r)return;
- const b=document.createElement('b');b.textContent='Plan change requested: ';el.append(b,document.createTextNode(r.tierLabel+', '+r.billing+(r.appControl?', with App Control':'')+'. NexpatchOnline will confirm it with you. '));
+ const b=document.createElement('b');b.textContent='Plan change requested: ';el.append(b,document.createTextNode(r.tierLabel+', '+r.billing+', with '+(r.servicesLabel||svcText(r.services))+'. NexpatchOnline will confirm it with you. '));
  if(admin){const c=document.createElement('button');c.className='btn small ghost';c.type='button';c.textContent='Cancel request';c.addEventListener('click',async()=>{try{await api('/org/plan-request','DELETE');toast('Request cancelled');loadOrg()}catch(e){toast(e.message)}});el.append(c)}}
 $('#orgChangePlan').addEventListener('click',()=>{const d=ORG_D||{},s=d.subscription||{},en=d.entitlements||{};
  $('#planReqNow').textContent='Now: '+(s.plan==='active'?(en.tierLabel||'Active subscription'):s.plan==='trial'?'Free trial':'No active plan')+'.';
  $('#planReqTier').innerHTML=['starter','pro','proplus'].map(i=>'<option value="'+i+'">'+PLANS.tiers[i].label+' — up to '+PLANS.tiers[i].maxDevices.toLocaleString()+' devices</option>').join('')+'<option value="enterprise">Enterprise — custom</option>';
- $('#planReqTier').value=(d.planRequest&&d.planRequest.tier)||en.tier||en.interestTier||'pro';$('#planReqBilling').value=(d.planRequest&&d.planRequest.billing)||en.billing||'monthly';$('#planReqAC').checked=d.planRequest?d.planRequest.appControl:!!en.appControl;$('#planReqNote').value='';$('#planReqMsg').textContent='';planReqSync();$('#planReqDlg').showModal()});
-['planReqTier','planReqBilling','planReqAC'].forEach(id=>$('#'+id).addEventListener('change',planReqSync));$('#planReqClose').addEventListener('click',()=>$('#planReqDlg').close());
-$('#planReqSend').addEventListener('click',async()=>{$('#planReqMsg').textContent='';try{await api('/org/plan-request','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,appControl:$('#planReqAC').checked,note:$('#planReqNote').value});$('#planReqDlg').close();toast('Request sent');loadOrg()}catch(err){$('#planReqMsg').textContent=err.message}});
+ $('#planReqTier').value=(d.planRequest&&d.planRequest.tier)||en.tier||en.interestTier||'pro';$('#planReqBilling').value=(d.planRequest&&d.planRequest.billing)||en.billing||'monthly';svcWrite('planReq',d.planRequest?d.planRequest.services:(en.services||{patching:true,appControl:!!en.appControl}));$('#planReqNote').value='';$('#planReqMsg').textContent='';planReqSync();$('#planReqDlg').showModal()});
+['planReqTier','planReqBilling','planReqPatch','planReqPkg','planReqAC'].forEach(id=>$('#'+id).addEventListener('change',planReqSync));$('#planReqClose').addEventListener('click',()=>$('#planReqDlg').close());
+$('#planReqSend').addEventListener('click',async()=>{$('#planReqMsg').textContent='';try{await api('/org/plan-request','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,services:svcRead('planReq'),note:$('#planReqNote').value});$('#planReqDlg').close();toast('Request sent');loadOrg()}catch(err){$('#planReqMsg').textContent=err.message}});
 
-$('#planReqPay').addEventListener('click',async()=>{const b=$('#planReqPay');$('#planReqMsg').textContent='';b.disabled=true;try{const r=await api('/billing/checkout','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,appControl:$('#planReqAC').checked});if(r&&r.url)location.href=r.url;else throw new Error('Payment page did not open. Try again.')}catch(err){$('#planReqMsg').textContent=err.message;b.disabled=false}});
+$('#planReqPay').addEventListener('click',async()=>{const b=$('#planReqPay');$('#planReqMsg').textContent='';b.disabled=true;try{const r=await api('/billing/checkout','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,services:svcRead('planReq')});if(r&&r.url)location.href=r.url;else throw new Error('Payment page did not open. Try again.')}catch(err){$('#planReqMsg').textContent=err.message;b.disabled=false}});
 $('#orgBilling').addEventListener('click',async()=>{const b=$('#orgBilling');b.disabled=true;try{const r=await api('/billing/portal','POST');if(r&&r.url)location.href=r.url}catch(err){toast(err.message);b.disabled=false}});
 let BILLING_RET=(()=>{try{const v=new URLSearchParams(location.search).get('billing');if(v){history.replaceState(null,'','/'+location.hash)}return v||''}catch(e){return ''}})();
 
@@ -4412,7 +4405,7 @@ async function loadOrg(){const note=$('#orgNote'),body=$('#orgBody');note.innerH
   ORG_D=d;drawPlanReq(d);if(BILLING_RET){const v=BILLING_RET;BILLING_RET='';toast(v==='success'?'Payment received. Your plan updates in a moment.':'Payment cancelled. You have not been charged.');if(v==='success')setTimeout(loadOrg,6000)}
   const s=d.subscription,planName=s.plan==='active'?'Active subscription':s.plan==='trial'?'Free trial':s.plan==='expired'?'Expired':s.plan;
   const en=d.entitlements||{},lim=en.limits||{},us=en.usage||{},cap=n=>n==null?'Unlimited':n.toLocaleString(),tierName=en.tierLabel||(s.plan==='trial'?'Pro limits during the trial':'Not set'),use=(k,l)=>us[k]+' of '+cap(l[k])+(l[k]!=null&&us[k]>=l[k]?' (limit reached)':'');
-  orgRows($('#orgSub'),[['Plan',planName+(en.tierLabel?' \u00b7 '+en.tierLabel:'')],['Status',s.active?'Active':'Not active'],...(s.plan==='active'?[['Billing',en.billing==='annual'?'Annual platform license':en.billing==='monthly'?'Monthly':'\u2014'],['App Control add-on',en.appControl?'Included':'Not added']]:[]),...(s.plan==='trial'&&en.interestTier?[['Plan you were looking at',(PLANS.tiers[en.interestTier]||{}).label||en.interestTier]]:[]),['Plan limits',tierName],['Devices seen (approx.)',use('devicesSeen',{devicesSeen:lim.devices})],['Custom app builds this month',use('customApps',lim)],['App package requests this month',use('packageRequests',lim)],...(s.plan==='trial'?[['Trial started',orgD(s.trialStartedAt)],['Trial ends',orgD(s.trialEndsAt)+(s.daysLeft!=null?' ('+s.daysLeft+' day'+(s.daysLeft===1?'':'s')+' left)':'')]]:[]),...(s.plan==='active'?[['Subscribed since',orgD(s.activatedAt)]]:[]),...(d.billing&&d.billing.subscribed&&d.billing.paidUntil?[[d.billing.cancelAtPeriodEnd?'Ends on':'Renews on',orgD(d.billing.paidUntil)]]:[]),...(d.billing&&d.billing.billingIssue?[['Payment','A payment failed. Update your card under Manage billing.']]:[]),['Connected to Intune',orgD(d.connectedAt)],['Tenant ID',d.tenantId]]);
+  orgRows($('#orgSub'),[['Plan',planName+(en.tierLabel?' \u00b7 '+en.tierLabel:'')],['Status',s.active?'Active':'Not active'],...(s.plan==='active'?[['Billing',en.billing==='annual'?'Annual platform license':en.billing==='monthly'?'Monthly':'\u2014'],['Services',svcText(en.services||{patching:true,appControl:!!en.appControl})]]:[]),...(s.plan==='trial'&&en.interestTier?[['Plan you were looking at',(PLANS.tiers[en.interestTier]||{}).label||en.interestTier]]:[]),['Plan limits',tierName],['Devices seen (approx.)',use('devicesSeen',{devicesSeen:lim.devices})],['Custom app builds this month',use('customApps',lim)],['App package requests this month',use('packageRequests',lim)],...(s.plan==='trial'?[['Trial started',orgD(s.trialStartedAt)],['Trial ends',orgD(s.trialEndsAt)+(s.daysLeft!=null?' ('+s.daysLeft+' day'+(s.daysLeft===1?'':'s')+' left)':'')]]:[]),...(s.plan==='active'?[['Subscribed since',orgD(s.activatedAt)]]:[]),...(d.billing&&d.billing.subscribed&&d.billing.paidUntil?[[d.billing.cancelAtPeriodEnd?'Ends on':'Renews on',orgD(d.billing.paidUntil)]]:[]),...(d.billing&&d.billing.billingIssue?[['Payment','A payment failed. Update your card under Manage billing.']]:[]),['Connected to Intune',orgD(d.connectedAt)],['Tenant ID',d.tenantId]]);
   const y=d.sync,next=new Date(y.nextRunAt);
   orgRows($('#orgSync'),[['Last sync',orgDT(y.lastSyncAt)],['Result',y.lastSyncError?'Failed: '+y.lastSyncError:y.lastSyncAt?y.lastSyncCount+' app versions found':'No sync yet'],['Sync schedule',y.schedule+' (about '+next.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+' your time)'],['Next scheduled sync',y.scheduledSyncActive?orgDT(y.nextRunAt):'Paused: your subscription is not active'],['What it does','Reads installed apps from Intune and checks which have newer versions']]);
  }catch(e){note.innerHTML='<div class="panel"><p>'+esc(e.message)+'</p></div>';body.hidden=true}}
@@ -4656,7 +4649,7 @@ function drawPlatTenants(){
   const t=PLAT.tenants||[];
   $('#platTenBody').innerHTML = t.length ? t.map(x=>{ const pl=x.plan||{plan:'trial'}; const P=PLAN_PILL[pl.plan]||[pl.plan,'p-neutral'];
     return '<tr><td><code style="font-size:.8rem">'+esc(x.tenantId)+'</code><span class="sub">Connected by '+esc(x.activatedBy||'?')+(x.activatedAt?' on '+new Date(x.activatedAt).toLocaleDateString():'')+'</span></td>'+
-      '<td><span class="pill '+P[1]+'">'+P[0]+'</span>'+(x.planRequest?'<span class="sub" style="color:var(--blue)"><b>Asked for '+esc(x.planRequest.tierLabel)+' \u00b7 '+esc(x.planRequest.billing)+(x.planRequest.appControl?' \u00b7 App Control':'')+'</b>'+(x.planRequest.note?' \u00b7 '+esc(x.planRequest.note):'')+'</span>':'')+'<span class="sub">'+(pl.plan==='trial'?pl.daysLeft+' days left'+(x.interestTier?' \u00b7 interested in '+esc((PLANS.tiers[x.interestTier]||{}).label||x.interestTier):''):pl.plan==='active'?esc(((PLANS.tiers[x.tier]||{}).label||(x.tier==='enterprise'?'Enterprise':'No tier set'))+(x.billing?' \u00b7 '+x.billing:'')+(x.appControl?' \u00b7 App Control':'')+(x.planNote?' \u00b7 '+x.planNote:'')):pl.trialEndsAt?'Ended '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'</span></td>'+
+      '<td><span class="pill '+P[1]+'">'+P[0]+'</span>'+(x.planRequest?'<span class="sub" style="color:var(--blue)"><b>Asked for '+esc(x.planRequest.tierLabel)+' \u00b7 '+esc(x.planRequest.billing)+' \u00b7 '+esc(x.planRequest.servicesLabel||svcText(x.planRequest.services))+'</b>'+(x.planRequest.note?' \u00b7 '+esc(x.planRequest.note):'')+'</span>':'')+'<span class="sub">'+(pl.plan==='trial'?pl.daysLeft+' days left'+(x.interestTier?' \u00b7 interested in '+esc((PLANS.tiers[x.interestTier]||{}).label||x.interestTier):''):pl.plan==='active'?esc(((PLANS.tiers[x.tier]||{}).label||(x.tier==='enterprise'?'Enterprise':'No tier set'))+(x.billing?' \u00b7 '+x.billing:'')+' \u00b7 '+svcText(x.services)+(x.planNote?' \u00b7 '+x.planNote:'')):pl.trialEndsAt?'Ended '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'</span></td>'+
       '<td>'+x.members+(x.invites?'<span class="sub">'+x.invites+' invited</span>':'')+'</td>'+
       '<td>'+x.publishes30d+' publish'+(x.publishes30d===1?'':'es')+(x.failed30d?' \u00b7 <span style="color:var(--red)">'+x.failed30d+' failed</span>':'')+'<span class="sub">'+x.appVersions+' app versions \u00b7 up to '+x.devicesSeen+' devices \u00b7 App Control: '+(x.acSource==='defender'?'Defender':x.acSource==='collector'?'Collector':'off')+(x.acApps?' ('+x.acApps+' apps)':'')+'</span></td>'+
       '<td>'+(x.lastSyncAt?new Date(x.lastSyncAt).toLocaleString():'Never')+(x.lastSyncError?'<span class="sub" style="color:var(--red)">'+esc(x.lastSyncError)+'</span>':'')+'</td>'+
@@ -4665,10 +4658,10 @@ function drawPlatTenants(){
 }
 let PLAN_DLG_TENANT='';
 function openPlanDlg(sel){PLAN_DLG_TENANT=sel.dataset.plan;sel.value='';const x=(PLAT.tenants||[]).find(t=>t.tenantId===PLAN_DLG_TENANT)||{};$('#planDlgOrg').textContent='Organization '+PLAN_DLG_TENANT+(x.interestTier?' (looked at '+((PLANS.tiers[x.interestTier]||{}).label||x.interestTier)+' when starting the trial)':'');
- const rq=x.planRequest;$('#planDlgTier').value=(rq&&rq.tier)||x.tier||x.interestTier||'pro';$('#planDlgBilling').value=(rq&&rq.billing)||x.billing||'monthly';$('#planDlgAC').checked=rq?rq.appControl:!!x.appControl;$('#planDlgNote').value='';$('#planDlgMsg').textContent='';planDlgSync();$('#planDlg').showModal()}
+ const rq=x.planRequest;$('#planDlgTier').value=(rq&&rq.tier)||x.tier||x.interestTier||'pro';$('#planDlgBilling').value=(rq&&rq.billing)||x.billing||'monthly';svcWrite('planDlg',rq?rq.services:(x.interestServices&&x.plan&&x.plan.plan!=='active'?x.interestServices:x.services));$('#planDlgNote').value='';$('#planDlgMsg').textContent='';planDlgSync();$('#planDlg').showModal()}
 function planDlgSync(){const t=PLANS.tiers[$('#planDlgTier').value];const ann=$('#planDlgBilling').querySelector('[value=annual]');ann.disabled=!!t&&!t.annual;if(t&&!t.annual)$('#planDlgBilling').value='monthly'}
 $('#planDlgTier').addEventListener('change',planDlgSync);$('#planDlgClose').addEventListener('click',()=>$('#planDlg').close());
-$('#planDlgSave').addEventListener('click',async()=>{try{await api('/platform/tenants/'+encodeURIComponent(PLAN_DLG_TENANT)+'/plan','PUT',{action:'activate',tier:$('#planDlgTier').value,billing:$('#planDlgBilling').value,appControl:$('#planDlgAC').checked,note:$('#planDlgNote').value});$('#planDlg').close();toast('Plan updated');renderPlatform()}catch(err){$('#planDlgMsg').textContent=err.message}});
+$('#planDlgSave').addEventListener('click',async()=>{try{await api('/platform/tenants/'+encodeURIComponent(PLAN_DLG_TENANT)+'/plan','PUT',{action:'activate',tier:$('#planDlgTier').value,billing:$('#planDlgBilling').value,services:svcRead('planDlg'),note:$('#planDlgNote').value});$('#planDlg').close();toast('Plan updated');renderPlatform()}catch(err){$('#planDlgMsg').textContent=err.message}});
 $('#platTenBody').addEventListener('change', async e=>{ const sel=e.target.closest('[data-plan]'); if(!sel||!sel.value) return; const action=sel.value;
   if(action==='activate'){ openPlanDlg(sel); return; }
   const note = '';

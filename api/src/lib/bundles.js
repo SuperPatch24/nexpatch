@@ -39,7 +39,8 @@ export const missingRoles = (required, granted) => required.filter(r => !granted
 // Does this organization's plan (or the plan it asked for) include App Control? Then it should approve that bundle.
 export function wantsAppControl(t) {
   if (!t) return false;
-  return t.appControl === true || t.reqAppControl === true || (t.plan === 'trial' && t.interestAppControl === true) || (!t.plan && t.interestAppControl === true);
+  return t.appControl === true || t.reqAppControl === true || /(^|,)appControl(,|$)/.test(t.services || '') || /(^|,)appControl(,|$)/.test(t.reqServices || '')
+    || /(^|,)appControl(,|$)/.test(t.interestServices || '') || (t.plan === 'trial' && t.interestAppControl === true) || (!t.plan && t.interestAppControl === true);
 }
 
 export function bundleStatus(id, granted, t, env = process.env) {

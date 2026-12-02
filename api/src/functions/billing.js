@@ -2,7 +2,7 @@ import { app } from '@azure/functions';
 import { noteHealthEvent } from '../lib/healthevents.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, listRows, listAllTenants, putRow, audit } from '../lib/store.js';
-import { validatePlanRequest, CLEAR_PLAN_REQUEST } from '../lib/plans.js';
+import { validatePlanRequest, CLEAR_PLAN_REQUEST, servicesLabel } from '../lib/plans.js';
 import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription } from '../lib/billing.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
@@ -42,10 +42,10 @@ app.http('billingCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 
     const v = validatePlanRequest(b, { devices, current: {} });
     if (v.error) throw new HttpError(400, v.error);
     const r = v.request;
-    const c = checkoutParams({ tenantId: user.tenantId, email: user.email, customerId: t.stripeCustomerId || '', tier: r.tier, billing: r.billing, appControl: r.appControl, devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });
+    const c = checkoutParams({ tenantId: user.tenantId, email: user.email, customerId: t.stripeCustomerId || '', tier: r.tier, billing: r.billing, services: r.services, devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });
     if (c.error) throw new HttpError(400, c.error);
     const session = await stripe('/checkout/sessions', { params: c.params });
-    await audit(user.tenantId, user.email || user.userId, 'started checkout', `${r.tier}, ${r.billing}${r.appControl ? ', with App Control' : ''}`);
+    await audit(user.tenantId, user.email || user.userId, 'started checkout', `${r.tier}, ${r.billing}, ${servicesLabel(r.services)}`);
     return { url: session.url };
   }, 'admin', { partner: false }) });
 

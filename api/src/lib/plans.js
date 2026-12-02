@@ -2,7 +2,31 @@
 // (a test fails if the two drift apart). PROPOSED launch prices in USD; billing/metering is not active yet.
 export const TRIAL_DAYS = 15;
 export const ANNUAL_DISCOUNT = 0.15;          // applies to the platform license only
-export const APP_CONTROL_PER_DEVICE = 0.15;   // per device per month, optional add-on
+export const APP_CONTROL_PER_DEVICE = 0.15;   // per device per month, App Control service
+// App packaging service: flat per month by plan size (packaging is not per device). Billed monthly or with the annual plan.
+export const PACKAGING_PER_MONTH = { starter: 15, pro: 39, proplus: 99 };
+
+// The services a company can choose, any combination (at least one). Each one switches on the matching feature.
+export const SERVICES = {
+  patching:   { label: 'Patching', feature: 'apps', text: 'App catalog, automatic updates in rings, vulnerabilities and patch reports.' },
+  packaging:  { label: 'App packaging', feature: 'packaging', text: 'Package your own apps and browser extensions and publish them to Intune.' },
+  appControl: { label: 'App Control', feature: 'appControl', text: 'App Control for Business policies, activity and allow rules.' }
+};
+export const SERVICE_KEYS = Object.keys(SERVICES);
+// { patching, packaging, appControl } from a request or a stored value. Organizations from before services existed
+// have patching and packaging, plus App Control when they bought the add-on.
+export function normalizeServices(input, legacyAppControl = false) {
+  if (typeof input === 'string' && input) { const set = new Set(input.split(',')); return Object.fromEntries(SERVICE_KEYS.map(k => [k, set.has(k)])); }
+  if (input && typeof input === 'object') return Object.fromEntries(SERVICE_KEYS.map(k => [k, input[k] === true]));
+  // Plans from before services were chosen: Patching, plus App Control if it was bought.
+  return { patching: true, packaging: false, appControl: legacyAppControl === true };
+}
+export const servicesOf = t => normalizeServices(t?.services, t?.appControl === true);
+export const servicesString = s => SERVICE_KEYS.filter(k => s[k]).join(',');
+export const servicesLabel = s => SERVICE_KEYS.filter(k => s[k]).map(k => SERVICES[k].label).join(', ') || 'none';
+export const hasAnyService = s => SERVICE_KEYS.some(k => s?.[k]);
+// The feature switches a set of services means (the operator can still change them in the Admin Center).
+export const serviceFeatureFields = s => Object.fromEntries(SERVICE_KEYS.map(k => ['feat_' + SERVICES[k].feature, s[k] ? 'on' : 'off']));
 
 export const TIERS = {
   starter:    { label: 'Starter',  flat: 19,  perDevice: 0,   maxDevices: 25,   annual: false, customApps: 2,  packageRequests: 2 },
@@ -15,17 +39,20 @@ export const isTier = t => Object.prototype.hasOwnProperty.call(TIERS, t);
 const r2 = n => Math.round(n * 100) / 100;
 
 // Monthly-equivalent cost estimate. Starter has no per-device charge and no annual option.
-export function estimate({ tier, devices = 0, billing = 'monthly', appControl = false } = {}) {
+// services: { patching, packaging, appControl }; without it, the older shape (patching, plus appControl if true).
+export function estimate({ tier, devices = 0, billing = 'monthly', appControl = false, services } = {}) {
   if (!isTier(tier)) return { error: 'Unknown plan.' };
   const t = TIERS[tier];
   if (t.custom) return { contact: true };
+  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
   const n = Math.max(0, Math.floor(Number(devices) || 0));
   const annual = billing === 'annual';
   if (annual && !t.annual) return { error: `${t.label} is billed monthly only.` };
   const platform = r2(t.flat * (annual ? 1 - ANNUAL_DISCOUNT : 1));
-  const usage = r2(t.perDevice * n), appc = appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0;
-  const monthly = r2(platform + usage + appc);
-  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', platform, usage, appControl: appc, monthly, overLimit: n > t.maxDevices,
+  const usage = sv.patching ? r2(t.perDevice * n) : 0, appc = sv.appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0;
+  const packaging = sv.packaging ? r2(PACKAGING_PER_MONTH[tier] || 0) : 0;
+  const monthly = r2(platform + usage + packaging + appc);
+  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging, appControl: appc, monthly, overLimit: n > t.maxDevices,
     suggest: n > t.maxDevices ? (['starter', 'pro', 'proplus'].find(k => TIERS[k].maxDevices >= n) || 'enterprise') : null,
     annualLicenseTotal: annual ? r2(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : null };
 }
@@ -71,11 +98,13 @@ export function validatePlanRequest(b = {}, { devices = 0, current = {} } = {}) 
   const billing = b.billing === 'annual' ? 'annual' : 'monthly';
   if (billing === 'annual' && !t.annual) return { error: `${t.label} is billed monthly only.` };
   if (!t.custom && devices > t.maxDevices) return { error: `You have about ${devices.toLocaleString()} devices and ${t.label} covers up to ${t.maxDevices.toLocaleString()}. Choose a larger plan.` };
-  const appControl = b.appControl === true;
-  const same = current.plan === 'active' && current.tier === tier && (current.billing || 'monthly') === billing && (current.appControl === true) === appControl;
+  const services = b.services && typeof b.services === 'object' ? normalizeServices(b.services) : { patching: true, packaging: false, appControl: b.appControl === true };
+  if (!hasAnyService(services)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
+  const now = servicesOf(current);
+  const same = current.plan === 'active' && current.tier === tier && (current.billing || 'monthly') === billing && SERVICE_KEYS.every(k => now[k] === services[k]);
   if (same) return { error: 'That is already your plan.' };
-  return { request: { tier, billing, appControl, note: String(b.note || '').trim().slice(0, 300) } };
+  return { request: { tier, billing, services, appControl: services.appControl, note: String(b.note || '').trim().slice(0, 300) } };
 }
 
-export const CLEAR_PLAN_REQUEST = { reqTier: '', reqBilling: '', reqAppControl: false, reqNote: '', reqAt: '', reqBy: '' };
-export const planRequestOf = t => (t?.reqTier ? { tier: t.reqTier, tierLabel: TIERS[t.reqTier]?.label || t.reqTier, billing: t.reqBilling || 'monthly', appControl: t.reqAppControl === true, note: t.reqNote || '', at: t.reqAt || null, by: t.reqBy || '' } : null);
+export const CLEAR_PLAN_REQUEST = { reqTier: '', reqBilling: '', reqAppControl: false, reqServices: '', reqNote: '', reqAt: '', reqBy: '' };
+export const planRequestOf = t => (t?.reqTier ? { tier: t.reqTier, tierLabel: TIERS[t.reqTier]?.label || t.reqTier, billing: t.reqBilling || 'monthly', appControl: t.reqAppControl === true, services: normalizeServices(t.reqServices, t.reqAppControl === true), servicesLabel: servicesLabel(normalizeServices(t.reqServices, t.reqAppControl === true)), note: t.reqNote || '', at: t.reqAt || null, by: t.reqBy || '' } : null);

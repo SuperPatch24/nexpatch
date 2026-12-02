@@ -4,7 +4,9 @@ import { BlobServiceClient, BlobSASPermissions, StorageSharedKeyCredential, gene
 import { QueueClient } from '@azure/storage-queue';
 import { DefaultAzureCredential } from '@azure/identity';
 import { withUser, HttpError, readJson } from '../lib/http.js';
-import { getRow, putRow, listRows, audit, listAllTenants } from '../lib/store.js';
+import { featureOn, featureMessage } from '../lib/tenantsettings.js';
+async function needPackaging(tid){ const t=await getTenant(tid); if(!featureOn(t,'packaging')) throw new HttpError(403,featureMessage('packaging')); }
+import { getRow, putRow, listRows, audit, listAllTenants, getTenant } from '../lib/store.js';
 import { finalizeUpload, PackagingError, evaluateWorkerResult, classifyJob, STATES } from '../lib/packaging-jobs.js';
 
 const CONTAINER='nexpatch-packaging-quarantine';
@@ -22,6 +24,7 @@ function sasFor(containerName,blobName,permissions,startsOn,expiresOn){
 }
 app.http('packagingUploadSession',{methods:['POST'],authLevel:'anonymous',route:'packaging/drafts/{id}/upload-session',handler:withUser(async(req,_ctx,user)=>{
  if(!['admin','owner'].includes(user.role))throw new HttpError(403,'Only an organization Admin or Owner can upload installers.');
+ await needPackaging(user.tenantId);
  const id=String(req.params.id||''), row=await getRow('PackageDrafts',user.tenantId,id); if(!row)throw new HttpError(404,'Packaging draft not found.'); if(row.jobId)throw new HttpError(409,'This draft already has a packaging job. If it shows retry-required, finalize it again; otherwise create a new draft for another build.');
  if(!['msi','exe'].includes(String(row.installerType).toLowerCase()))throw new HttpError(400,'The first secure worker release supports MSI and EXE source installers only.');
  const b=await readJson(req), fileName=safeName(b.fileName), fileSize=Number(b.fileSize); if(!fileName.toLowerCase().endsWith(`.${String(row.installerType).toLowerCase()}`))throw new HttpError(400,'The uploaded file extension must match the selected installer type.'); if(!Number.isSafeInteger(fileSize)||fileSize<1||fileSize>MAX_BYTES)throw new HttpError(413,'Installer must be between 1 byte and 2 GB.');
@@ -46,6 +49,7 @@ function finalizeDeps(){
 
 app.http('packagingFinalizeUpload',{methods:['POST'],authLevel:'anonymous',route:'packaging/drafts/{id}/finalize-upload',handler:withUser(async(req,ctx,user)=>{
  if(!['admin','owner'].includes(user.role))throw new HttpError(403,'Only an organization Admin or Owner can finalize uploads.');
+ await needPackaging(user.tenantId);
  try{return await finalizeUpload(finalizeDeps(),{tenantId:user.tenantId,draftId:String(req.params.id||''),actor:user.email||user.userId});}
  catch(e){ if(e instanceof PackagingError)throw new HttpError(e.status,e.message); throw e; }
 },'admin')});

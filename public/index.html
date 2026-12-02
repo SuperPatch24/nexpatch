@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://nexpatchonline.com/og-image.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://nexpatchonline.com/#org","name":"NexpatchOnline","url":"https://nexpatchonline.com/","logo":"https://nexpatchonline.com/nexpatch-logo.svg","email":"support@nexpatchonline.com"},
+ {"@type":"Organization","@id":"https://nexpatchonline.com/#org","name":"NexpatchOnline","url":"https://nexpatchonline.com/","logo":"https://nexpatchonline.com/nexpatch-logo.svg","email":"support@nexpatchonline.com","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@nexpatchonline.com","availableLanguage":"en"},{"@type":"ContactPoint","contactType":"sales","url":"https://nexpatchonline.com/#pub-contact","availableLanguage":"en"}]},
  {"@type":"WebSite","@id":"https://nexpatchonline.com/#site","url":"https://nexpatchonline.com/","name":"NexpatchOnline","publisher":{"@id":"https://nexpatchonline.com/#org"}},
  {"@type":"SoftwareApplication","name":"NexpatchOnline","applicationCategory":"BusinessApplication","applicationSubCategory":"Patch management","operatingSystem":"Windows, Web","url":"https://nexpatchonline.com/","description":"Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.","publisher":{"@id":"https://nexpatchonline.com/#org"},"featureList":["Third-party app patching for Microsoft Intune","Automatic app packaging and ring-based rollout","App Control for Business policies","Vulnerability and patch compliance reports","Device agent for inventory and health"]}
 ]}
@@ -359,6 +359,7 @@ body.is-public::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-
 .cta-band p{margin:0;color:#B9D3D4}
 .cta-band .btn{border-color:#ffffff55;background:transparent;color:#fff}
 .cta-band .btn.primary{background:#fff;color:#1B2570;border-color:#fff}
+.contact-act{margin-top:14px!important;display:flex;flex-wrap:wrap;gap:8px}.contact-act .btn{overflow-wrap:anywhere}
 .pub-foot{padding:36px 0 48px;color:var(--muted);font-size:.88rem}
 .pub-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* login */
@@ -677,6 +678,7 @@ td,th,.sub,code{overflow-wrap:break-word}
         <button class="linkbtn opt" type="button" data-scroll="pub-security">Security</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-pricing">Pricing</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-faq">FAQ</button>
+        <button class="linkbtn opt" type="button" data-scroll="pub-contact">Contact</button>
         <a class="linkbtn" href="/admin/" id="pubAdminLink" style="text-decoration:none;margin-left:8px;white-space:nowrap">Platform admin</a>
         <button class="btn primary" type="button" id="pubCta" style="margin-left:4px">Sign in</button>
       </div>
@@ -850,6 +852,18 @@ td,th,.sub,code{overflow-wrap:break-word}
       </div>
     </section>
 
+    <section class="wrap sec" id="pub-contact" aria-labelledby="contactTitle">
+      <h2 class="big" id="contactTitle">Talk to us.</h2>
+      <p class="lede">Questions before you start, help once you have, or a quote for a larger fleet. Pick what suits you.</p>
+      <div class="features contact-opts">
+        <div class="feature"><h3>Sales and demos</h3><p>Pricing for your device count, a walkthrough with your own scenarios, or an Enterprise quote.</p><p class="contact-act"><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales</button></p></div>
+        <div class="feature"><h3>Customer support</h3><p>Help with publishing, the device agent, App Control or billing. Include your tenant ID if you have one.</p><p class="contact-act"><a class="btn" href="mailto:support@nexpatchonline.com?subject=NexpatchOnline%20support">support@nexpatchonline.com</a></p></div>
+        <div class="feature"><h3>Guides and status</h3><p>Step-by-step guides with screenshots, and live status of the portal, publishing and device reports.</p><p class="contact-act"><a class="btn" href="/docs/company-admin/">Read the guides</a> <a class="btn" href="/status/">Service status</a></p></div>
+        <div class="feature"><h3>Privacy, legal and security</h3><p>Questions about our terms, data processing, or a security review for your organization.</p><p class="contact-act"><a class="btn" href="mailto:legal@nexpatchonline.com?subject=NexpatchOnline%20legal%20or%20security">legal@nexpatchonline.com</a></p></div>
+      </div>
+      <p class="small" style="margin-top:16px">Already a customer? Sign in and use <b>Request an application</b> for apps that aren't in the catalog yet.</p>
+    </section>
+
     <div class="wrap">
       <div class="cta-band">
         <div><h2>See your own fleet in minutes.</h2><p>Connect a tenant, import your inventory, and NexpatchOnline shows what’s out of date.</p></div>
@@ -857,7 +871,7 @@ td,th,.sub,code{overflow-wrap:break-word}
       </div>
     </div>
 
-    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/status/">Status</a> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
+    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/status/">Status</a> · <button class="linkbtn" type="button" data-scroll="pub-contact" style="padding:0;font:inherit;color:inherit;text-decoration:underline">Contact</button> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
   </div>
 
   <!-- LOGIN -->

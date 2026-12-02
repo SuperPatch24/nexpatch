@@ -1,7 +1,7 @@
 // Stripe billing: pure helpers (no network, no storage) so every decision can be tested.
 // The calls to Stripe themselves are in functions/billing.js, using plain HTTPS (no SDK needed).
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, estimate, isTier } from './plans.js';
+import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_PER_MONTH, estimate, isTier, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from './plans.js';
 
 export const STRIPE_API_VERSION = '2024-06-20';
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -27,7 +27,9 @@ const cents = n => Math.round(n * 100);
 // The lines of a subscription. Everything shares one billing interval, because Stripe does not allow a monthly and a
 // yearly price on one subscription. Annual: the platform license is discounted (as on the pricing page) and the
 // per-device prices are charged for 12 months at once.
-export function subscriptionLines({ tier, billing = 'monthly', appControl = false, devices = 0 } = {}) {
+export function subscriptionLines({ tier, billing = 'monthly', appControl = false, services, devices = 0 } = {}) {
+  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
+  if (!hasAnyService(sv)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
   if (!isTier(tier) || TIERS[tier].custom) return { error: 'This plan is by quote. Contact NexpatchOnline sales.' };
   const t = TIERS[tier];
   const annual = billing === 'annual';
@@ -37,16 +39,17 @@ export function subscriptionLines({ tier, billing = 'monthly', appControl = fals
   const n = Math.max(1, Math.floor(Number(devices) || 0));
   const line = (kind, name, unit, quantity) => ({ quantity, price_data: { currency: 'usd', unit_amount: unit, recurring: { interval }, product_data: { name, metadata: { kind } } } });
   const lines = [line('license', `NexpatchOnline ${t.label} platform license (${annual ? 'annual' : 'monthly'})`, annual ? cents(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : cents(t.flat), 1)];
-  if (t.perDevice > 0) lines.push(line('devices', `NexpatchOnline per-device usage (${annual ? 'per year' : 'per month'})`, cents(t.perDevice * mult), n));
-  if (appControl) lines.push(line('appcontrol', `NexpatchOnline App Control, per device (${annual ? 'per year' : 'per month'})`, cents(APP_CONTROL_PER_DEVICE * mult), n));
-  return { lines, interval, devices: n };
+  if (sv.patching && t.perDevice > 0) lines.push(line('devices', `NexpatchOnline Patching, per device (${annual ? 'per year' : 'per month'})`, cents(t.perDevice * mult), n));
+  if (sv.packaging) lines.push(line('packaging', `NexpatchOnline App packaging (${annual ? 'annual' : 'monthly'})`, cents((PACKAGING_PER_MONTH[tier] || 0) * mult), 1));
+  if (sv.appControl) lines.push(line('appcontrol', `NexpatchOnline App Control, per device (${annual ? 'per year' : 'per month'})`, cents(APP_CONTROL_PER_DEVICE * mult), n));
+  return { lines, interval, devices: n, services: sv };
 }
 
 // Parameters for a hosted Stripe Checkout page.
-export function checkoutParams({ tenantId, email = '', customerId = '', tier, billing, appControl = false, devices = 0, siteUrl = 'https://nexpatchonline.com', automaticTax = false } = {}) {
-  const s = subscriptionLines({ tier, billing, appControl, devices });
+export function checkoutParams({ tenantId, email = '', customerId = '', tier, billing, appControl = false, services, devices = 0, siteUrl = 'https://nexpatchonline.com', automaticTax = false } = {}) {
+  const s = subscriptionLines({ tier, billing, appControl, services, devices });
   if (s.error) return s;
-  const meta = { tenantId: String(tenantId), tier, billing: billing === 'annual' ? 'annual' : 'monthly', appControl: appControl ? 'true' : 'false' };
+  const meta = { tenantId: String(tenantId), tier, billing: billing === 'annual' ? 'annual' : 'monthly', appControl: s.services.appControl ? 'true' : 'false', services: servicesString(s.services) };
   const base = String(siteUrl).replace(/\/+$/, '');
   const p = {
     mode: 'subscription',
@@ -60,7 +63,7 @@ export function checkoutParams({ tenantId, email = '', customerId = '', tier, bi
   };
   if (customerId) p.customer = customerId; else if (email) p.customer_email = email;
   if (automaticTax) { p.automatic_tax = { enabled: 'true' }; p.billing_address_collection = 'required'; if (customerId) p.customer_update = { address: 'auto', name: 'auto' }; }
-  return { params: p, monthly: estimate({ tier, devices: s.devices, billing, appControl }).monthly, devices: s.devices };
+  return { params: p, monthly: estimate({ tier, devices: s.devices, billing, services: s.services }).monthly, devices: s.devices };
 }
 
 // Stripe signs the raw request body: header "t=timestamp,v1=signature[,v1=...]".
@@ -105,8 +108,13 @@ export function planFromSubscription(sub, existing = {}) {
     billingIssue: status === 'past_due' || status === 'unpaid'
   };
   if (isTier(md.tier) && !TIERS[md.tier].custom) {
-    f.tier = md.tier; f.billing = md.billing === 'annual' ? 'annual' : 'monthly'; f.appControl = md.appControl === 'true';
-    if (f.appControl) f.feat_appControl = 'on';
+    f.tier = md.tier; f.billing = md.billing === 'annual' ? 'annual' : 'monthly';
+    // Subscriptions from before services existed carry only appControl; their feature switches are left as they are.
+    const sv = md.services ? normalizeServices(md.services) : normalizeServices(null, md.appControl === 'true');
+    f.services = servicesString(sv); f.appControl = sv.appControl;
+    // Switch features only when the purchased services change, so the operator's Admin Center changes stick.
+    if (md.services && (existing.services ?? null) !== f.services) Object.assign(f, serviceFeatureFields(sv));
+    else if (!md.services && sv.appControl && existing.appControl !== true) f.feat_appControl = 'on';
   }
   if (status === 'active' || status === 'trialing' || status === 'past_due') { f.plan = 'active'; f.cancelAtPeriodEnd = sub?.cancel_at_period_end === true; }
   else if (status === 'canceled' || status === 'unpaid' || status === 'incomplete_expired') { f.plan = 'expired'; f.cancelAtPeriodEnd = false; }

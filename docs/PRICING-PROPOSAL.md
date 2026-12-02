@@ -6,7 +6,11 @@ Every organization starts with a **15-day free trial, no credit card**, with Pro
 
 ## Model
 
-Platform license (monthly or annual) + per-device usage + optional App Control add-on.
+Platform license (monthly or annual) + the services the company picks, in any combination (at least one):
+
+- **Patching**: the per-device price below.
+- **App packaging**: flat per month, Starter $15, Pro $39, Pro Plus $99.
+- **App Control**: $0.15 per device per month.
 
 | Plan | Platform license | Per device / month | Devices | Custom app builds / month | App package requests / month | Annual license |
 |---|---:|---:|---:|---:|---:|---:|
@@ -15,7 +19,6 @@ Platform license (monthly or annual) + per-device usage + optional App Control a
 | Pro Plus | $129 | $1.00 | up to 500 | 40 | 40 | $1,315.80 / year |
 | Enterprise | quote | quote | over 500, or custom | custom | custom | quote |
 
-- **App Control add-on:** $0.15 per device per month, any plan.
 - **Annual billing:** 15% off the platform license only. Per-device usage is billed monthly.
 - **Limits:** custom app builds are packaging drafts started in the month; package requests are application requests submitted in the month. Both reset on the 1st (UTC). Device counts are shown against the plan but not blocked.
 - Organizations marked paid before tiers existed have no limits until a tier is set.

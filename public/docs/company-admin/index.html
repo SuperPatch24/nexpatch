@@ -80,7 +80,7 @@
   <ol class="steps">
     <li>Filter the list: <span class="ui">All</span>, <span class="ui">Needs update</span> (devices have an older version), <span class="ui">Vulnerable</span> (installed versions with known security flaws) or <span class="ui">Auto-publish</span> (apps that update themselves).</li>
     <li>Click <span class="ui">Publish</span> on an app to open the publish wizard (next section).</li>
-    <li>Click <span class="ui">Package a new app</span> to package your own business app. If an app is missing from the catalog, ask for it instead under <a href="#request">Request an application</a>.</li>
+    <li>Click <span class="ui">Package a new app</span> to package your own business app (see <a href="#packaging">App packaging</a>). If an app is missing from the catalog, ask for it instead under <a href="#request">Request an application</a>.</li>
   </ol>
   <p>The <b>Auto-publish</b> switch on each row publishes new versions for you when the vendor releases them. It always publishes as <b>Update only</b>, using the settings you last published that app with, or your rollout rings if you haven't published it before.</p>
 </section>
@@ -133,15 +133,27 @@
   <p>Removing a deployment in NexpatchOnline also removes the app from Intune. After publishing, Intune installs the app on each device at its next check-in, usually within a few hours.</p>
 </section>
 
+<section id="packaging">
+  <h2>Package your own apps</h2>
+  <p class="lead">Open <span class="ui">Apps → App packaging</span>. It is part of the <b>App packaging</b> service; if your plan doesn't include it, the menu item is hidden.</p>
+  <ol class="steps">
+    <li>Enter the application name, publisher and version, choose MSI or EXE, and pick the installer file.</li>
+    <li>Set the silent install and uninstall commands and how Intune should detect the app. The wizard suggests settings for your installer type.</li>
+    <li>Optionally choose apps it depends on or replaces.</li>
+    <li>Check the review and click <span class="ui">Upload securely &amp; queue packaging</span>. The installer goes to private quarantine storage, is checked and converted, and nothing reaches Intune until you approve it.</li>
+  </ol>
+  <p>Follow progress under <b>Packaging jobs</b> on the same page. Your plan sets how many custom app builds you can start each month.</p>
+</section>
+
 <section id="browser-extensions">
   <h2>Deploy browser extensions</h2>
-  <p class="lead">Install a Chrome or Edge extension for everyone, or allow users to install it. NexpatchOnline builds a small Win32 app for it, and Intune deploys the app like any other.</p>
+  <p class="lead">Install a Chrome or Edge extension for everyone, or allow users to install it. Intune deploys it to the groups you choose, like any other app.</p>
   <figure><img src="../img/c-bx-list.png" alt="The Browser extensions page with the menu item, the Deploy button and the row actions marked" loading="lazy"><figcaption>Every extension you deploy, with the browsers it covers and where it is assigned.</figcaption></figure>
   <ol class="steps">
     <li>Open <span class="ui">Apps → Browser extensions</span>. You can also reach it from the <span class="ui">Browser extensions</span> button on the App catalog.</li>
     <li>Click <span class="ui">Deploy a browser extension</span> to open the wizard.</li>
     <li><span class="ui">Edit</span> changes the browsers, IDs, mode or groups. Intune gets a new revision of the same app.</li>
-    <li><span class="ui">Remove from devices</span> assigns the app as Uninstall, so the uninstall script takes the extension out of the browser policy again.</li>
+    <li><span class="ui">Remove from devices</span> takes the extension off the devices again.</li>
   </ol>
   <h3>The wizard</h3>
   <figure><img src="../img/c-bx-wizard.png" alt="The browser extension wizard with each field numbered" loading="lazy"><figcaption>Choose the browsers, paste the extension IDs, pick force install or allow, then assign it.</figcaption></figure>
@@ -156,14 +168,7 @@
     <li><span class="ui">Show the scripts</span> lets you read exactly what will run on devices.</li>
     <li><span class="ui">Deploy to Intune</span> creates the app, uploads the package and assigns it as Required.</li>
   </ol>
-  <h3>What is in the package</h3>
-  <table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
-    <tr><td><code>install.cmd</code></td><td>Intune’s install command. Runs <code>install.ps1</code> with 64-bit PowerShell as SYSTEM.</td></tr>
-    <tr><td><code>install.ps1</code></td><td>Adds the extension ID to <code>ExtensionInstallAllowlist</code> and, for force install, <code>ID;update URL</code> to <code>ExtensionInstallForcelist</code>, under <code>HKLM\SOFTWARE\Policies\Google\Chrome</code> or <code>HKLM\SOFTWARE\Policies\Microsoft\Edge</code>. Entries already in those lists are kept.</td></tr>
-    <tr><td><code>uninstall.cmd</code></td><td>Intune’s uninstall command. Runs <code>uninstall.ps1</code>.</td></tr>
-    <tr><td><code>uninstall.ps1</code></td><td>Removes the extension’s entries and renumbers what is left, because the browsers stop reading a list at the first gap.</td></tr>
-  </tbody></table>
-  <p>Intune checks each device with a detection script. If someone deletes the entries, Intune adds them back at its next check. Logs are in <code>C:\ProgramData\NexpatchOnline\BrowserExtensions</code>.</p>
+  <p>Intune checks each device regularly and puts the extension setting back if someone removes it.</p>
   <div class="note"><b>Good to know</b>Chrome and Edge apply force-install only on Windows devices that are joined to Entra ID or Active Directory, or enrolled in device management, which covers devices managed by Intune. If an Intune configuration profile already sets the same extension list for a browser, it can replace these entries, so use one or the other for each browser.</div>
 </section>
 
@@ -330,10 +335,11 @@
   <ol class="steps">
     <li>Choose the plan: Starter, Pro or Pro Plus. Enterprise is by quote.</li>
     <li>Choose monthly or annual billing. Annual is 15% off the platform license.</li>
+    <li>Choose your services: <b>Patching</b>, <b>App packaging</b>, <b>App Control</b>, or any mix of them. Pick at least one. The estimate shows the price of each.</li>
     <li><span class="ui">Pay by card</span> opens Stripe's secure payment page. Your plan starts as soon as the payment goes through.</li>
     <li><span class="ui">Request this plan</span> sends a request instead, and the NexpatchOnline team arranges it with you, for example by invoice.</li>
   </ol>
-  <p>Prices are in US dollars. The per-device part follows the number of devices you really have. <span class="ui">Manage billing</span> on the Company profile page opens Stripe's page for your card and invoices.</p>
+  <p>Prices are in US dollars. Patching and App Control are priced per device and follow the number of devices you really have; App packaging is a flat monthly price. Pages for a service you don't have are hidden from the menu. <span class="ui">Manage billing</span> on the Company profile page opens Stripe's page for your card and invoices.</p>
 </section>
 
 <section id="request">

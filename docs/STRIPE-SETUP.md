@@ -6,7 +6,12 @@ API and the plan switches on by itself. Manual activation in the Admin Center st
 
 What is charged
 - Platform license (Starter $19, Pro $49, Pro Plus $129 a month; annual is 15% off the license).
-- Per-device usage on Pro and Pro Plus, and the optional App Control price per device.
+- The services the company chose, at least one:
+  - **Patching**: per device on Pro and Pro Plus (Stripe line kind `devices`).
+  - **App packaging**: flat monthly price per plan, Starter $15, Pro $39, Pro Plus $99 (kind `packaging`).
+  - **App Control**: per device on any plan (kind `appcontrol`).
+- The subscription metadata carries `services` (for example `patching,packaging`). When a payment switches the plan on,
+  the matching features are turned on or off; later renewals leave the Admin Center switches alone.
 - Monthly plans bill every month. Annual plans bill the whole year at once, including per-device lines.
 - Device counts follow the devices the company really has: a daily job (06:30 UTC) updates the quantities, with no
   proration (a change appears on the next invoice).

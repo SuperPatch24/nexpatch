@@ -3,7 +3,7 @@ import { app } from '@azure/functions';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getRow, putRow, deleteRow, listRows, listAllTenants, saveTenant, getTenant, getJob, audit } from '../lib/store.js';
 import { planStatus, TRIAL_DAYS } from '../lib/plan.js';
-import { isTier, TIERS, planRequestOf, CLEAR_PLAN_REQUEST } from '../lib/plans.js';
+import { isTier, TIERS, planRequestOf, CLEAR_PLAN_REQUEST, servicesOf, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from '../lib/plans.js';
 import { platformRole } from '../lib/platform.js';
 import { latestWingetVersion } from '../lib/winget.js';
 import { findApps, verifyStore, verifyWinget } from '../lib/appfinder.js';
@@ -146,7 +146,7 @@ app.http('platformTenants', { methods: ['GET'], authLevel: 'anonymous', route: '
         members: members.filter(m => m.kind === 'member').length, invites: members.filter(m => m.kind === 'invite').length,
         appVersions: inventory.length, devicesSeen: inventory.reduce((m, r) => Math.max(m, r.deviceCount || 0), 0),
         publishes30d: recent.length, failed30d: recent.filter(j => j.status === 'failed').length, acApps: acEvents.length,
-        plan: planStatus(t), planNote: t.planNote || '', tier: t.tier || '', billing: t.billing || '', appControl: t.appControl === true, interestTier: t.interestTier || '', planRequest: planRequestOf(t),
+        plan: planStatus(t), planNote: t.planNote || '', tier: t.tier || '', billing: t.billing || '', appControl: t.appControl === true, services: servicesOf(t), interestTier: t.interestTier || '', interestServices: t.interestServices ? normalizeServices(t.interestServices) : null, planRequest: planRequestOf(t),
         ...tenantSettings(t) });
     }
     return { tenants: rows.sort((a, b) => String(b.activatedAt).localeCompare(String(a.activatedAt))) };
@@ -159,12 +159,15 @@ app.http('platformTenantPlan', { methods: ['PUT'], authLevel: 'anonymous', route
     const tid = String(req.params.id || '');
     const t = await getTenant(tid);
     if (!t) throw new HttpError(404, 'Organization not found.');
-    const { action, days, note, tier, billing, appControl, paidUntil } = await readJson(req);
+    const { action, days, note, tier, billing, appControl, services, paidUntil } = await readJson(req);
     const fields = { planNote: String(note || t.planNote || '').slice(0, 200), planChangedBy: user.email || user.userId, planChangedAt: new Date().toISOString() };
     if (action === 'activate') {
       if (!isTier(tier)) throw new HttpError(400, 'Choose a plan: Starter, Pro, Pro Plus or Enterprise.');
       if (billing === 'annual' && !TIERS[tier].annual) throw new HttpError(400, `${TIERS[tier].label} is billed monthly only.`);
-      Object.assign(fields, { plan: 'active', tier, billing: billing === 'annual' ? 'annual' : 'monthly', appControl: appControl === true }, CLEAR_PLAN_REQUEST, appControl === true ? { feat_appControl: 'on' } : {});
+      const sv = services && typeof services === 'object' ? normalizeServices(services) : normalizeServices(null, appControl === true);
+      if (!hasAnyService(sv)) throw new HttpError(400, 'Choose at least one service: Patching, App packaging or App Control.');
+      // The chosen services switch the matching features on or off; the feature switches can still be changed afterwards.
+      Object.assign(fields, { plan: 'active', tier, billing: billing === 'annual' ? 'annual' : 'monthly', services: servicesString(sv), appControl: sv.appControl }, CLEAR_PLAN_REQUEST, serviceFeatureFields(sv));
       if (paidUntil !== undefined) fields.paidUntil = cleanDate(paidUntil);
     }
     else if (action === 'extend') { const base = Math.max(Date.now(), Date.parse(t.trialEndsAt || 0) || 0); fields.plan = 'trial'; fields.trialEndsAt = new Date(base + (Math.min(Math.max(+days || 14, 1), 365)) * 864e5).toISOString(); }

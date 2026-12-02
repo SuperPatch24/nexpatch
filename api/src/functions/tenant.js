@@ -4,7 +4,7 @@ import { graph } from '../lib/graph.js';
 import { getTenant, saveTenant, listMemberRows, saveMemberRow, memberKey, audit } from '../lib/store.js';
 import { isEntraAdmin } from '../lib/access.js';
 import { trialFields } from '../lib/plan.js';
-import { isTier } from '../lib/plans.js';
+import { isTier, normalizeServices, hasAnyService, servicesString } from '../lib/plans.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
 // POST /api/tenant/activate – called after an administrator approves NexpatchOnline.
@@ -18,7 +18,9 @@ app.http('tenantActivate', {
     await rateLimit('signupIp', clientIp(req));
     await rateLimit('signup', tid);
     const body = await req.json().catch(() => ({}));
-    const interest = isTier(body?.interestTier) ? { interestTier: body.interestTier, interestAppControl: body.interestAppControl === true } : {};
+    const iv = body?.interestServices ? normalizeServices(body.interestServices) : null;
+    const interest = isTier(body?.interestTier) ? { interestTier: body.interestTier, interestAppControl: iv ? iv.appControl : body.interestAppControl === true,
+      ...(iv && hasAnyService(iv) ? { interestServices: servicesString(iv) } : {}) } : {};
     const existing = await getTenant(tid);
     const members = await listMemberRows(tid);
     const firstTime = !existing && members.length === 0;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import { stripeForm, subscriptionLines, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, periodEnd, monthlyFromSubscription, billingConfigured, billingSummary, invoiceTenantId } from '../src/lib/billing.js';
-import { estimate } from '../src/lib/plans.js';
+import { estimate, normalizeServices, servicesOf, validatePlanRequest, PACKAGING_PER_MONTH, serviceFeatureFields } from '../src/lib/plans.js';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -42,7 +42,7 @@ test('checkout: subscription mode, the organization is carried in metadata, retu
   const c = checkoutParams({ tenantId: 't-1', email: 'a@b.co', tier: 'pro', billing: 'monthly', appControl: true, devices: 40, siteUrl: 'https://nexpatchonline.com/' });
   const p = c.params;
   assert.equal(p.mode, 'subscription'); assert.equal(p.client_reference_id, 't-1'); assert.equal(p.customer_email, 'a@b.co');
-  assert.deepEqual(p.subscription_data.metadata, { tenantId: 't-1', tier: 'pro', billing: 'monthly', appControl: 'true' });
+  assert.deepEqual(p.subscription_data.metadata, { tenantId: 't-1', tier: 'pro', billing: 'monthly', appControl: 'true', services: 'patching,appControl' });
   assert.equal(p.success_url, 'https://nexpatchonline.com/?billing=success#organization');
   assert.equal(c.monthly, estimate({ tier: 'pro', devices: 40, appControl: true }).monthly);
   const again = checkoutParams({ tenantId: 't-1', customerId: 'cus_1', tier: 'pro', billing: 'monthly', devices: 5, automaticTax: true });
@@ -133,4 +133,40 @@ test('wiring: the organization page reports billing, and the company page and Ad
   const page = read('../../public/index.html'), admin = read('../../public/admin/index.html');
   assert.ok(page.includes('/billing/checkout') && page.includes('/billing/portal'));
   assert.ok(admin.includes('/platform/billing'));
+});
+
+test('services: any mix of Patching, App packaging and App Control, at least one', () => {
+  assert.deepEqual(normalizeServices('packaging,appControl'), { patching: false, packaging: true, appControl: true });
+  assert.deepEqual(normalizeServices({ patching: true, packaging: 'yes' }), { patching: true, packaging: false, appControl: false });
+  assert.deepEqual(servicesOf({ appControl: true }), { patching: true, packaging: false, appControl: true }, 'older plans: Patching plus App Control if bought');
+  assert.match(validatePlanRequest({ tier: 'pro', services: {} }).error, /at least one service/);
+  const r = validatePlanRequest({ tier: 'pro', services: { packaging: true } }).request;
+  assert.deepEqual(r.services, { patching: false, packaging: true, appControl: false });
+  assert.match(validatePlanRequest({ tier: 'pro', services: { packaging: true } }, { current: { plan: 'active', tier: 'pro', billing: 'monthly', services: 'packaging' } }).error, /already/);
+  assert.ok(validatePlanRequest({ tier: 'pro', services: { packaging: true, patching: true } }, { current: { plan: 'active', tier: 'pro', billing: 'monthly', services: 'packaging' } }).request);
+  assert.deepEqual(serviceFeatureFields({ patching: false, packaging: true, appControl: false }), { feat_apps: 'off', feat_packaging: 'on', feat_appControl: 'off' });
+});
+
+test('services: price lines and estimate follow the chosen services', () => {
+  const kinds = s => subscriptionLines({ tier: 'pro', devices: 40, services: s }).lines.map(l => l.price_data.product_data.metadata.kind);
+  assert.deepEqual(kinds({ patching: true }), ['license', 'devices']);
+  assert.deepEqual(kinds({ packaging: true }), ['license', 'packaging']);
+  assert.deepEqual(kinds({ patching: true, packaging: true, appControl: true }), ['license', 'devices', 'packaging', 'appcontrol']);
+  assert.match(subscriptionLines({ tier: 'pro', services: {} }).error, /at least one service/);
+  const pk = subscriptionLines({ tier: 'pro', billing: 'annual', services: { packaging: true } }).lines[1];
+  assert.equal(pk.quantity, 1); assert.equal(pk.price_data.unit_amount, PACKAGING_PER_MONTH.pro * 12 * 100);
+  const e = estimate({ tier: 'pro', devices: 40, services: { packaging: true } });
+  assert.equal(e.usage, 0); assert.equal(e.packaging, PACKAGING_PER_MONTH.pro); assert.equal(e.monthly, 49 + PACKAGING_PER_MONTH.pro);
+  const c = checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { packaging: true } });
+  assert.equal(c.params.metadata.services, 'packaging');
+});
+
+test('services: the webhook switches features only when the purchased services change', () => {
+  const sub = { id: 'sub_1', status: 'active', metadata: { tier: 'pro', billing: 'monthly', services: 'patching,packaging' } };
+  const first = planFromSubscription(sub, {});
+  assert.equal(first.services, 'patching,packaging'); assert.equal(first.feat_packaging, 'on'); assert.equal(first.feat_appControl, 'off');
+  const again = planFromSubscription(sub, { services: 'patching,packaging' });
+  assert.equal(again.feat_packaging, undefined, 'a renewal leaves Admin Center switches alone');
+  const legacy = planFromSubscription({ id: 'sub_2', status: 'active', metadata: { tier: 'pro', appControl: 'true' } }, {});
+  assert.equal(legacy.services, 'patching,appControl'); assert.equal(legacy.feat_apps, undefined);
 });

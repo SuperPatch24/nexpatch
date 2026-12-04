@@ -32,7 +32,7 @@
 <meta name="theme-color" content="#3B4FD8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Schibsted+Grotesk:wght@600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#F7F8FC; --ink:#161B2E; --muted:#555E78; --line:#D5DAE8;
@@ -659,6 +659,78 @@ input[type=search]:focus-visible,.cu-form input:focus-visible{outline:2px solid 
 /* Long words and IDs never push a page sideways */
 td,th,.sub,code{overflow-wrap:break-word}
 .table-wrap{max-width:100%}
+
+/* ===== Landing, 2026 redesign: a dark "rollout" theme scoped to the public pages =====
+   The landing redefines the shared colour tokens, so every landing component follows. One moving moment: the
+   rollout field in the hero, where a patch spreads through the three rings. Everything else stays still. */
+#public{
+  --bg:#0A0F2E; --surface:#111845; --sunk:#0D1338; --raised:#17205A; --ink:#EEF1FF; --muted:#A3ACD6; --line:#252F6B;
+  --teal:#8FA2FF; --teal-soft:#1C2563; --amber:#FFB547; --amber-soft:#3A2D16; --red:#FF7A6B; --red-soft:#3F1E24;
+  --green:#5CD9F0; --green-soft:#123A4A; --patched:#5CD9F0; --behind:#FFB547;
+  --font-head:"Sora","IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark; background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:clip;
+}
+#public h1,#public h2,#public h3{font-family:var(--font-head);letter-spacing:-.025em}
+#public a{color:var(--teal)}
+#public .pub-header{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line);box-shadow:none}
+#public .pub-header .linkbtn{color:var(--muted)}#public .pub-header .linkbtn:hover{color:var(--ink)}
+#public .btn{background:transparent;border-color:var(--line);color:var(--ink)}
+#public .btn:hover{border-color:var(--teal)}
+#public .btn.primary{background:var(--teal);border-color:var(--teal);color:#0A0F2E}
+#public .btn:focus-visible,#public button:focus-visible,#public a:focus-visible{outline:2px solid var(--patched);outline-offset:3px}
+#public .hero{grid-template-columns:1fr 1.05fr;gap:48px;padding-top:64px;padding-bottom:72px;position:relative}
+#public .hero::before{content:"";position:absolute;z-index:0;right:-10%;top:-10%;width:70%;height:120%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(92,217,240,.13),rgba(143,162,255,.07) 55%,transparent)}
+#public .hero>*{position:relative;z-index:1}
+#public .hero h1{font-size:clamp(2.3rem,5vw,4rem);font-weight:700;line-height:1.02;letter-spacing:-.035em;max-width:14ch}
+#public .kicker{color:var(--patched);font-weight:600}
+#public .works{border-color:var(--line);background:var(--sunk)}
+#public .lp-stats{border-top:1px solid var(--line)}
+#public .lp-stats b{font-family:var(--font-head);font-weight:600;letter-spacing:-.03em}
+#public .sec h2.big{font-size:clamp(1.8rem,3.4vw,2.7rem);font-weight:700;line-height:1.08}
+#public .sec{padding-top:104px}
+#public .feature,#public .sl-stage,#public .security,#public .lp-slide,#public .preview{background:var(--surface);border-color:var(--line);box-shadow:none}
+#public .features .feature{background:transparent}
+#public .sl-tabs button{background:transparent;border-color:var(--line)}
+#public .sl-tabs button[aria-selected="true"]{background:var(--raised);border-color:var(--teal)}
+#public .sl-bar{background:var(--patched)}
+#public table th{color:var(--muted)}
+#public input,#public select,#public textarea{background:var(--sunk);color:var(--ink);border-color:var(--line)}
+#public input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),#public select,#public textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+#public input:focus,#public select:focus,#public textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(143,162,255,.22)}
+#public details{border-color:var(--line)}
+#public .cta-band{background:var(--raised);border:1px solid var(--line);color:var(--ink)}
+#public .cta-band p{color:var(--muted)}
+#public .cta-band .btn{color:var(--ink);border-color:var(--line)}
+#public .cta-band .btn.primary{background:var(--teal);color:#0A0F2E;border-color:var(--teal)}
+#public .pub-foot{border-top:1px solid var(--line);margin-top:96px}
+#public .login-brand{background:var(--surface);border-right:1px solid var(--line)}
+/* Section reveals are off in this design: the hero carries the motion. */
+html.lp-rv #public .rv{opacity:1;transform:none;transition:none}
+
+/* The rollout field */
+#public .lp-field{position:relative;min-height:540px;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(23,32,90,.65),rgba(13,19,56,.9))}
+#public .lp-field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#public .lp-field-top{position:absolute;left:20px;right:20px;top:16px;display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+#public .lp-field-day{font-variant-numeric:tabular-nums;color:var(--ink)}
+#public .lp-field-pct{position:absolute;left:20px;top:44px;line-height:1}
+#public .lp-field-pct b{display:block;font-family:var(--font-head);font-weight:600;font-size:clamp(2.6rem,5vw,3.6rem);letter-spacing:-.04em;color:var(--patched);font-variant-numeric:tabular-nums}
+#public .lp-field-pct span{font-size:.85rem;color:var(--muted)}
+#public .lp-field-rings{position:absolute;left:12px;right:12px;bottom:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#public .lp-field-rings div{background:rgba(10,15,46,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center;font-size:.82rem;transition:border-color .4s}
+#public .lp-field-rings i{width:8px;height:8px;border-radius:50%;background:var(--line);grid-row:span 2;transition:background .4s,box-shadow .4s}
+#public .lp-field-rings b{font-weight:600}
+#public .lp-field-rings span{color:var(--muted);grid-column:2}
+#public .lp-field-rings em{font-style:normal;font-variant-numeric:tabular-nums;grid-row:1/span 2;grid-column:3;font-weight:600}
+#public .lp-field-rings div.live{border-color:color-mix(in srgb,var(--patched) 55%,var(--line))}
+#public .lp-field-rings div.live i{background:var(--patched);box-shadow:0 0 0 4px rgba(92,217,240,.18)}
+#public .lp-field-key{position:absolute;left:20px;right:20px;bottom:12px;margin:0;display:flex;gap:16px;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+#public .lp-field-key span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#public .lp-field-key .k-new::before{background:var(--patched)}#public .lp-field-key .k-old::before{background:var(--behind)}#public .lp-field-key .k-off::before{border:1.5px solid var(--muted);width:5px;height:5px}
+#public .lp-field-key span:last-child{margin-left:auto}#public .lp-field-key span:last-child::before{display:none}
+@media (max-width:900px){#public .hero{grid-template-columns:1fr}#public .lp-field{min-height:420px}}
+@media (max-width:480px){#public .lp-field{min-height:420px}#public .lp-field-rings{gap:6px;bottom:52px;left:10px;right:10px}#public .lp-field-rings div{padding:7px 8px;grid-template-columns:auto 1fr;font-size:.74rem;row-gap:2px}#public .lp-field-rings em{grid-row:auto;grid-column:1/-1;font-size:.95rem}#public .lp-field-rings span{display:none}#public .lp-field-key{gap:10px}}
 </style>
 </head>
 <body>
@@ -669,7 +741,7 @@ td,th,.sub,code{overflow-wrap:break-word}
     <header class="pub-header">
       <div class="inner">
         <div class="brand">
-          <img src="/nexpatch-logo.svg" alt="NexpatchOnline" style="width:250px;height:auto;max-width:100%">
+          <img src="/nexpatch-logo-light.svg" alt="NexpatchOnline" style="width:230px;height:auto;max-width:100%">
         </div>
         <button class="linkbtn opt" type="button" data-scroll="pub-platform">Platform</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-features">Features</button>
@@ -696,20 +768,16 @@ td,th,.sub,code{overflow-wrap:break-word}
         </div>
         <p class="hero-note"><b>No credit card needed.</b> Sign in with your Microsoft work account to start. Nothing to install to begin: NexpatchOnline works through Microsoft Graph and the Intune tools already on your devices.</p>
       </div>
-      <div class="cycle" aria-hidden="true">
-        <div class="cy-head">
-          <div><span class="small">Monthly patch report</span><b>Last 30 days</b></div>
-          <div class="cy-pct"><b>96%</b><span>compliant</span></div>
+      <div class="lp-field" aria-hidden="true">
+        <canvas id="lpField"></canvas>
+        <div class="lp-field-top"><span>Chrome 131 rollout</span><span class="lp-field-day" id="lpDay">Day 0</span></div>
+        <div class="lp-field-pct"><b id="lpPct">0%</b><span>of devices patched</span></div>
+        <div class="lp-field-rings">
+          <div data-ring="0"><i></i><b>Pilot</b><span>Day 1</span><em>0%</em></div>
+          <div data-ring="1"><i></i><b>Early adopters</b><span>Day 5</span><em>0%</em></div>
+          <div data-ring="2"><i></i><b>Everyone else</b><span>Day 10</span><em>0%</em></div>
         </div>
-        <div class="cy-chart" id="cyChart"><i class="cy-target"><span>95% target</span></i></div>
-        <div class="cy-axis"><span>Start of month</span><span>Next month</span></div>
-        <div class="cy-rows">
-          <div><b>Pilot ring</b><span>Day 1</span><span class="pill p-cur">100%</span></div>
-          <div><b>Early adopters</b><span>Day 5</span><span class="pill p-cur">98%</span></div>
-          <div><b>Everyone else</b><span>Day 10</span><span class="pill p-cur">94%</span></div>
-          <div><b>No check-in for 30 days</b><span>6 devices</span><span class="pill p-vuln">Follow up</span></div>
-        </div>
-        <p class="cy-note">Example data</p>
+        <p class="lp-field-key"><span class="k-new">Patched</span><span class="k-old">Behind</span><span class="k-off">No check-in</span><span>Example data</span></p>
       </div>
     </section>
 
@@ -879,7 +947,7 @@ td,th,.sub,code{overflow-wrap:break-word}
     <div class="login">
       <div class="login-brand">
         <div class="brand">
-          <img src="/nexpatch-logo.svg" alt="NexpatchOnline" style="width:250px;height:auto;max-width:100%">
+          <img src="/nexpatch-logo-light.svg" alt="NexpatchOnline" style="width:230px;height:auto;max-width:100%">
         </div>
         <div>
           <h2>Patching and App Control for Intune, in one place.</h2>
@@ -3878,6 +3946,57 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-re
 (function(){ const c=document.getElementById('cyChart'); if(!c) return;
   const pts=[8,12,18,34,46,58,66,72,78,82,86,88,90,92,93,94,94,95,95,96,96,96,96,96,96,96,96,96];
   c.insertAdjacentHTML('beforeend',pts.map((v,i)=>'<span class="d'+(i===0?' pt':v>=90?' ok':'')+'" style="--i:'+i+';height:'+Math.round(v*1.5)+'px"></span>').join('')); })();
+
+/* Landing: the rollout field. A patch spreads from the pilot ring outwards (example data, about 12 days in 11 seconds).
+   Reduced motion: the finished state, drawn once. Pauses when the hero is off screen. */
+(function(){
+  const cv=document.getElementById('lpField'); if(!cv||!cv.getContext) return;
+  const field=cv.parentElement, ctx=cv.getContext('2d');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pctEl=document.getElementById('lpPct'), dayEl=document.getElementById('lpDay'), ringEls=[...field.querySelectorAll('[data-ring]')];
+  const DAYS=12, START=[1/DAYS,5/DAYS,10/DAYS], SPAN=[.12,.3,.15], EDGE=[0,.22,.52,1], DUR=11000, HOLD=3400;
+  let W=0,H=0,nodes=[],counts=[1,1,1],cx=0,cy=0,R=1,t0=performance.now(),raf=0,onScreen=true,seed=7;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  function layout(){
+    const r=field.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); W=r.width; H=r.height; if(!W||!H) return;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const narrow=W<520, gap=narrow?17:21, top=narrow?118:132, bottom=H-(W<480?140:116);
+    cx=W*(narrow?.6:.64); cy=top+(bottom-top)*.5; nodes=[]; seed=7;
+    for(let y=top,row=0;y<bottom;y+=gap*.87,row++) for(let x=gap*.6+(row%2?gap/2:0);x<W-gap*.4;x+=gap) nodes.push({x,y,d:Math.hypot(x-cx,(y-cy)*1.2),j:rnd()});
+    R=Math.max(1,...nodes.map(n=>n.d));
+    nodes.forEach(n=>{const q=n.d/R;n.ring=q<EDGE[1]?0:q<EDGE[2]?1:2;});
+    const by=[0,1,2].map(k=>nodes.filter(n=>n.ring===k)); counts=by.map(l=>Math.max(1,l.length));
+    by[1].slice().sort((a,b)=>a.j-b.j).slice(0,Math.round(by[1].length*.02)).forEach(n=>n.stay='behind');
+    const late=by[2].slice().sort((a,b)=>b.j-a.j); late.slice(0,6).forEach(n=>n.stay='off');
+    late.slice(6,Math.max(6,Math.round(by[2].length*.06))).forEach(n=>n.stay='behind');
+    nodes.forEach(n=>{const a=EDGE[n.ring]*R,b=EDGE[n.ring+1]*R,f=Math.min(1,(n.d-a)/Math.max(1,b-a));n.t=START[n.ring]+SPAN[n.ring]*(.78*f+.22*n.j);});
+  }
+  function draw(p){
+    if(!W) return; ctx.clearRect(0,0,W,H);
+    ctx.setLineDash([3,6]); ctx.lineWidth=1;
+    [EDGE[1],EDGE[2]].forEach((q,i)=>{ctx.strokeStyle=p>=START[i+1]?'rgba(92,217,240,.45)':'rgba(143,162,255,.22)';ctx.beginPath();ctx.ellipse(cx,cy,q*R,q*R/1.2,0,0,Math.PI*2);ctx.stroke();});
+    ctx.setLineDash([]);
+    const done=[0,0,0];
+    for(const n of nodes){
+      if(p<.04){ctx.fillStyle='rgba(143,162,255,.3)';ctx.beginPath();ctx.arc(n.x,n.y,2,0,6.2832);ctx.fill();continue;}
+      if(n.stay==='off'){ctx.strokeStyle='rgba(163,172,214,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(n.x,n.y,2.6,0,6.2832);ctx.stroke();continue;}
+      if(n.stay!=='behind'&&p>=n.t){
+        done[n.ring]++; const age=(p-n.t)*DUR;
+        if(age<650){const k=age/650;ctx.fillStyle='rgba(92,217,240,'+(.32*(1-k)).toFixed(3)+')';ctx.beginPath();ctx.arc(n.x,n.y,2.4+10*k,0,6.2832);ctx.fill();}
+        ctx.fillStyle='#5CD9F0';ctx.beginPath();ctx.arc(n.x,n.y,age<650?3.4-age/650:2.4,0,6.2832);ctx.fill();
+      } else {ctx.fillStyle='rgba(255,181,71,.88)';ctx.beginPath();ctx.arc(n.x,n.y,2.1,0,6.2832);ctx.fill();}
+    }
+    pctEl.textContent=Math.round(100*(done[0]+done[1]+done[2])/Math.max(1,nodes.length))+'%';
+    dayEl.textContent=p<.04?'New version released':'Day '+Math.max(1,Math.min(DAYS,Math.ceil(p*DAYS)));
+    ringEls.forEach((e,i)=>{e.querySelector('em').textContent=Math.round(100*done[i]/counts[i])+'%';e.classList.toggle('live',p>=START[i]);});
+  }
+  function frame(now){raf=0;const el=(now-t0)%(DUR+HOLD);draw(Math.min(1,el/DUR));if(onScreen&&!document.hidden)raf=requestAnimationFrame(frame);}
+  function go(){if(reduce){draw(1);return}if(!raf&&onScreen&&!document.hidden)raf=requestAnimationFrame(frame);}
+  layout(); go();
+  if('ResizeObserver' in window) new ResizeObserver(()=>{layout();if(reduce)draw(1)}).observe(field);
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;go();}).observe(field);
+  document.addEventListener('visibilitychange',go);
+})();
 
 /* ---------- Device reports and Patch Tuesday compliance ---------- */
 

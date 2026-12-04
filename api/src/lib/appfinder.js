@@ -46,13 +46,23 @@ export function yamlList(text, key) {
 }
 export const installerUrls = text => [...text.matchAll(/^[ \t-]*InstallerUrl:[ \t]*(\S+)/gmi)].map(m => m[1].replace(/^['"]|['"]$/g, ''));
 
-async function reachable(url, fetchFn) {
-  try {
-    const u = new URL(url); if (u.protocol !== 'https:') return false;
-    let r = await fetchFn(url, { method: 'HEAD', redirect: 'follow', headers: UA, signal: AbortSignal.timeout(10000) });
-    if (r.status === 405 || r.status === 403) r = await fetchFn(url, { method: 'GET', redirect: 'follow', headers: { ...UA, Range: 'bytes=0-0' }, signal: AbortSignal.timeout(10000) });
-    return r.ok || r.status === 206;
-  } catch { return false; }
+// Is the installer still downloadable? HEAD first, then a 1-byte GET (many CDNs refuse HEAD). Vendor CDNs often refuse
+// automated requests from cloud servers (401/403/429) even though devices download fine, so those count as reachable
+// with a note; only a missing file (404/410), a server error, an http:// address or no answer at all fails.
+const BROWSER_UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 NexpatchOnline-check' };
+export async function reachable(url, fetchFn = fetch) {
+  let u; try { u = new URL(url); } catch { return { ok: false, detail: 'not a valid address' }; }
+  if (u.protocol !== 'https:') return { ok: false, detail: 'not an https:// download' };
+  const attempt = async (method, extra = {}) => fetchFn(url, { method, redirect: 'follow', headers: { ...BROWSER_UA, ...extra }, signal: AbortSignal.timeout(15000) });
+  let r = null, lastErr = '';
+  for (const [method, extra] of [['HEAD', {}], ['GET', { Range: 'bytes=0-0' }], ['GET', { Range: 'bytes=0-0' }]]) {
+    try { r = await attempt(method, extra); r.body?.cancel?.().catch?.(() => {}); } catch (e) { lastErr = e?.name === 'TimeoutError' ? 'no answer in 15 seconds' : 'could not connect'; r = null; continue; }
+    if (r.ok || r.status === 206) return { ok: true, detail: '' };
+    if ([404, 410].includes(r.status)) return { ok: false, detail: `the file is gone (HTTP ${r.status})` };
+    if (method === 'HEAD') continue;                       // try a real GET before judging
+    if ([401, 403, 429].includes(r.status)) return { ok: true, detail: `the vendor's server refuses automated checks (HTTP ${r.status}); devices download it directly` };
+  }
+  return { ok: false, detail: r ? `HTTP ${r.status}` : lastErr || 'could not connect' };
 }
 const check = (name, ok, detail = '') => ({ name, ok: !!ok, detail });
 const verdict = checks => (checks.length && checks.every(c => c.ok)) ? 'verified' : 'failed';
@@ -76,7 +86,7 @@ export async function verifyStore(productId, { fetchFn = fetch } = {}) {
   checks.push(check('Name present', !!loc.PackageName, loc.PackageName || ''));
   checks.push(check('Installable from the Store source', (ver.Installers || []).some(i => String(i.InstallerType).toLowerCase() === 'msstore'), ''));
   const url = `https://apps.microsoft.com/detail/${id}`;
-  checks.push(check('Store page reachable', await reachable(url, fetchFn), url));
+  { const sp = await reachable(url, fetchFn); checks.push(check('Store page reachable', sp.ok, [sp.detail, url].filter(Boolean).join(': '))); }
   return { status: verdict(checks), checks, name: loc.PackageName || '', publisher: loc.Publisher || '', url, version: ver.PackageVersion || '',
     category: categoryFrom(loc.Tags, loc.ShortDescription, loc.PackageName) };
 }
@@ -110,8 +120,8 @@ export async function verifyWinget(id, { fetchFn = fetch, token = process.env.GI
   const [inst, loc] = await Promise.all([get(`${base}.installer.yaml`), get(`${base}.locale.en-US.yaml`)]);
   checks.push(check('Installer manifest matches the ID', yamlScalar(inst, 'PackageIdentifier').toLowerCase() === id.toLowerCase(), version));
   const urls = installerUrls(inst);
-  const okUrl = urls.length ? await reachable(urls[0], fetchFn) : false;
-  checks.push(check('Installer download reachable', okUrl, urls[0] || 'no InstallerUrl'));
+  const dl = urls.length ? await reachable(urls[0], fetchFn) : { ok: false, detail: 'no InstallerUrl in the manifest' };
+  checks.push(check('Installer download reachable', dl.ok, [dl.detail, urls[0]].filter(Boolean).join(': ')));
   const publisher = yamlScalar(loc, 'Publisher'), name = yamlScalar(loc, 'PackageName');
   checks.push(check('Publisher and name present', !!(publisher && name), `${publisher} / ${name}`));
   return { status: verdict(checks), checks, name, publisher, version, installerType: yamlScalar(inst, 'InstallerType'),

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkPublishing, checkPackaging, checkAgent, checkBackups, checkBilling, runChecks, logLines, worst } from '../src/lib/health.js';
+import { checkPublishing, checkPackaging, checkAgent, checkBackups, checkBilling, runChecks, logLines, worst, publicStatusOf } from '../src/lib/health.js';
 
 const now = Date.parse('2026-12-01T12:00:00Z'), hAgo = h => new Date(now - h * 36e5).toISOString();
 
@@ -15,8 +15,18 @@ test('packaging, agent, backups and billing', () => {
   assert.equal(checkPackaging([{ status: 'queued', updatedAt: hAgo(2) }], now).status, 'warn');
   assert.equal(checkPackaging([{ status: 'queued', updatedAt: hAgo(0.2) }, { status: 'retry-required', updatedAt: hAgo(30) }], now).status, 'ok');
   assert.equal(checkAgent([], now).status, 'ok');
-  assert.equal(checkAgent([[{ lastSeenAt: hAgo(1) }], [{ lastSeenAt: hAgo(9) }]], now).status, 'warn');
-  assert.equal(checkAgent([[{ lastSeenAt: hAgo(9) }]], now).status, 'fail');
+  // One or two organizations whose devices are off: warn operators, keep the status page Operational.
+  const few = checkAgent([[{ lastSeenAt: hAgo(9) }]], now);
+  assert.deepEqual([few.status, publicStatusOf(few)], ['warn', 'ok']);
+  assert.equal(publicStatusOf(checkAgent([[{ lastSeenAt: hAgo(1) }], [{ lastSeenAt: hAgo(9) }]], now)), 'ok');
+  // Devices quiet for over a week don't count at all.
+  assert.equal(checkAgent([[{ lastSeenAt: hAgo(24 * 8) }]], now).status, 'ok');
+  // Enough organizations: all quiet is an outage, half quiet is degraded, a few quiet stays Operational.
+  const orgs = (quiet, total) => Array.from({ length: total }, (_, i) => [{ lastSeenAt: hAgo(i < quiet ? 9 : 1) }]);
+  assert.deepEqual([checkAgent(orgs(3, 3), now).status, publicStatusOf(checkAgent(orgs(3, 3), now))], ['fail', 'fail']);
+  assert.equal(publicStatusOf(checkAgent(orgs(2, 4), now)), 'warn');
+  assert.deepEqual([checkAgent(orgs(1, 4), now).status, publicStatusOf(checkAgent(orgs(1, 4), now))], ['warn', 'ok']);
+  assert.equal(checkAgent([[{ status: 'revoked', lastSeenAt: hAgo(1) }, { lastSeenAt: hAgo(9) }]], now).status, 'warn', 'revoked devices never count as reporting');
   assert.equal(checkAgent([[{ status: 'revoked', lastSeenAt: hAgo(99) }]], now).status, 'ok');
   assert.equal(checkBackups(null, now).status, 'warn');
   assert.equal(checkBackups({ day: '2026-12-01', finishedAt: hAgo(3), rows: 5 }, now).status, 'ok');

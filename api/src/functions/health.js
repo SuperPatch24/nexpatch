@@ -3,7 +3,7 @@ import { app } from '@azure/functions';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { platformRole } from '../lib/platform.js';
 import { getRow, putRow, listRows, listAllTenants, audit } from '../lib/store.js';
-import { runChecks, logLines, worst, COMPONENTS, PUBLIC_STATUS } from '../lib/health.js';
+import { runChecks, logLines, worst, COMPONENTS, PUBLIC_STATUS, publicStatusOf } from '../lib/health.js';
 import { recentHealthEvents } from '../lib/healthevents.js';
 import { backupContainer, PREFIX } from '../lib/backup.js';
 
@@ -26,7 +26,7 @@ async function runAndStore(log) {
   await putRow(T, P, 'latest', { at, checks: JSON.stringify(checks) }, 'Replace');
   // Worst status per component per day, for the 30-day bars on the status page.
   const prev = parse((await getRow(T, P, 'day-' + day))?.worst, {});
-  const merged = Object.fromEntries(COMPONENTS.map(c => [c.id, worst([prev[c.id] || 'ok', checks.find(x => x.id === c.id)?.status || 'ok'])]));
+  const merged = Object.fromEntries(COMPONENTS.map(c => [c.id, worst([prev[c.id] || 'ok', publicStatusOf(checks.find(x => x.id === c.id))])]));
   await putRow(T, P, 'day-' + day, { worst: JSON.stringify(merged) }, 'Replace');
   return { at, checks };
 }
@@ -42,7 +42,7 @@ app.http('publicStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'sta
   const stale = !latest || Date.now() - new Date(latest.at).getTime() > 45 * 60e3;
   const components = COMPONENTS.filter(c => c.public).map(c => {
     const k = checks.find(x => x.id === c.id);
-    return { id: c.id, name: c.name, status: k ? PUBLIC_STATUS[k.status] : 'unknown' };
+    return { id: c.id, name: c.name, status: k ? PUBLIC_STATUS[publicStatusOf(k)] : 'unknown' };
   });
   const history = days.filter(r => r.rowKey.startsWith('day-')).map(r => ({ day: r.rowKey.slice(4), worst: Object.fromEntries(Object.entries(parse(r.worst, {})).filter(([id]) => COMPONENTS.find(c => c.id === id)?.public).map(([id, s]) => [id, PUBLIC_STATUS[s]])) }))
     .sort((a, b) => a.day.localeCompare(b.day)).slice(-30);

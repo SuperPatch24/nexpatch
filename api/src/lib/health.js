@@ -35,15 +35,28 @@ export function checkPackaging(jobs, now = Date.now()) {
   return { status: 'ok', detail: 'No packaging jobs waiting' };
 }
 
-// Agent reports: in organizations that have agents, did any device report in the last 6 hours?
+// Agent reports. Devices that are switched off, asleep or offline stop reporting, and that is not a NexpatchOnline
+// problem, so the check only counts organizations whose agents reported in the last 7 days, and only calls it an
+// outage when at least AGENT_MIN_ORGS of them all went quiet together. With fewer organizations it can't tell a
+// service problem from devices that are off: it warns in the Admin Center and the status page stays Operational.
+export const AGENT_MIN_ORGS = 3;
 export function checkAgent(devicesByTenant, now = Date.now()) {
   const withAgents = devicesByTenant.filter(list => list.some(d => d.status !== 'revoked'));
   if (!withAgents.length) return { status: 'ok', detail: 'No device agents installed yet' };
-  const silent = withAgents.filter(list => !list.some(d => ago(d.lastSeenAt, now) <= 6 * H)).length;
-  if (silent === withAgents.length) return { status: 'fail', detail: 'No device agent has reported in the last 6 hours' };
-  if (silent) return { status: 'warn', detail: `${silent} organization${silent === 1 ? '' : 's'} with agents had no report in 6 hours` };
-  return { status: 'ok', detail: 'Device agents are reporting' };
+  const live = list => list.filter(d => d.status !== 'revoked');
+  const active = withAgents.filter(list => live(list).some(d => ago(d.lastSeenAt, now) <= 7 * 24 * H));
+  if (!active.length) return { status: 'ok', detail: 'No device agent has reported in the last 7 days (devices may be off)' };
+  const silent = active.filter(list => !live(list).some(d => ago(d.lastSeenAt, now) <= 6 * H)).length;
+  const n = active.length, orgs = k => `${k} organization${k === 1 ? '' : 's'}`;
+  if (!silent) return { status: 'ok', detail: `Device agents are reporting (${orgs(n)})` };
+  const detail = `${silent} of ${orgs(n)} with recently active agents had no report in 6 hours`;
+  if (n < AGENT_MIN_ORGS) return { status: 'warn', pub: 'ok', detail: `${detail}. Too few organizations to tell a service problem from devices that are switched off; the status page stays Operational.` };
+  if (silent === n) return { status: 'fail', detail: `No device agent has reported in the last 6 hours (${orgs(n)})` };
+  if (silent / n >= 0.5) return { status: 'warn', detail };
+  return { status: 'warn', pub: 'ok', detail: `${detail}; most are reporting, so the status page stays Operational.` };
 }
+// The status the public page shows for a check: a check may stay Operational publicly while warning operators.
+export const publicStatusOf = c => (c && (c.pub || c.status)) || 'ok';
 
 export function checkBackups(latest, now = Date.now()) {
   if (!latest) return { status: 'warn', detail: 'No complete backup yet' };

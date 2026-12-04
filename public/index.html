@@ -758,6 +758,19 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
   html.lp-rv #public .rv{opacity:1;transform:none;transition:none}
   .lp-marquee{overflow-x:auto}
 }
+
+/* Dedicated packaging engineer (pricing) */
+#public .lp-pro{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center;margin-top:32px;padding:clamp(24px,4vw,40px);border-radius:20px;
+  background:linear-gradient(135deg,#F2F4FF,#ECFBF7);border:1px solid #DDE2F7;position:relative;overflow:hidden}
+#public .lp-pro h3{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.15;margin:0 0 10px}
+#public .lp-pro p{margin:0 0 14px;color:var(--lp-slate,#566080);max-width:56ch}
+#public .lp-pro-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#public .lp-pro-list li{position:relative;padding-left:26px;color:var(--lp-ink,#0F1530)}
+#public .lp-pro-list li::before{content:"";position:absolute;left:0;top:.35em;width:16px;height:16px;border-radius:50%;background:#12A66F;
+  -webkit-mask:radial-gradient(circle,#000 0 100%);box-shadow:inset 0 0 0 4px #DDF5EA}
+#public .lp-pro-cta{background:#fff;border:1px solid #DDE2F7;border-radius:16px;padding:22px;display:grid;gap:10px;box-shadow:0 18px 40px -26px rgba(28,40,140,.35)}
+#public .lp-pro-cta b{font-family:var(--font-head);font-size:1.2rem}#public .lp-pro-cta span{color:var(--lp-slate,#566080);font-size:.92rem}
+@media (max-width:820px){#public .lp-pro{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -920,6 +933,23 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
       <p class="lede">Every plan starts with a 15-day free trial with Pro limits and no credit card. Proposed launch pricing in USD. Final billing, plan limits and checkout will be confirmed before paid subscriptions are enabled.</p>
       <div class="features" id="planCards"></div>
       <p class="small" id="planNotes"></p>
+      <div class="lp-pro" id="pub-packaging-service" aria-labelledby="proTitle">
+        <div>
+          <p class="kicker">Managed service</p>
+          <h3 id="proTitle">A dedicated packaging engineer for your apps</h3>
+          <p>A named NexpatchOnline engineer packages, tests and looks after the apps you can’t get from the catalog, so your team doesn’t have to.</p>
+          <ul class="lp-pro-list">
+            <li>Your business and line-of-business apps, including complex suites, licence keys and custom settings</li>
+            <li>Each package tested before it reaches your pilot ring, then kept up to date when the vendor releases a new version</li>
+            <li>One contact who knows your environment, your rings and your change process</li>
+          </ul>
+        </div>
+        <div class="lp-pro-cta">
+          <b>Priced for your app list</b>
+          <span>Tell us roughly how many apps you need packaged and how often they change.</span>
+          <button class="btn primary lg" type="button" data-quote="packaging">Contact us for a quote</button>
+        </div>
+      </div>
       <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Choose any mix of Patching, App packaging and App Control. Each plan includes the platform license.</p></div></div>
         <div class="grid2" style="margin-top:12px">
           <label class="field"><span>Managed devices</span><input id="estDevices" type="number" min="1" max="100000" value="100"></label>
@@ -930,17 +960,18 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
         <dl class="pk-review" id="estOut" aria-live="polite"></dl>
         <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
       </div>
-      <div class="panel" id="enterpriseContact" style="margin-top:28px"><div class="panel-head"><div><h2>Talk to Enterprise sales</h2><p class="small" style="margin:0">Request a quote or product demonstration.</p></div></div>
+      <div class="panel" id="enterpriseContact" style="margin-top:28px"><div class="panel-head"><div><h2>Talk to sales</h2><p class="small" style="margin:0">Request a quote for Enterprise or a dedicated packaging engineer, or ask for a product demonstration.</p></div></div>
         <form id="salesForm" class="grid2" style="margin-top:12px">
           <label class="field"><span>Your name *</span><input name="name" required maxlength="120" autocomplete="name"></label>
           <label class="field"><span>Business email *</span><input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label class="field"><span>Company *</span><input name="company" required maxlength="160" autocomplete="organization"></label>
           <label class="field"><span>Country</span><input name="country" maxlength="80" autocomplete="country-name"></label>
           <label class="field"><span>Managed devices</span><select name="devices"><option value="Not sure">Not sure yet</option><option>1–25</option><option>26–150</option><option>151–500</option><option>501–1,000</option><option>1,000+</option></select></label>
-          <label class="field"><span>What would you like to discuss?</span><textarea name="message" rows="3" maxlength="3000" placeholder="Tenants, requirements, demo request…"></textarea></label>
+          <label class="field"><span>What is it about?</span><select name="topic" id="salesTopic"><option value="enterprise">Enterprise plan</option><option value="packaging">Dedicated packaging engineer</option><option value="demo">Product demo</option><option value="other">Something else</option></select></label>
+          <label class="field" style="grid-column:1/-1"><span>What would you like to discuss?</span><textarea name="message" rows="3" maxlength="3000" placeholder="Tenants, requirements, demo request…"></textarea></label>
           <label class="check" style="grid-column:1/-1"><input type="checkbox" name="consent" required><span>It’s okay for NexpatchOnline to contact me about this enquiry.</span></label>
           <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-          <div class="row" style="grid-column:1/-1;align-items:center"><button class="btn primary" type="submit">Send Enterprise enquiry</button><span class="small" id="salesStatus" role="status"></span></div>
+          <div class="row" style="grid-column:1/-1;align-items:center"><button class="btn primary" type="submit">Send enquiry</button><span class="small" id="salesStatus" role="status"></span></div>
         </form>
       </div>
     </section>
@@ -949,7 +980,7 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
       <h2 class="big" id="contactTitle">Talk to us.</h2>
       <p class="lede">Questions before you start, help once you have, or a quote for a larger fleet. Pick what suits you.</p>
       <div class="features contact-opts">
-        <div class="feature"><h3>Sales and demos</h3><p>Pricing for your device count, a walkthrough with your own scenarios, or an Enterprise quote.</p><p class="contact-act"><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales</button></p></div>
+        <div class="feature"><h3>Sales and demos</h3><p>Pricing for your device count, a walkthrough with your own scenarios, an Enterprise quote, or a dedicated packaging engineer.</p><p class="contact-act"><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales</button></p></div>
         <div class="feature"><h3>Customer support</h3><p>Help with publishing, the device agent, App Control or billing. Include your tenant ID if you have one.</p><p class="contact-act"><a class="btn" href="mailto:support@nexpatchonline.com?subject=NexpatchOnline%20support">support@nexpatchonline.com</a></p></div>
         <div class="feature"><h3>Guides and status</h3><p>Step-by-step guides with screenshots, and live status of the portal, publishing and device reports.</p><p class="contact-act"><a class="btn" href="/docs/company-admin/">Read the guides</a> <a class="btn" href="/status/">Service status</a></p></div>
         <div class="feature"><h3>Privacy, legal and security</h3><p>Questions about our terms, data processing, or a security review for your organization.</p><p class="contact-act"><a class="btn" href="mailto:legal@nexpatchonline.com?subject=NexpatchOnline%20legal%20or%20security">legal@nexpatchonline.com</a></p></div>
@@ -1662,7 +1693,7 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
         <div class="table-wrap"><table class="compact"><thead><tr><th>Organization</th><th>Plan</th><th>People</th><th>Usage (30 days)</th><th>Last inventory sync</th><th></th></tr></thead><tbody id="platTenBody"></tbody></table></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div><h2>Enterprise enquiries</h2><p class="small" style="margin:0">New quote and demo requests submitted from the public pricing page.</p></div><button class="btn small" type="button" id="platLeadsRefresh">Refresh</button></div>
+        <div class="panel-head"><div><h2>Sales enquiries</h2><p class="small" style="margin:0">Quote and demo requests from the website: Enterprise plans, dedicated packaging engineers and demos.</p></div><button class="btn small" type="button" id="platLeadsRefresh">Refresh</button></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>Contact</th><th>Company</th><th>Devices</th><th>Country</th><th>Message</th><th>Received</th></tr></thead><tbody id="platLeadsBody"></tbody></table></div>
       </div>
       <div class="panel">
@@ -4785,7 +4816,7 @@ async function renderPlatform(){
   try{ PLAT.tenants=(await api('/platform/tenants')).tenants; drawPlatTenants(); }catch(e){ $('#platTenBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; }
   loadPlatJobs(); loadPlatLeads();
 }
-async function loadPlatLeads(){ try{ const r=await api('/platform/sales-leads'); $('#platLeadsBody').innerHTML=r.leads.length?r.leads.map(x=>'<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+esc(x.email)+'</span></td><td>'+esc(x.company)+'</td><td>'+esc(x.devices||'')+'</td><td>'+esc(x.country||'')+'</td><td style="max-width:280px;white-space:normal">'+esc(x.message||'')+'</td><td>'+new Date(x.createdAt).toLocaleString()+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>'; }catch(e){ $('#platLeadsBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
+async function loadPlatLeads(){ try{ const r=await api('/platform/sales-leads'); $('#platLeadsBody').innerHTML=r.leads.length?r.leads.map(x=>'<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+esc(x.email)+'</span></td><td>'+esc(x.company)+'</td><td>'+esc(x.devices||'')+'</td><td>'+esc(x.country||'')+'</td><td style="max-width:280px;white-space:normal">'+(x.topic==='packaging'?'<span class="pill p-cur">Packaging engineer</span> ':x.topic==='demo'?'<span class="pill">Demo</span> ':x.topic==='other'?'':'<span class="pill">Enterprise</span> ')+esc(x.message||'')+'</td><td>'+new Date(x.createdAt).toLocaleString()+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>'; }catch(e){ $('#platLeadsBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
 $('#platLeadsRefresh').addEventListener('click',loadPlatLeads);
 const PLAN_PILL={active:['Paid','p-cur'],trial:['Trial','p-upd'],expired:['Trial ended','p-vuln']};
 function drawPlatTenants(){
@@ -4914,6 +4945,7 @@ async function loadMyRequests(){ if(!liveMode()) { $('#rqBody').innerHTML='<tr><
 $('#rqRefresh').addEventListener('click',loadMyRequests);
 $('#appRequestForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,btn=$('#rqSubmit'),st=$('#rqStatus');btn.disabled=true;st.textContent='Submitting…';try{if(!liveMode())throw new Error('Connect your organization before submitting a request.');const r=await api('/requests','POST',{name:$('#rqName').value,publisher:$('#rqPublisher').value,version:$('#rqVersion').value,website:$('#rqWebsite').value,downloadUrl:$('#rqUrl').value,architecture:$('#rqArch').value,notes:$('#rqNotes').value});const file=$('#rqFile').files[0];if(file){if(file.size>50*1024*1024)throw new Error('Installer files must be 50 MB or smaller.');const acct=PCA.getActiveAccount();const token=(await PCA.acquireTokenSilent({scopes:[API_SCOPE],account:acct})).accessToken;const up=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/requests/'+encodeURIComponent(r.request.id)+'/file',{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':file.type||'application/octet-stream','X-File-Name':encodeURIComponent(file.name)},body:file});const out=await up.json().catch(()=>({}));if(!up.ok)throw new Error(out.error||'Installer upload failed.');}f.reset();st.textContent='Request submitted. Your team will review it.';await loadMyRequests();}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}});
 if(CFG.apiBaseUrl){fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/site-content').then(r=>r.ok?r.json():null).then(d=>{if(d){if(d.announcement){const n=$('#siteAnnouncement');n.textContent=d.announcement;n.hidden=false;}if(d.heroTitle){$('#heroTitle').textContent=d.heroTitle;window.__lpSplit&&window.__lpSplit();}if(d.heroSubtitle)$('#heroSubtitle').textContent=d.heroSubtitle;if(d.supportEmail){const a=$('#siteSupportLink');a.href='mailto:'+d.supportEmail;a.textContent='Contact support';a.hidden=false;}SITE_THEME=d.defaultTheme||'';applyTheme();applySiteIcon(d.siteIconUrl);}}).catch(()=>{});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(!b)return;const t=document.getElementById('salesTopic');if(t)t.value=b.dataset.quote;const f=document.getElementById('enterpriseContact');if(f){f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const n=f.querySelector('input[name=name]');n&&n.focus({preventScroll:true})},600);}});
 $('#salesForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,st=$('#salesStatus'),btn=f.querySelector('[type=submit]');st.textContent='Sending…';btn.disabled=true;try{if(!CFG.apiBaseUrl)throw new Error('Sales enquiries are not configured on this site yet.');const data=Object.fromEntries(new FormData(f).entries());data.consent=f.elements.consent.checked;const res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/sales/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||'Could not send your enquiry.');f.reset();st.textContent='Thank you. Your enquiry has been received.';}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}});
 
 

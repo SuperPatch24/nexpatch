@@ -771,6 +771,17 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
 #public .lp-pro-cta{background:#fff;border:1px solid #DDE2F7;border-radius:16px;padding:22px;display:grid;gap:10px;box-shadow:0 18px 40px -26px rgba(28,40,140,.35)}
 #public .lp-pro-cta b{font-family:var(--font-head);font-size:1.2rem}#public .lp-pro-cta span{color:var(--lp-slate,#566080);font-size:.92rem}
 @media (max-width:820px){#public .lp-pro{grid-template-columns:1fr}}
+
+.br-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.br-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.br-head h3{margin:0;font-size:1.1rem}
+.br-stats{display:flex;gap:28px;flex-wrap:wrap}.br-stats b{display:block;font-size:1.5rem;line-height:1.15}.br-stats span{font-size:.82rem;color:var(--muted)}.br-head .small{margin:2px 0 0}
+.br-meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 6px}
+.br-meter i{display:block;height:100%}
+.br-meter .m-cur{background:var(--green)}.br-meter .m-upd{background:var(--amber)}.br-meter .m-old{background:var(--red)}
+.br-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.br-legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.br-legend .l-cur::before{background:var(--green)}.br-legend .l-upd::before{background:var(--amber)}.br-legend .l-old::before{background:var(--red)}
 </style>
 </head>
 <body>
@@ -1271,13 +1282,14 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     <!-- REPORTS -->
     <section class="view" id="view-reports" aria-labelledby="repTitle">
       <h1 id="repTitle">App reports</h1>
-      <p class="lede">How current your apps are, what was updated, what is still unpatched, Microsoft 365 Apps and iOS apps. Download any table as an Excel file (or all of them in one workbook), copy it straight into Excel, or copy a written summary for an email. Looking for device health or Patch Tuesday compliance? Open <a href="#devices">Device insights</a>.</p>
+      <p class="lede">How current your apps are, what was updated, what is still unpatched, Edge and Chrome, Microsoft 365 Apps and iOS apps. Download any table as an Excel file (or all of them in one workbook), copy it straight into Excel, or copy a written summary for an email. Looking for device health or Patch Tuesday compliance? Open <a href="#devices">Device insights</a>.</p>
       <div class="row" style="margin-bottom:20px"><button class="btn primary" type="button" id="repSummaryBtn">Copy summary for email</button><button class="btn" type="button" id="repSnapBtn">Record today’s snapshot</button><button class="btn" type="button" id="repAllXlsx">Download all reports (Excel)</button><span class="small" id="repSource"></span></div>
       <div class="repbar" role="tablist" aria-label="App reports" id="repTabs">
         <button type="button" role="tab" data-reptab="exec" aria-selected="true">Summary</button>
         <button type="button" role="tab" data-reptab="apps" aria-selected="false">Apps</button>
         <button type="button" role="tab" data-reptab="updates" aria-selected="false">App updates</button>
         <button type="button" role="tab" data-reptab="unpatched" aria-selected="false">Unpatched apps</button>
+        <button type="button" role="tab" data-reptab="browsers" aria-selected="false">Browsers</button>
         <button type="button" role="tab" data-reptab="m365" aria-selected="false">Microsoft 365 Apps</button>
         <button type="button" role="tab" data-reptab="ios" aria-selected="false">iOS apps</button>
         <button type="button" role="tab" data-reptab="publishing" aria-selected="false">Publishing</button>
@@ -1322,6 +1334,13 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
       <div class="panel" data-reppanel="updates">
         <div class="panel-head"><div><h2>Rollout history</h2><p class="small" style="margin:0">Every update you published and how far it has rolled out.</p></div><button class="btn small" type="button" data-rep="deployments">Copy for Excel</button></div>
         <div class="table-wrap"><table class="compact" id="repDeployments"></table></div>
+      </div>
+      <div data-reppanel="browsers" hidden>
+        <div class="panel" style="margin-top:0">
+          <div class="panel-head"><div><h2>Edge and Chrome</h2><p class="small" style="margin:0" id="brSource">How current Microsoft Edge and Google Chrome are on your devices, against the latest versions Microsoft and Google have released.</p></div><div class="row"><button class="btn small" type="button" data-rep="browsers">Copy for Excel</button></div></div>
+          <div id="brBody"><p class="empty">Loading…</p></div>
+          <p class="small" style="margin-top:12px">Edge isn’t published through NexpatchOnline: it updates itself through Microsoft Edge Update, or through your Intune Edge update policy. Devices on an older version usually haven’t restarted the browser, are offline, or have updates turned off by policy. Vulnerabilities are the ones the National Vulnerability Database lists for that exact version; many Chromium fixes are listed only under Chrome.</p>
+        </div>
       </div>
       <div class="panel" data-reppanel="m365">
         <div class="panel-head"><div><h2>Microsoft 365 Apps updates</h2><p class="small" style="margin:0" id="m365Source">Which devices run an older Microsoft 365 Apps build than the newest one in your fleet.</p></div><div class="row"><button class="btn small" type="button" id="m365CsvBtn">Download CSV</button><button class="btn small" type="button" data-rep="m365">Copy for Excel</button></div></div>
@@ -2795,7 +2814,7 @@ function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -4126,6 +4145,33 @@ $('#execPrint').addEventListener('click',async()=>{ await renderExec(); const w=
 let REP_TAB='exec';
 function showRepTab(t){ REP_TAB=t; $$('[data-reptab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.reptab===t))); $$('[data-reppanel]').forEach(p=>{ p.hidden=p.dataset.reppanel!==t; }); }
 
+/* ---------- Browsers report (Edge and Chrome against the vendors' latest) ---------- */
+let BRREP=null;
+const BR_SAMPLE={releasesCheckedAt:null,notes:[],browsers:{
+  edge:{name:'Microsoft Edge',updates:'Edge updates itself through Microsoft Edge Update, or through your Intune Edge update policy.',latest:{version:'142.0.3595.80'},extended:{version:'140.0.3485.130'},devices:312,current:281,percentCurrent:90,behind:31,exposedDevices:24,knownExploitedDevices:7,
+    versions:[{version:'142.0.3595.80',devices:281,status:'current',label:'Current',cves:0,knownExploited:0},{version:'142.0.3595.53',devices:17,status:'update',label:'Security update missing',cves:3,knownExploited:0},{version:'141.0.3537.99',devices:7,status:'behind',label:'1 version behind',cves:11,knownExploited:1},{version:'138.0.3351.121',devices:7,status:'outdated',label:'4 versions behind',cves:38,knownExploited:3}]},
+  chrome:{name:'Google Chrome',updates:'Chrome is in the catalog: publish or auto-publish it from NexpatchOnline, or let Google Update keep it current.',latest:{version:'142.0.7444.60'},extended:null,devices:285,current:248,percentCurrent:87,behind:37,exposedDevices:37,knownExploitedDevices:0,
+    versions:[{version:'142.0.7444.60',devices:248,status:'current',label:'Current',cves:0,knownExploited:0},{version:'141.0.7390.123',devices:37,status:'behind',label:'1 version behind',cves:9,knownExploited:0}]}}};
+const BR_PILL={current:'p-cur',update:'p-upd',behind:'p-upd',outdated:'p-vuln',unknown:'p-neutral'};
+async function loadBrowsers(){ const body=$('#brBody');
+  try{ BRREP=liveMode()?await api('/reports/browsers'):(isSampleData()?BR_SAMPLE:null);
+    if(!BRREP){ body.innerHTML='<p class="empty">Connect your organization to see Edge and Chrome versions.</p>'; REP.browsers={head:[],rows:[]}; return; }
+    const r=BRREP, rows=[];
+    $('#brSource').textContent=isSampleData()&&!liveMode()?'Sample data.':'Latest versions checked '+(r.releasesCheckedAt?new Date(r.releasesCheckedAt).toLocaleString():'—')+(r.inventorySyncedAt?' · installs from Intune, synced '+new Date(r.inventorySyncedAt).toLocaleString():'')+'.';
+    body.innerHTML=(r.notes||[]).map(n=>'<div class="note">'+esc(n)+'</div>').join('')+['edge','chrome'].map(k=>{ const b=r.browsers[k]; if(!b) return '';
+      if(!b.devices) return '<div class="br-card"><div class="br-head"><div><h3>'+esc(b.name)+'</h3><p class="small">Not found in your Intune inventory.</p></div></div></div>';
+      const sum=st=>b.versions.filter(v=>st.includes(v.status)).reduce((n,v)=>n+v.devices,0), cur=sum(['current']), upd=sum(['update','behind']), old=sum(['outdated','unknown']), pc=n=>(100*n/b.devices).toFixed(2)+'%';
+      b.versions.forEach(v=>rows.push([b.name,v.version,v.devices,v.label,b.latest?b.latest.version:'',v.cves==null?'':v.cves,v.knownExploited==null?'':v.knownExploited]));
+      return '<div class="br-card"><div class="br-head"><div><h3>'+esc(b.name)+'</h3><p class="small">Latest: <b>'+esc(b.latest?b.latest.version:'unknown')+'</b>'+(b.extended?' · Extended Stable '+esc(b.extended.version):'')+'</p></div>'
+        +'<div class="br-stats"><div><b>'+(b.percentCurrent==null?'—':b.percentCurrent+'%')+'</b><span>current</span></div><div><b>'+b.behind+'</b><span>devices behind</span></div>'+(b.exposedDevices==null?'':'<div><b>'+b.exposedDevices+'</b><span>with known CVEs'+(b.knownExploitedDevices?', '+b.knownExploitedDevices+' exploited':'')+'</span></div>')+'</div></div>'
+        +'<div class="br-meter" role="img" aria-label="'+b.percentCurrent+'% current"><i class="m-cur" style="width:'+pc(cur)+'"></i><i class="m-upd" style="width:'+pc(upd)+'"></i><i class="m-old" style="width:'+pc(old)+'"></i></div>'
+        +'<div class="br-legend"><span class="l-cur">Current '+cur+'</span><span class="l-upd">Update missing or 1 behind '+upd+'</span><span class="l-old">2 or more behind '+old+'</span></div>'
+        +'<div class="table-wrap" style="margin-top:10px"><table class="compact">'+thead(['Version','Devices','Status','Known CVEs'])+'<tbody>'+b.versions.map(v=>'<tr><td><b>'+esc(v.version)+'</b></td><td>'+v.devices+'</td><td><span class="pill '+(BR_PILL[v.status]||'p-neutral')+'">'+esc(v.label)+'</span></td><td>'+(v.cves==null?'<span class="small">Not checked yet</span>':v.cves?v.cves+(v.knownExploited?' <span class="pill p-vuln">'+v.knownExploited+' exploited</span>':''):'None')+(v.topCves&&v.topCves.length?'<span class="sub">'+v.topCves.map(c=>esc(c.id)).join(', ')+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+        +'<p class="small" style="margin-top:8px">'+esc(b.updates)+'</p></div>'; }).join('');
+    REP.browsers={head:['Browser','Version','Devices','Status','Latest version','Known CVEs','Known exploited'],rows};
+  }catch(e){ body.innerHTML='<div class="note">'+esc(e.message)+'</div>'; }
+}
+
 /* ---------- Publishing report ---------- */
 let PUBREP=null;
 async function loadPubRep(){ const st=$('#pubRepStats');
@@ -4142,7 +4188,7 @@ $('#pubRepDays').addEventListener('change',loadPubRep);
 function pubRepTable(){ return [['App','Publishes','Succeeded','Failed','Success rate %','Typical minutes','Last version','Last publish','Last error'],...PUBREP.apps.map(a=>[a.app,a.total,a.succeeded,a.failed,a.successRate==null?'':a.successRate,a.medianMinutes,a.lastVersion,a.lastAt,a.lastError])]; }
 $('#pubRepCsv').addEventListener('click',()=>{ if(!PUBREP) return; downloadFile('nexpatchonline-publishing-'+new Date().toISOString().slice(0,10)+'.csv', agCsv(pubRepTable())); });
 $('#pubRepXlsx').addEventListener('click',()=>{ if(!PUBREP) return; const [head,...rows]=pubRepTable(); downloadXlsx('publishing',[{name:'Publishing',head,rows}]); });
-$$('[data-reptab]').forEach(b=>b.addEventListener('click',()=>{ showRepTab(b.dataset.reptab); if(b.dataset.reptab==='publishing') loadPubRep(); if(b.dataset.reptab==='exec') renderExec(); }));
+$$('[data-reptab]').forEach(b=>b.addEventListener('click',()=>{ showRepTab(b.dataset.reptab); if(b.dataset.reptab==='publishing') loadPubRep(); if(b.dataset.reptab==='browsers') loadBrowsers(); if(b.dataset.reptab==='exec') renderExec(); }));
 
 let DEV=null;
 /* ---------- Excel (.xlsx) export, built in the browser: no library, no upload ----------

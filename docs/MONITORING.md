@@ -9,7 +9,7 @@ The `healthWatch` timer (`api/src/functions/health.js`, checks in `api/src/lib/h
 | `api` | Portal and API | | Storage can't be read |
 | `publishing` | Publishing to Intune | Half or more of 3+ publishes in 3 h failed, or a publish running over 2 h | |
 | `packaging` | App packaging | A job queued over 1 h, or a retry needed in the last day | |
-| `agent` | Device agent reports | Some organizations with agents had no report in 6 h | No agent anywhere reported in 6 h |
+| `agent` | Device agent reports | An organization whose agents reported in the last 7 days had no report in 6 h. With fewer than 3 such organizations, or when most still report, the public page stays Operational (devices may simply be off). Half or more quiet: Degraded | At least 3 such organizations and none reported in 6 h |
 | `backups` | (internal) | No complete backup yet | Last complete backup older than 30 h |
 | `billing` | (internal) | 1-5 Stripe webhook failures in a day | More than 5 |
 

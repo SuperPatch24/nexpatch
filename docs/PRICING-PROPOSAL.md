@@ -9,7 +9,7 @@ Every organization starts with a **15-day free trial, no credit card**, with Pro
 Platform license (monthly or annual) + the services the company picks, in any combination (at least one):
 
 - **Patching**: the per-device price below.
-- **App packaging**: flat per month, Starter $15, Pro $39, Pro Plus $99.
+- **App packaging** and a **dedicated packaging engineer**: priced on request (contact us for a quote).
 - **App Control**: $0.15 per device per month.
 
 | Plan | Platform license | Per device / month | Devices | Custom app builds / month | App package requests / month | Annual license |

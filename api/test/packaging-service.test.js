@@ -13,3 +13,11 @@ test('dedicated packaging engineer: offered on the pricing page, quote requests 
   assert.match(s, /Object\.hasOwn\(TOPICS, body\.topic\) \? body\.topic : 'enterprise'/);
   assert.match(read('../src/functions/platform.js'), /topic:x\.topic\|\|'enterprise'/);
 });
+
+test('landing: security-first copy, report charts, no App packaging list price', () => {
+  const h = read('../../public/index.html');
+  assert.match(h, /Security-first patching for Microsoft Intune/);
+  for (const t of ['Patching report', 'Installation report', 'Vulnerability report', 'Exposure window']) assert.ok(h.includes('<b>' + t + '</b>'), t);
+  assert.ok(!/packagingPerMonth/.test(h), 'no App packaging price on the page');
+  assert.match(h, /App packaging and a dedicated packaging engineer are priced on request/);
+});

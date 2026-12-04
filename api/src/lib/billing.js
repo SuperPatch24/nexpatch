@@ -1,7 +1,7 @@
 // Stripe billing: pure helpers (no network, no storage) so every decision can be tested.
 // The calls to Stripe themselves are in functions/billing.js, using plain HTTPS (no SDK needed).
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_PER_MONTH, estimate, isTier, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from './plans.js';
+import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_QUOTE_MESSAGE, estimate, isTier, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from './plans.js';
 
 export const STRIPE_API_VERSION = '2024-06-20';
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -36,6 +36,7 @@ export function subscriptionLines({ tier, billing = 'monthly', appControl = fals
   const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
   if (!hasAnyService(sv)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
   if (!isTier(tier) || TIERS[tier].custom) return { error: 'This plan is by quote. Contact NexpatchOnline sales.' };
+  if (sv.packaging) return { error: PACKAGING_QUOTE_MESSAGE };
   const t = TIERS[tier];
   const annual = billing === 'annual';
   if (annual && !t.annual) return { error: `${t.label} is billed monthly only.` };
@@ -45,7 +46,6 @@ export function subscriptionLines({ tier, billing = 'monthly', appControl = fals
   const line = (kind, name, unit, quantity) => ({ quantity, price_data: { currency: 'usd', unit_amount: unit, recurring: { interval }, product_data: { name, metadata: { kind } } } });
   const lines = [line('license', `NexpatchOnline ${t.label} platform license (${annual ? 'annual' : 'monthly'})`, annual ? cents(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : cents(t.flat), 1)];
   if (sv.patching && t.perDevice > 0) lines.push(line('devices', `NexpatchOnline Patching, per device (${annual ? 'per year' : 'per month'})`, cents(t.perDevice * mult), n));
-  if (sv.packaging) lines.push(line('packaging', `NexpatchOnline App packaging (${annual ? 'annual' : 'monthly'})`, cents((PACKAGING_PER_MONTH[tier] || 0) * mult), 1));
   if (sv.appControl) lines.push(line('appcontrol', `NexpatchOnline App Control, per device (${annual ? 'per year' : 'per month'})`, cents(APP_CONTROL_PER_DEVICE * mult), n));
   return { lines, interval, devices: n, services: sv };
 }

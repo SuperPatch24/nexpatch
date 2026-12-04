@@ -668,7 +668,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 #public .btn.primary{background:var(--lp-cobalt);border-color:var(--lp-cobalt);color:#fff}
 #public .btn{border-radius:10px}
 #public .hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;padding-top:72px;padding-bottom:88px;align-items:center}
-#public .hero h1{font-size:clamp(2.4rem,5vw,4.1rem);font-weight:700;line-height:1.02;letter-spacing:-.04em;max-width:13ch}
+#public .hero h1{font-size:clamp(2.3rem,4.6vw,3.7rem);font-weight:700;line-height:1.02;letter-spacing:-.04em;max-width:13ch}
 #public .hero .big{color:var(--lp-slate)}
 #public .kicker{color:var(--lp-cobalt);font-weight:600}
 /* The hero: the actual portal (sample data) in a window, bleeding past the right edge on wide screens. */
@@ -694,9 +694,70 @@ td,th,.sub,code{overflow-wrap:break-word}
 #public .pub-foot{border-top:1px solid var(--lp-line);margin-top:104px}
 #public input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),#public select,#public textarea{width:100%;border:1px solid var(--lp-line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--lp-ink)}
 #public input:focus,#public select:focus,#public textarea:focus{border-color:var(--lp-cobalt);outline:none;box-shadow:0 0 0 3px rgba(51,70,224,.16)}
-html.lp-rv #public .rv{opacity:1;transform:none;transition:none}
 @media (max-width:900px){#public .hero{grid-template-columns:1fr;gap:40px}#public .lp-shot{margin-right:0}#public .lp-chip.a{left:8px;bottom:-18px}#public .lp-chip.b{left:auto;right:8px;top:-18px}}
 @media (max-width:560px){#public .lp-stats{grid-template-columns:1fr}#public .lp-chip{font-size:.76rem;padding:8px 10px}#public .lp-chip .dot{width:22px;height:22px}#public .lp-bar span{display:none}}
+
+/* ===== Landing motion layer: moving light behind the hero, a staggered headline, a rotating word, a screenshot that
+   straightens as you scroll, floating notes, a live update ticker, counters, section reveals and card hover light.
+   Everything stops for people who ask for reduced motion. ===== */
+#pub-home{position:relative}
+.lp-aurora{position:absolute;inset:0 0 auto 0;height:min(980px,120vh);z-index:0;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.lp-aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.lp-aurora i:nth-child(1){width:46vw;height:46vw;left:48%;top:-12%;background:#8C9BFF;animation:lpA 18s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(2){width:36vw;height:36vw;left:70%;top:22%;background:#6EE7D8;opacity:.42;animation:lpB 22s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(3){width:30vw;height:30vw;left:-6%;top:30%;background:#C4B5FD;opacity:.35;animation:lpC 26s ease-in-out infinite alternate}
+@keyframes lpA{to{transform:translate(-14vw,10vh) scale(1.15)}}
+@keyframes lpB{to{transform:translate(-22vw,-8vh) scale(.85)}}
+@keyframes lpC{to{transform:translate(18vw,-14vh) scale(1.2)}}
+#public .pub-header{z-index:30}
+#public .hero{position:relative;z-index:1}
+#public .works,#public .lp-marquee{position:relative;z-index:1}
+/* Headline: words rise in one after another; one word rotates. */
+.lp-w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(6px);animation:lpWord .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*70ms + 120ms)}
+@keyframes lpWord{to{opacity:1;transform:none;filter:none}}
+.lp-rot{display:inline-grid;vertical-align:bottom;overflow:hidden;height:1.1em;line-height:1.06;transition:width .6s cubic-bezier(.7,0,.2,1)}
+.lp-rot>span{white-space:nowrap;justify-self:start}
+.lp-rot>span{grid-area:1/1;background:linear-gradient(92deg,#3346E0,#7C5CFF 55%,#13B5A8);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transform:translateY(110%);transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.lp-rot>span.on{transform:none}.lp-rot>span.out{transform:translateY(-110%)}
+.lp-up{opacity:0;transform:translateY(16px);animation:lpWord .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0ms)}
+/* Screenshot: tilted back, straightens as it scrolls into place; notes float. */
+#public .lp-shot{perspective:1600px}
+#public .lp-win{transform-origin:50% 100%;transform:rotateX(var(--tilt,14deg)) rotateY(var(--turn,-8deg)) scale(var(--sc,.94));transition:transform .1s linear;will-change:transform}
+#public .lp-chip{animation:lpBob 6s ease-in-out infinite}
+#public .lp-chip.b{animation-delay:-3s}
+@keyframes lpBob{50%{transform:translateY(-10px)}}
+.lp-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-100%);animation:lpShine 2.2s 1.2s ease forwards}
+@keyframes lpShine{to{transform:translateX(100%)}}
+#public .lp-win{position:relative}
+/* Live update ticker */
+.lp-marquee{overflow:hidden;border-block:1px solid var(--lp-line,#E2E6F2);background:#fff;padding:14px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.lp-mq-track{display:flex;gap:14px;width:max-content;animation:lpMq 48s linear infinite}
+.lp-marquee:hover .lp-mq-track{animation-play-state:paused}
+.lp-mq-track span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid var(--lp-line,#E2E6F2);border-radius:999px;padding:7px 8px 7px 14px;font-size:.88rem;color:var(--lp-slate,#566080);background:#fff}
+.lp-mq-track b{color:var(--lp-ink,#0F1530);font-weight:600}.lp-mq-track em{font-style:normal;color:#3346E0}
+.lp-mq-track i{font-style:normal;font-size:.74rem;font-weight:600;color:#0B7A55;background:#DDF5EA;border-radius:999px;padding:2px 9px}
+@keyframes lpMq{to{transform:translateX(-50%)}}
+/* Section reveals and card light */
+html.lp-rv #public .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+html.lp-rv #public .rv.in{opacity:1;transform:none}
+#public .feature{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;
+  background-image:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(51,70,224,.09),transparent 45%)}
+#public .feature:hover{transform:translateY(-4px);border-color:#C9D0F5;box-shadow:0 22px 48px -26px rgba(28,40,140,.35)}
+#public .features .feature:hover{box-shadow:none}
+#public .btn.primary{position:relative;overflow:hidden}
+#public .btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s}
+#public .btn.primary:hover::after{transform:translateX(120%)}
+@media (max-width:900px){#public .lp-win{--turn:0deg}}
+@media (prefers-reduced-motion:reduce){
+  .lp-aurora i,.lp-w,.lp-up,#public .lp-chip,.lp-shine,.lp-mq-track{animation:none!important}
+  .lp-w,.lp-up{opacity:1;transform:none;filter:none}.lp-shine{display:none}
+  #public .lp-win{transform:none!important}.lp-rot>span{transition:none}
+  html.lp-rv #public .rv{opacity:1;transform:none;transition:none}
+  .lp-marquee{overflow-x:auto}
+}
 </style>
 </head>
 <body>
@@ -722,28 +783,30 @@ html.lp-rv #public .rv{opacity:1;transform:none;transition:none}
       </div>
     </header>
 
+    <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="wrap hero" aria-labelledby="heroTitle">
       <div>
-        <p class="kicker" id="heroEyebrow">Built for Microsoft Intune teams</p>
+        <p class="kicker lp-up" id="heroEyebrow" style="--d:0ms">Built for Microsoft Intune teams</p>
         <h1 id="heroTitle">Every device patched and up to date. Proof in one report.</h1>
-        <p class="big" id="heroSubtitle">NexpatchOnline finds what’s installed on your Intune devices, packages new app versions, rolls them out in rings, and reports exactly who is patched, who is behind, and why.</p>
-        <div class="row">
+        <p class="big lp-up" id="heroSubtitle" style="--d:650ms">NexpatchOnline finds what’s installed on your Intune devices, packages new app versions, rolls them out in rings, and reports exactly who is patched, who is behind, and why.</p>
+        <div class="row lp-up" style="--d:800ms">
           <button class="btn primary lg" type="button" data-trial="pro">Try it free for 15 days</button>
           <button class="btn lg" type="button" data-go="login">Sign in</button>
           <button class="btn lg" type="button" data-demo>Explore with sample data</button>
         </div>
-        <p class="hero-note"><b>No credit card needed.</b> Sign in with your Microsoft work account to start. Nothing to install to begin: NexpatchOnline works through Microsoft Graph and the Intune tools already on your devices.</p>
+        <p class="hero-note lp-up" style="--d:950ms"><b>No credit card needed.</b> Sign in with your Microsoft work account to start. Nothing to install to begin: NexpatchOnline works through Microsoft Graph and the Intune tools already on your devices.</p>
       </div>
       <figure class="lp-shot">
         <div class="lp-win">
           <div class="lp-bar" aria-hidden="true"><i></i><i></i><i></i><span>nexpatchonline.com</span></div>
-          <img src="/img/portal-overview.webp" width="1280" height="780" alt="The NexpatchOnline overview with sample data: patch compliance, vulnerable installs, apps that need attention with Publish fix buttons, and a setup checklist" fetchpriority="high">
+          <span class="lp-shine" aria-hidden="true"></span><img src="/img/portal-overview.webp" width="1280" height="780" alt="The NexpatchOnline overview with sample data: patch compliance, vulnerable installs, apps that need attention with Publish fix buttons, and a setup checklist" fetchpriority="high">
         </div>
         <div class="lp-chip a" aria-hidden="true"><span class="dot">&#10003;</span><div><b>Chrome 142 reached the pilot ring</b><span>Early adopters start on day 5</span></div></div>
         <div class="lp-chip b" aria-hidden="true"><span class="dot">&#8595;</span><div><b>Patch Tuesday report</b><span>Ready as Excel or PDF</span></div></div>
       </figure>
     </section>
 
+    <div class="lp-marquee" aria-hidden="true"><div class="lp-mq-track"><span><b>Google Chrome</b> 141 <em>&rarr;</em> 142<i>Patched</i></span><span><b>Zoom Workplace</b> 6.2 <em>&rarr;</em> 6.3<i>Patched</i></span><span><b>7-Zip</b> 24.08 <em>&rarr;</em> 25.01<i>Patched</i></span><span><b>Adobe Acrobat Reader</b> 24.005 <em>&rarr;</em> 25.001<i>Patched</i></span><span><b>Mozilla Firefox</b> 143 <em>&rarr;</em> 144<i>Patched</i></span><span><b>Notepad++</b> 8.8 <em>&rarr;</em> 8.9<i>Patched</i></span><span><b>VLC media player</b> 3.0.21 <em>&rarr;</em> 3.0.22<i>Patched</i></span><span><b>Microsoft Edge</b> 141 <em>&rarr;</em> 142<i>Patched</i></span><span><b>Slack</b> 4.45 <em>&rarr;</em> 4.46<i>Patched</i></span><span><b>Visual Studio Code</b> 1.105 <em>&rarr;</em> 1.106<i>Patched</i></span><span><b>Google Chrome</b> 141 <em>&rarr;</em> 142<i>Patched</i></span><span><b>Zoom Workplace</b> 6.2 <em>&rarr;</em> 6.3<i>Patched</i></span><span><b>7-Zip</b> 24.08 <em>&rarr;</em> 25.01<i>Patched</i></span><span><b>Adobe Acrobat Reader</b> 24.005 <em>&rarr;</em> 25.001<i>Patched</i></span><span><b>Mozilla Firefox</b> 143 <em>&rarr;</em> 144<i>Patched</i></span><span><b>Notepad++</b> 8.8 <em>&rarr;</em> 8.9<i>Patched</i></span><span><b>VLC media player</b> 3.0.21 <em>&rarr;</em> 3.0.22<i>Patched</i></span><span><b>Microsoft Edge</b> 141 <em>&rarr;</em> 142<i>Patched</i></span><span><b>Slack</b> 4.45 <em>&rarr;</em> 4.46<i>Patched</i></span><span><b>Visual Studio Code</b> 1.105 <em>&rarr;</em> 1.106<i>Patched</i></span></div></div>
     <div class="works"><div class="wrap"><span>Works with</span><b>Microsoft Entra ID</b><b>Microsoft Intune</b><b>Microsoft Defender</b></div></div>
 
 
@@ -3909,6 +3972,42 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-re
   const pts=[8,12,18,34,46,58,66,72,78,82,86,88,90,92,93,94,94,95,95,96,96,96,96,96,96,96,96,96];
   c.insertAdjacentHTML('beforeend',pts.map((v,i)=>'<span class="d'+(i===0?' pt':v>=90?' ok':'')+'" style="--i:'+i+';height:'+Math.round(v*1.5)+'px"></span>').join('')); })();
 
+/* Landing motion: headline words, rotating word, screenshot tilt, counters and card light. */
+(function(){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h=document.getElementById('heroTitle'); if(!h) return;
+  function split(){
+    const text=h.textContent.trim(); if(!text) return;
+    h.setAttribute('aria-label',text);
+    let i=0; const words=text.split(/\s+/);
+    h.innerHTML=words.map(w=>{
+      if(/^patched$/i.test(w)) return '<span class="lp-w" aria-hidden="true" style="--i:'+(i++)+'"><span class="lp-rot"><span class="on">'+w+'</span><span>updated</span><span>secured</span><span>reported</span></span></span>';
+      return '<span class="lp-w" aria-hidden="true" style="--i:'+(i++)+'">'+w.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>';
+    }).join(' ');
+  }
+  window.__lpSplit=split; split();
+  const fit=()=>{const r=h.querySelector('.lp-rot'),on=r&&r.querySelector('.on'); if(on) r.style.width=on.offsetWidth+'px';}; fit(); document.fonts&&document.fonts.ready.then(fit);
+  if(!reduce){
+    let k=0; setInterval(()=>{const r=h.querySelector('.lp-rot'); if(!r||document.hidden) return; const s=[...r.children], cur=s[k%s.length], nxt=s[(k+1)%s.length];
+      cur.classList.remove('on'); cur.classList.add('out'); nxt.classList.remove('out'); nxt.classList.add('on'); r.style.width=nxt.offsetWidth+'px'; setTimeout(()=>cur.classList.remove('out'),750); k++;},2600);
+  }
+  // Screenshot straightens as the hero scrolls up.
+  const win=document.querySelector('#public .lp-win');
+  if(win&&!reduce){ let ticking=false; const upd=()=>{ticking=false; const r=win.getBoundingClientRect(), vh=innerHeight||800;
+      const p=Math.max(0,Math.min(1,(vh-r.top)/(vh*.9)-.35)); win.style.setProperty('--tilt',(14*(1-p)).toFixed(2)+'deg'); win.style.setProperty('--turn',(innerWidth>900?-8*(1-p):0).toFixed(2)+'deg'); win.style.setProperty('--sc',(.94+.06*p).toFixed(3));};
+    addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true}); addEventListener('resize',upd); upd(); }
+  // Counters in the at-a-glance row.
+  const stats=[...document.querySelectorAll('#public .lp-stats b')];
+  if(!reduce&&'IntersectionObserver' in window&&stats.length){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target);
+      const m=/^(\d+)(.*)$/.exec(e.target.textContent); if(!m) return; const end=+m[1], rest=m[2], t0=performance.now();
+      const step=now=>{const p=Math.min(1,(now-t0)/900); e.target.textContent=Math.round(end*(1-Math.pow(1-p,3)))+rest; if(p<1) requestAnimationFrame(step);}; requestAnimationFrame(step); }),{threshold:.6});
+    stats.forEach(b=>io.observe(b)); }
+  // Sections and cards rise in as they reach the screen (the reveal script further down runs them).
+  if(!reduce) document.querySelectorAll('#public .sec > *, #public .features > *, #public .cta-band').forEach(el=>el.classList.add('rv'));
+  // Card light follows the pointer.
+  document.querySelectorAll('#public .feature').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(); c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px');}));
+})();
+
 /* ---------- Device reports and Patch Tuesday compliance ---------- */
 
 /* ---------- Collapsible navigation groups ---------- */
@@ -4814,7 +4913,7 @@ const REQUEST_STATUS_LABEL={'submitted':'Submitted','under-review':'Under review
 async function loadMyRequests(){ if(!liveMode()) { $('#rqBody').innerHTML='<tr><td colspan="3" class="empty">Connect your organization to submit and track requests.</td></tr>'; return; } try { const r=await api('/requests'); $('#rqBody').innerHTML=r.requests.length?r.requests.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.fileName?'<span class="sub">Installer: '+esc(x.fileName)+' · security scan: '+esc(x.scanStatus)+'</span>':'')+(x.adminNotes?'<span class="sub">Team: '+esc(x.adminNotes)+'</span>':'')+'</td><td><span class="pill p-neutral">'+esc(REQUEST_STATUS_LABEL[x.status]||x.status)+'</span></td><td>'+new Date(x.createdAt).toLocaleDateString()+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No requests yet.</td></tr>'; } catch(e){ $('#rqBody').innerHTML='<tr><td colspan="3" class="empty">'+esc(e.message)+'</td></tr>'; } }
 $('#rqRefresh').addEventListener('click',loadMyRequests);
 $('#appRequestForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,btn=$('#rqSubmit'),st=$('#rqStatus');btn.disabled=true;st.textContent='Submitting…';try{if(!liveMode())throw new Error('Connect your organization before submitting a request.');const r=await api('/requests','POST',{name:$('#rqName').value,publisher:$('#rqPublisher').value,version:$('#rqVersion').value,website:$('#rqWebsite').value,downloadUrl:$('#rqUrl').value,architecture:$('#rqArch').value,notes:$('#rqNotes').value});const file=$('#rqFile').files[0];if(file){if(file.size>50*1024*1024)throw new Error('Installer files must be 50 MB or smaller.');const acct=PCA.getActiveAccount();const token=(await PCA.acquireTokenSilent({scopes:[API_SCOPE],account:acct})).accessToken;const up=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/requests/'+encodeURIComponent(r.request.id)+'/file',{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':file.type||'application/octet-stream','X-File-Name':encodeURIComponent(file.name)},body:file});const out=await up.json().catch(()=>({}));if(!up.ok)throw new Error(out.error||'Installer upload failed.');}f.reset();st.textContent='Request submitted. Your team will review it.';await loadMyRequests();}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}});
-if(CFG.apiBaseUrl){fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/site-content').then(r=>r.ok?r.json():null).then(d=>{if(d){if(d.announcement){const n=$('#siteAnnouncement');n.textContent=d.announcement;n.hidden=false;}if(d.heroTitle)$('#heroTitle').textContent=d.heroTitle;if(d.heroSubtitle)$('#heroSubtitle').textContent=d.heroSubtitle;if(d.supportEmail){const a=$('#siteSupportLink');a.href='mailto:'+d.supportEmail;a.textContent='Contact support';a.hidden=false;}SITE_THEME=d.defaultTheme||'';applyTheme();applySiteIcon(d.siteIconUrl);}}).catch(()=>{});}
+if(CFG.apiBaseUrl){fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/site-content').then(r=>r.ok?r.json():null).then(d=>{if(d){if(d.announcement){const n=$('#siteAnnouncement');n.textContent=d.announcement;n.hidden=false;}if(d.heroTitle){$('#heroTitle').textContent=d.heroTitle;window.__lpSplit&&window.__lpSplit();}if(d.heroSubtitle)$('#heroSubtitle').textContent=d.heroSubtitle;if(d.supportEmail){const a=$('#siteSupportLink');a.href='mailto:'+d.supportEmail;a.textContent='Contact support';a.hidden=false;}SITE_THEME=d.defaultTheme||'';applyTheme();applySiteIcon(d.siteIconUrl);}}).catch(()=>{});}
 $('#salesForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,st=$('#salesStatus'),btn=f.querySelector('[type=submit]');st.textContent='Sending…';btn.disabled=true;try{if(!CFG.apiBaseUrl)throw new Error('Sales enquiries are not configured on this site yet.');const data=Object.fromEntries(new FormData(f).entries());data.consent=f.elements.consent.checked;const res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/sales/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||'Could not send your enquiry.');f.reset();st.textContent='Thank you. Your enquiry has been received.';}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}});
 
 
@@ -4872,7 +4971,7 @@ initAuth().catch(()=>{}).finally(()=>{ route(); loadFromServer(); });
       document.documentElement.classList.add('lp-rv');
       var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
       els.forEach(function(el){io.observe(el);});
-      setTimeout(function(){els.forEach(function(el){el.classList.add('in');});},6000);
+      setTimeout(function(){els.forEach(function(el){if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in');});},6000);
     }
     var box=document.getElementById('lpFade'); if(!box) return;
     var tabs=[].slice.call(box.querySelectorAll('[role=tab]')), slides=[].slice.call(box.querySelectorAll('.lp-slide')), prog=document.getElementById('lpProg');

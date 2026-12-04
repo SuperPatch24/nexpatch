@@ -8,6 +8,11 @@ export const SIGNATURE_TOLERANCE_SECONDS = 300;
 
 export const billingConfigured = (env = process.env) => !!(String(env.STRIPE_SECRET_KEY || '').startsWith('sk_') || String(env.STRIPE_SECRET_KEY || '').startsWith('rk_')) && !!env.STRIPE_WEBHOOK_SECRET;
 export const stripeMode = (env = process.env) => (String(env.STRIPE_SECRET_KEY || '').includes('_test_') ? 'test' : 'live');
+// Stripe customers and subscriptions exist only in the mode (test or live) that made them. Organizations record the
+// mode with the IDs; IDs saved before that are from test mode, because live mode was switched on later.
+export const stripeIdsCurrent = (t, env = process.env) => !!t && (t.stripeLivemode === true || t.stripeLivemode === 'true') === (stripeMode(env) === 'live');
+// An event from the other mode (for example a test webhook still pointing here) is acknowledged and ignored.
+export const eventInCurrentMode = (ev, env = process.env) => (ev?.livemode === true) === (stripeMode(env) === 'live');
 
 // Stripe wants application/x-www-form-urlencoded with bracketed keys: a[b][0][c]=v
 export function stripeForm(obj) {
@@ -103,6 +108,7 @@ export function planFromSubscription(sub, existing = {}) {
   const f = {
     stripeCustomerId: typeof sub?.customer === 'string' ? sub.customer : sub?.customer?.id || existing.stripeCustomerId || '',
     stripeSubscriptionId: sub?.id || existing.stripeSubscriptionId || '',
+    stripeLivemode: sub?.livemode === true,
     stripeStatus: status,
     paidUntil: periodEnd(sub) || existing.paidUntil || '',
     billingIssue: status === 'past_due' || status === 'unpaid'
@@ -153,7 +159,7 @@ export function monthlyFromSubscription(sub) {
 
 export const billingSummary = (t, env = process.env) => ({
   enabled: billingConfigured(env), mode: billingConfigured(env) ? stripeMode(env) : null,
-  subscribed: !!t?.stripeSubscriptionId && ['active', 'trialing', 'past_due'].includes(t?.stripeStatus),
+  subscribed: !!t?.stripeSubscriptionId && stripeIdsCurrent(t, env) && ['active', 'trialing', 'past_due'].includes(t?.stripeStatus),
   status: t?.stripeStatus || '', paidUntil: t?.paidUntil || null, billingIssue: t?.billingIssue === true || t?.billingIssue === 'true',
-  cancelAtPeriodEnd: t?.cancelAtPeriodEnd === true || t?.cancelAtPeriodEnd === 'true', hasCustomer: !!t?.stripeCustomerId
+  cancelAtPeriodEnd: t?.cancelAtPeriodEnd === true || t?.cancelAtPeriodEnd === 'true', hasCustomer: !!t?.stripeCustomerId && stripeIdsCurrent(t, env)
 });

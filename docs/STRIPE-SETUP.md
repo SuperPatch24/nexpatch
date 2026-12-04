@@ -57,9 +57,17 @@ Optional: `STRIPE_AUTOMATIC_TAX=true` and `PUBLIC_APP_URL=https://nexpatchonline
 7. Failed payment test card: `4000 0000 0000 0341`.
 
 ## 5. Go live
-1. Switch Stripe to live mode, repeat steps 1.3, 1.4 and 2 there (live keys and a live webhook are separate), and
-   replace the two app settings with the live values.
-2. Run one real small purchase yourself and refund it from the Dashboard.
+1. Finish activating the Stripe account (business details, bank account, identity). The script stops if Stripe
+   hasn't enabled live payments yet.
+2. In Azure Cloud Shell, from a clone of the repo: `bash infra/stripe/go-live.sh`. Paste the live secret key when
+   asked (hidden). It creates the live webhook, sets up the live customer portal, saves the test settings to
+   `~/.nexpatch-stripe-test.env`, switches the Function App to the live key and turns off the test webhook.
+3. Buy the cheapest plan with your own card, check the plan turns on, then refund and cancel it in the Dashboard.
+4. To go back to test mode: `bash infra/stripe/go-live.sh --rollback`.
+
+Organizations record whether their Stripe IDs are test or live. After the switch, test-mode customers and
+subscriptions are ignored (a company that "paid" in test mode simply pays again in live mode), and events from the
+other mode are acknowledged and ignored.
 
 ## How it behaves
 - Paid or trialing: plan on. Past due: plan stays on and the company is told to update the card. Cancelled or unpaid: plan ends.

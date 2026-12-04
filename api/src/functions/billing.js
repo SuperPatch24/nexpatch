@@ -3,7 +3,7 @@ import { noteHealthEvent } from '../lib/healthevents.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, listRows, listAllTenants, putRow, audit } from '../lib/store.js';
 import { validatePlanRequest, CLEAR_PLAN_REQUEST, servicesLabel } from '../lib/plans.js';
-import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription } from '../lib/billing.js';
+import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription, stripeIdsCurrent, eventInCurrentMode } from '../lib/billing.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
@@ -36,13 +36,14 @@ app.http('billingCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 
     const t = await getTenant(user.tenantId);
     if (!t) throw new HttpError(404, 'Your organization isn’t connected yet.');
     if (!billingConfigured()) throw new HttpError(503, 'Online payment isn’t set up yet. Send a plan request and NexpatchOnline will arrange it.');
-    if (t.stripeSubscriptionId && ['active', 'trialing', 'past_due'].includes(t.stripeStatus)) throw new HttpError(409, 'You already have a subscription. Use Manage billing for payment details and invoices, or send a plan change request.');
+    const ids = stripeIdsCurrent(t);   // test-mode IDs are unusable once live payments are on
+    if (ids && t.stripeSubscriptionId && ['active', 'trialing', 'past_due'].includes(t.stripeStatus)) throw new HttpError(409, 'You already have a subscription. Use Manage billing for payment details and invoices, or send a plan change request.');
     const devices = await devicesOf(user.tenantId);
     const b = await readJson(req);
     const v = validatePlanRequest(b, { devices, current: {} });
     if (v.error) throw new HttpError(400, v.error);
     const r = v.request;
-    const c = checkoutParams({ tenantId: user.tenantId, email: user.email, customerId: t.stripeCustomerId || '', tier: r.tier, billing: r.billing, services: r.services, devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });
+    const c = checkoutParams({ tenantId: user.tenantId, email: user.email, customerId: ids ? t.stripeCustomerId || '' : '', tier: r.tier, billing: r.billing, services: r.services, devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });
     if (c.error) throw new HttpError(400, c.error);
     const session = await stripe('/checkout/sessions', { params: c.params });
     await audit(user.tenantId, user.email || user.userId, 'started checkout', `${r.tier}, ${r.billing}, ${servicesLabel(r.services)}`);
@@ -53,8 +54,8 @@ app.http('billingCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 
 app.http('billingPortal', { methods: ['POST'], authLevel: 'anonymous', route: 'billing/portal',
   handler: withUser(async (_req, _c, user) => {
     const t = await getTenant(user.tenantId);
-    if (!t?.stripeCustomerId) throw new HttpError(404, 'There is no online subscription to manage yet.');
-    const s = await stripe('/billing_portal/sessions', { params: { customer: t.stripeCustomerId, return_url: `${SITE()}/#organization` } });
+    if (!t?.stripeCustomerId || !stripeIdsCurrent(t)) throw new HttpError(404, 'There is no online subscription to manage yet.');
+    const s = await stripe('/billing_portal/sessions', { params: { customer: t.stripeCustomerId, return_url: `${SITE()}/#organization`, ...(process.env.STRIPE_PORTAL_CONFIG ? { configuration: process.env.STRIPE_PORTAL_CONFIG } : {}) } });
     return { url: s.url };
   }, 'admin', { partner: false }) });
 
@@ -92,6 +93,7 @@ app.http('stripeWebhook', { methods: ['POST'], authLevel: 'anonymous', route: 's
     const raw = await req.text();
     if (!verifySignature(raw, req.headers.get('stripe-signature'), process.env.STRIPE_WEBHOOK_SECRET)) return json(400, { error: 'Bad signature.' });
     let ev; try { ev = JSON.parse(raw); } catch { return json(400, { error: 'Bad body.' }); }
+    if (!eventInCurrentMode(ev)) return json(200, { received: true, ignored: 'other Stripe mode' });
     try {
       const o = ev?.data?.object || {};
       if (ev.type === 'checkout.session.completed') {
@@ -118,7 +120,7 @@ app.timer('billingSync', { schedule: '0 30 6 * * *',
   handler: async (_t, context) => {
     if (!billingConfigured()) return;
     for (const t of await listAllTenants()) {
-      if (!t.stripeSubscriptionId || !['active', 'trialing'].includes(t.stripeStatus)) continue;
+      if (!t.stripeSubscriptionId || !stripeIdsCurrent(t) || !['active', 'trialing'].includes(t.stripeStatus)) continue;
       try {
         const items = JSON.parse(t.stripeItems || '{}');
         const devices = await devicesOf(t.rowKey);
@@ -141,7 +143,7 @@ app.http('platformBilling', { methods: ['GET'], authLevel: 'anonymous', route: '
     const role = platformRole(user);
     if (!role || !['superadmin', 'support'].includes(role)) throw new HttpError(403, 'Your platform administrator role does not allow this action.');
     const tenants = await listAllTenants();
-    const subs = tenants.filter(t => t.stripeSubscriptionId);
+    const subs = tenants.filter(t => t.stripeSubscriptionId && stripeIdsCurrent(t));
     const live = subs.filter(t => ['active', 'trialing', 'past_due'].includes(t.stripeStatus));
     const mrr = Math.round(live.reduce((m, t) => m + (Number(t.stripeMonthly) || 0), 0) * 100) / 100;
     const invoices = [];

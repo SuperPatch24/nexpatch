@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
-import { stripeForm, subscriptionLines, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, periodEnd, monthlyFromSubscription, billingConfigured, billingSummary, invoiceTenantId } from '../src/lib/billing.js';
+import { stripeForm, subscriptionLines, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, periodEnd, monthlyFromSubscription, billingConfigured, billingSummary, invoiceTenantId, stripeIdsCurrent, eventInCurrentMode } from '../src/lib/billing.js';
 import { estimate, normalizeServices, servicesOf, validatePlanRequest, PACKAGING_PER_MONTH, serviceFeatureFields } from '../src/lib/plans.js';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -113,7 +113,7 @@ test('billing counts as set up only with a Stripe key and a webhook secret', () 
   assert.equal(billingConfigured({ STRIPE_SECRET_KEY: 'sk_test_1' }), false);
   assert.equal(billingConfigured({ STRIPE_SECRET_KEY: 'sk_test_1', STRIPE_WEBHOOK_SECRET: 'whsec_1' }), true);
   assert.equal(billingConfigured({ STRIPE_SECRET_KEY: 'pk_live_1', STRIPE_WEBHOOK_SECRET: 'whsec_1' }), false);   // a publishable key is not a secret key
-  const s = billingSummary({ stripeSubscriptionId: 'sub_1', stripeStatus: 'active', billingIssue: 'true' }, { STRIPE_SECRET_KEY: 'sk_live_1', STRIPE_WEBHOOK_SECRET: 'w' });
+  const s = billingSummary({ stripeSubscriptionId: 'sub_1', stripeStatus: 'active', billingIssue: 'true', stripeLivemode: true }, { STRIPE_SECRET_KEY: 'sk_live_1', STRIPE_WEBHOOK_SECRET: 'w' });
   assert.equal(s.subscribed, true); assert.equal(s.billingIssue, true); assert.equal(s.mode, 'live');
 });
 
@@ -169,4 +169,16 @@ test('services: the webhook switches features only when the purchased services c
   assert.equal(again.feat_packaging, undefined, 'a renewal leaves Admin Center switches alone');
   const legacy = planFromSubscription({ id: 'sub_2', status: 'active', metadata: { tier: 'pro', appControl: 'true' } }, {});
   assert.equal(legacy.services, 'patching,appControl'); assert.equal(legacy.feat_apps, undefined);
+});
+
+test('test-mode IDs are ignored once live payments are on, and other-mode events are ignored', () => {
+  const testEnv = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' }, liveEnv = { STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec_y' };
+  const old = { stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1', stripeStatus: 'active' };   // saved before modes were recorded: test
+  assert.equal(stripeIdsCurrent(old, testEnv), true); assert.equal(stripeIdsCurrent(old, liveEnv), false);
+  assert.deepEqual([billingSummary(old, liveEnv).subscribed, billingSummary(old, liveEnv).hasCustomer], [false, false]);
+  const live = { ...old, stripeLivemode: true };
+  assert.equal(stripeIdsCurrent(live, liveEnv), true); assert.equal(billingSummary(live, liveEnv).subscribed, true);
+  assert.equal(planFromSubscription({ id: 'sub_9', livemode: true, status: 'active', metadata: {} }).stripeLivemode, true);
+  assert.equal(eventInCurrentMode({ livemode: false }, liveEnv), false); assert.equal(eventInCurrentMode({ livemode: true }, liveEnv), true);
+  assert.equal(eventInCurrentMode({ livemode: false }, testEnv), true);
 });

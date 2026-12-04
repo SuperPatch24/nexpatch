@@ -4,7 +4,9 @@ export const TRIAL_DAYS = 15;
 export const ANNUAL_DISCOUNT = 0.15;          // applies to the platform license only
 export const APP_CONTROL_PER_DEVICE = 0.15;   // per device per month, App Control service
 // App packaging service: flat per month by plan size (packaging is not per device). Billed monthly or with the annual plan.
-export const PACKAGING_PER_MONTH = { starter: 15, pro: 39, proplus: 99 };
+// App packaging (and a dedicated packaging engineer) is priced on request: no list price, never in a card checkout.
+export const PACKAGING_QUOTED = true;
+export const PACKAGING_QUOTE_MESSAGE = 'App packaging is priced on request. Send the plan request and NexpatchOnline will confirm the price with you.';
 
 // The services a company can choose, any combination (at least one). Each one switches on the matching feature.
 export const SERVICES = {
@@ -50,9 +52,8 @@ export function estimate({ tier, devices = 0, billing = 'monthly', appControl = 
   if (annual && !t.annual) return { error: `${t.label} is billed monthly only.` };
   const platform = r2(t.flat * (annual ? 1 - ANNUAL_DISCOUNT : 1));
   const usage = sv.patching ? r2(t.perDevice * n) : 0, appc = sv.appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0;
-  const packaging = sv.packaging ? r2(PACKAGING_PER_MONTH[tier] || 0) : 0;
-  const monthly = r2(platform + usage + packaging + appc);
-  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging, appControl: appc, monthly, overLimit: n > t.maxDevices,
+  const monthly = r2(platform + usage + appc);   // App packaging is quoted separately
+  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging: null, packagingQuoted: sv.packaging, appControl: appc, monthly, overLimit: n > t.maxDevices,
     suggest: n > t.maxDevices ? (['starter', 'pro', 'proplus'].find(k => TIERS[k].maxDevices >= n) || 'enterprise') : null,
     annualLicenseTotal: annual ? r2(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : null };
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import { stripeForm, subscriptionLines, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, periodEnd, monthlyFromSubscription, billingConfigured, billingSummary, invoiceTenantId, stripeIdsCurrent, eventInCurrentMode } from '../src/lib/billing.js';
-import { estimate, normalizeServices, servicesOf, validatePlanRequest, PACKAGING_PER_MONTH, serviceFeatureFields } from '../src/lib/plans.js';
+import { estimate, normalizeServices, servicesOf, validatePlanRequest, serviceFeatureFields } from '../src/lib/plans.js';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -147,18 +147,18 @@ test('services: any mix of Patching, App packaging and App Control, at least one
   assert.deepEqual(serviceFeatureFields({ patching: false, packaging: true, appControl: false }), { feat_apps: 'off', feat_packaging: 'on', feat_appControl: 'off' });
 });
 
-test('services: price lines and estimate follow the chosen services', () => {
+test('services: price lines and estimate follow the chosen services; App packaging is priced on request', () => {
   const kinds = s => subscriptionLines({ tier: 'pro', devices: 40, services: s }).lines.map(l => l.price_data.product_data.metadata.kind);
   assert.deepEqual(kinds({ patching: true }), ['license', 'devices']);
-  assert.deepEqual(kinds({ packaging: true }), ['license', 'packaging']);
-  assert.deepEqual(kinds({ patching: true, packaging: true, appControl: true }), ['license', 'devices', 'packaging', 'appcontrol']);
+  assert.deepEqual(kinds({ appControl: true }), ['license', 'appcontrol']);
+  assert.deepEqual(kinds({ patching: true, appControl: true }), ['license', 'devices', 'appcontrol']);
   assert.match(subscriptionLines({ tier: 'pro', services: {} }).error, /at least one service/);
-  const pk = subscriptionLines({ tier: 'pro', billing: 'annual', services: { packaging: true } }).lines[1];
-  assert.equal(pk.quantity, 1); assert.equal(pk.price_data.unit_amount, PACKAGING_PER_MONTH.pro * 12 * 100);
-  const e = estimate({ tier: 'pro', devices: 40, services: { packaging: true } });
-  assert.equal(e.usage, 0); assert.equal(e.packaging, PACKAGING_PER_MONTH.pro); assert.equal(e.monthly, 49 + PACKAGING_PER_MONTH.pro);
-  const c = checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { packaging: true } });
-  assert.equal(c.params.metadata.services, 'packaging');
+  assert.match(subscriptionLines({ tier: 'pro', services: { packaging: true } }).error, /priced on request/);
+  assert.match(subscriptionLines({ tier: 'pro', services: { patching: true, packaging: true } }).error, /priced on request/);
+  const e = estimate({ tier: 'pro', devices: 40, services: { packaging: true, patching: true } });
+  assert.equal(e.packaging, null); assert.equal(e.packagingQuoted, true); assert.equal(e.monthly, 49 + 40);
+  assert.match(checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { packaging: true } }).error, /priced on request/);
+  assert.equal(checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { patching: true } }).params.metadata.services, 'patching');
 });
 
 test('services: the webhook switches features only when the purchased services change', () => {

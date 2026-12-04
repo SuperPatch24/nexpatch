@@ -3,14 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { TIERS, TRIAL_DAYS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_PER_MONTH, estimate } from '../src/lib/plans.js';
+import { TIERS, TRIAL_DAYS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, estimate } from '../src/lib/plans.js';
 
 const html = readFileSync(fileURLToPath(new URL('../../public/index.html', import.meta.url)), 'utf8');
 const PLANS = JSON.parse(/const PLANS=\/\*plans\*\/(.*?)\/\*end\*\//s.exec(html)[1]);
 
 test('page plan table equals the API plan table', () => {
   assert.equal(PLANS.trialDays, TRIAL_DAYS); assert.equal(PLANS.annualDiscount, ANNUAL_DISCOUNT); assert.equal(PLANS.appControlPerDevice, APP_CONTROL_PER_DEVICE);
-  assert.deepEqual(PLANS.packagingPerMonth, PACKAGING_PER_MONTH);
+  assert.equal(PLANS.packagingPerMonth, undefined, 'App packaging has no list price');
   for (const k of ['starter', 'pro', 'proplus']) assert.deepEqual(PLANS.tiers[k], TIERS[k], k);
   assert.deepEqual(Object.keys(PLANS.tiers), ['starter', 'pro', 'proplus']);
 });

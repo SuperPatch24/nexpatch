@@ -782,6 +782,56 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
 .br-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
 .br-legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
 .br-legend .l-cur::before{background:var(--green)}.br-legend .l-upd::before{background:var(--amber)}.br-legend .l-old::before{background:var(--red)}
+
+/* Landing charts (example data). They draw in when their card reaches the screen (the reveal adds .in). */
+#public .lp-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+#public .lp-chart{margin:0;background:#fff;border:1px solid var(--lp-line,#E2E6F2);border-radius:18px;padding:20px 20px 18px;box-shadow:0 18px 40px -30px rgba(28,40,140,.35);display:flex;flex-direction:column;gap:12px}
+#public .lp-chart-flat{box-shadow:none;background:var(--lp-mist,#F4F6FC)}
+#public .lp-chart figcaption b{display:block;font-family:var(--font-head);font-size:1.05rem}
+#public .lp-chart figcaption span{font-size:.84rem;color:var(--lp-slate,#566080)}
+#public .lp-big{font-family:var(--font-head);font-weight:700;font-size:2.4rem;letter-spacing:-.04em;line-height:1}
+#public .lp-big small{font-family:"IBM Plex Sans",sans-serif;font-size:.8rem;font-weight:600;color:#0B7A55;letter-spacing:0;margin-left:8px;vertical-align:middle}
+#public .lp-line{width:100%;height:auto;overflow:visible}
+#public .lp-line .grid line{stroke:#E8EBF5;stroke-width:1}
+#public .lp-line .ln{fill:none;stroke:#3346E0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1) .2s}
+#public .lp-line .area{opacity:0;transition:opacity .8s ease 1.2s}
+#public .lp-line .pt{fill:#fff;stroke:#3346E0;stroke-width:3;opacity:0;transition:opacity .3s ease 1.7s}
+#public .lp-chart.in .lp-line .ln{stroke-dashoffset:0}#public .lp-chart.in .lp-line .area,#public .lp-chart.in .lp-line .pt{opacity:1}
+#public .lp-kv{list-style:none;margin:auto 0 0;padding:12px 0 0;border-top:1px solid var(--lp-line,#E2E6F2);display:grid;gap:6px;font-size:.88rem}
+#public .lp-kv li{display:flex;justify-content:space-between}#public .lp-kv span{color:var(--lp-slate,#566080)}#public .lp-kv b.good{color:#0B7A55}
+#public .lp-donut-row{display:flex;align-items:center;gap:18px}
+#public .lp-donut{width:132px;height:132px;flex:none;transform:rotate(-90deg)}
+#public .lp-donut circle{fill:none;stroke-width:14}
+#public .lp-donut .track{stroke:#EEF0F7}
+#public .lp-donut .seg{stroke-dasharray:0 100;stroke-dashoffset:calc(-1 * var(--o,0));transition:stroke-dasharray 1.4s cubic-bezier(.4,0,.2,1) .2s}
+#public .lp-donut .ok{stroke:#12A66F}#public .lp-donut .bad{stroke:#E5484D}
+#public .lp-chart.in .lp-donut .seg{stroke-dasharray:var(--v) 100}
+#public .lp-donut text{transform:rotate(90deg);transform-origin:60px 60px;fill:var(--lp-ink,#0F1530)}
+#public .lp-donut .v{font:700 22px "Sora",sans-serif}#public .lp-donut .l{font-size:10px;fill:#566080}
+#public .lp-legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.88rem}
+#public .lp-legend li{display:flex;align-items:center;gap:8px;color:var(--lp-slate,#566080)}#public .lp-legend b{color:var(--lp-ink,#0F1530);margin-left:auto;padding-left:10px}
+#public .lp-legend i{width:10px;height:10px;border-radius:3px}#public .lp-legend .ok{background:#12A66F}#public .lp-legend .bad{background:#E5484D}#public .lp-legend .wait{background:#E8A33D}
+#public .lp-note{margin:0;font-size:.86rem;color:var(--lp-slate,#566080)}
+#public .lp-key-b,#public .lp-key-a{display:inline-block;width:18px;height:8px;border-radius:999px;margin:0 6px 0 10px;vertical-align:1px;background:#F5B7B0}#public .lp-key-b{margin-left:0}#public .lp-key-a{background:#0F1530}
+#public .lp-bars{display:grid;gap:12px}
+#public .lp-bars>div{display:grid;grid-template-columns:76px 1fr auto;align-items:center;column-gap:10px;position:relative;font-size:.86rem}
+#public .lp-bars-days>div{grid-template-columns:118px 1fr auto}
+#public .lp-bars span{color:var(--lp-slate,#566080)}
+#public .lp-bars i{grid-column:2;grid-row:1;height:12px;border-radius:999px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+#public .lp-bars i.b{opacity:.28}#public .lp-bars-days i.b{opacity:1}
+#public .lp-bars i.a{background:#0F1530;height:12px;transition-delay:.7s}
+#public .lp-bars .crit{background:#E5484D}#public .lp-bars .high{background:#F07B3F}#public .lp-bars .med{background:#E8A33D}#public .lp-bars .low{background:#9AA6C8}
+#public .lp-bars b{grid-column:3;font-variant-numeric:tabular-nums;white-space:nowrap}
+#public .lp-chart.in .lp-bars i{width:var(--w)}
+#public .lp-replist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:18px;background:var(--lp-line,#E2E6F2);border:1px solid var(--lp-line,#E2E6F2);border-radius:16px;overflow:hidden}
+#public .lp-replist>div{background:#fff;padding:16px 18px}
+#public .lp-replist b{display:block;font-size:.95rem;margin-bottom:3px}#public .lp-replist span{font-size:.84rem;color:var(--lp-slate,#566080)}
+#public .security{grid-template-columns:1.1fr 1fr}
+@media (max-width:980px){#public .lp-charts{grid-template-columns:1fr}#public .lp-replist{grid-template-columns:1fr 1fr}#public .security{grid-template-columns:1fr}}
+html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #public .lp-line .area,html:not(.lp-rv) #public .lp-line .pt{opacity:1}html:not(.lp-rv) #public .lp-donut .seg{stroke-dasharray:var(--v) 100}html:not(.lp-rv) #public .lp-bars i{width:var(--w)}
+@media (max-width:560px){#public .lp-replist{grid-template-columns:1fr}#public .lp-donut{width:110px;height:110px}}
+@media (prefers-reduced-motion:reduce){#public .lp-line .ln{stroke-dashoffset:0;transition:none}#public .lp-line .area,#public .lp-line .pt{opacity:1;transition:none}
+  #public .lp-donut .seg{stroke-dasharray:var(--v) 100;transition:none}#public .lp-bars i{width:var(--w);transition:none}}
 </style>
 </head>
 <body>
@@ -810,9 +860,9 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="wrap hero" aria-labelledby="heroTitle">
       <div>
-        <p class="kicker lp-up" id="heroEyebrow" style="--d:0ms">Built for Microsoft Intune teams</p>
-        <h1 id="heroTitle">Every device patched and up to date. Proof in one report.</h1>
-        <p class="big lp-up" id="heroSubtitle" style="--d:650ms">NexpatchOnline finds what’s installed on your Intune devices, packages new app versions, rolls them out in rings, and reports exactly who is patched, who is behind, and why.</p>
+        <p class="kicker lp-up" id="heroEyebrow" style="--d:0ms">Security-first patching for Microsoft Intune</p>
+        <h1 id="heroTitle">Every device patched. Every vulnerability closed.</h1>
+        <p class="big lp-up" id="heroSubtitle" style="--d:650ms">NexpatchOnline finds the vulnerable apps on your Intune devices, fixes the exploited ones first, rolls every update out safely in rings, and proves each fix to your manager and your auditor.</p>
         <div class="row lp-up" style="--d:800ms">
           <button class="btn primary lg" type="button" data-trial="pro">Try it free for 15 days</button>
           <button class="btn lg" type="button" data-go="login">Sign in</button>
@@ -836,12 +886,12 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
 
     <div class="wrap lp-stats" aria-label="At a glance">
       <div class="rv"><b>15 days</b><span>Free trial with Pro limits. No credit card.</span></div>
-      <div class="rv"><b>No agent needed</b><span>To patch. An optional device agent adds per-device results.</span></div>
-      <div class="rv"><b>3 rings</b><span>Pilot, early adopters, then everyone else.</span></div>
+      <div class="rv"><b>Exploited first</b><span>Known-exploited vulnerabilities go to the top of every list.</span></div>
+      <div class="rv"><b>3 rings</b><span>Pilot, early adopters, then everyone. No surprise breakage.</span></div>
     </div>
 
     <section class="wrap sec" id="pub-platform" aria-labelledby="platSecTitle">
-      <h2 class="big" id="platSecTitle">One platform for patching, packaging and control.</h2>
+      <h2 class="big" id="platSecTitle">One platform to patch, package and lock down.</h2>
       <p class="lede">Use all of it, or only the parts you need. Each part has its own permissions, so you only approve what you use.</p>
       <div class="lp-mods"><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg><h3>Find and track apps</h3><p>Reads what Intune already knows, matches it to the catalog and shows which apps are behind.</p><ul><li>Catalog of verified, ready-to-package apps</li><li>Checks for new versions every day</li></ul></div><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg><h3>Package and publish</h3><p>Turns a catalog app or your own installer into an Intune app and publishes it to your tenant.</p><ul><li>Company-only apps stay private to you</li><li>Update-only apps for existing installs</li></ul></div><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Roll out in rings</h3><p>Pilot group first, then early adopters, then everyone, with the waits and deadlines you choose.</p><ul><li>Every update reaches a test group first</li><li>Deployments tracked per app</li></ul></div><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><h3>App Control</h3><p>Only approved apps run. Build the base policy, watch what gets blocked and allow what people need.</p><ul><li>Supplemental policies without writing XML</li><li>Activity and reports for blocked apps</li></ul></div><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5 14a8 8 0 0014 3M19 10A8 8 0 005 7"/></svg><h3>Automation</h3><p>Add devices to a group a set time after they enroll. Checks every 15 minutes or on a slower schedule.</p><ul><li>Preview before anything changes</li><li>Never removes devices from a group</li></ul></div><div class="lp-mod rv"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3>Reports for managers and auditors</h3><p>Patch Tuesday compliance, Microsoft 365 builds, storage, Windows versions and devices gone quiet.</p><ul><li>Download as CSV or Excel</li><li>Shows who is behind and why</li></ul></div></div>
     </section>
@@ -894,24 +944,56 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     </section>
 
     <section class="wrap sec" id="pub-reports" aria-labelledby="repSecTitle">
-      <div class="rep-sec">
-        <div>
-          <h2 class="big" id="repSecTitle">Reports your manager and your auditor will both read.</h2>
-          <p class="lede">Intune shows you devices one at a time. NexpatchOnline answers the questions people actually ask, and every report downloads as CSV or Excel.</p>
-          <div class="row"><button class="btn primary" type="button" data-trial="pro">Try it free for 15 days</button><button class="btn" type="button" data-demo>See sample reports</button></div>
-        </div>
-        <table class="rep-list">
-          <caption class="sr">Reports included</caption>
-          <tbody>
-            <tr><th scope="row">Monthly Patch Tuesday compliance</th><td>Which devices installed this month’s update, which didn’t, and how that compares with last month.</td></tr>
-            <tr><th scope="row">Microsoft 365 Apps updates</th><td>Which devices run an older Office build than the rest of your fleet.</td></tr>
-            <tr><th scope="row">Storage and memory</th><td>Devices that are almost out of disk space or too small on memory for the next Windows upgrade.</td></tr>
-            <tr><th scope="row">Windows versions</th><td>How many devices run each Windows release, and how many are behind on updates.</td></tr>
-            <tr><th scope="row">Compliance and encryption</th><td>Devices that fail Intune compliance or have no disk encryption.</td></tr>
-            <tr><th scope="row">No recent check-in</th><td>Devices that haven’t reported for 30 days, so you can chase them before they become a risk.</td></tr>
-          </tbody>
-        </table>
+      <h2 class="big" id="repSecTitle">Reports your manager and your auditor will both read.</h2>
+      <p class="lede">Intune shows you devices one at a time. NexpatchOnline answers the questions people actually ask: are we patched, did the installs work, and what is still exposed. Every report downloads as Excel or PDF.</p>
+      <div class="lp-charts">
+        <figure class="lp-chart rv">
+          <figcaption><b>Patching report</b><span>Installs on the latest version, last 8 weeks</span></figcaption>
+          <div class="lp-big">92%<small>&#9650; 31 pts</small></div>
+          <svg viewBox="0 0 320 130" class="lp-line" role="img" aria-label="Patch compliance rising from 61% to 92% over eight weeks">
+            <defs><linearGradient id="lpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3346E0" stop-opacity=".28"/><stop offset="1" stop-color="#3346E0" stop-opacity="0"/></linearGradient></defs>
+            <g class="grid"><line x1="0" y1="20" x2="320" y2="20"/><line x1="0" y1="65" x2="320" y2="65"/><line x1="0" y1="110" x2="320" y2="110"/></g>
+            <path class="area" d="M0 75 L45 70 L91 62 L137 48 L183 40 L229 30 L274 24 L320 19 L320 130 L0 130Z" fill="url(#lpArea)"/>
+            <path class="ln" d="M0 75 L45 70 L91 62 L137 48 L183 40 L229 30 L274 24 L320 19" pathLength="1"/>
+            <circle class="pt" cx="320" cy="19" r="5"/>
+          </svg>
+          <ul class="lp-kv"><li><span>Behind</span><b>214 installs</b></li><li><span>Patch Tuesday</span><b>96% installed</b></li></ul>
+        </figure>
+        <figure class="lp-chart rv">
+          <figcaption><b>Installation report</b><span>Results Intune reported this month</span></figcaption>
+          <div class="lp-donut-row">
+            <svg viewBox="0 0 120 120" class="lp-donut" role="img" aria-label="97% of installations succeeded">
+              <circle cx="60" cy="60" r="48" class="track"/>
+              <circle cx="60" cy="60" r="48" class="seg ok" pathLength="100" style="--v:97"/>
+              <circle cx="60" cy="60" r="48" class="seg bad" pathLength="100" style="--v:2.4;--o:97"/>
+              <text x="60" y="58" text-anchor="middle" class="v">97%</text><text x="60" y="76" text-anchor="middle" class="l">succeeded</text>
+            </svg>
+            <ul class="lp-legend"><li><i class="ok"></i>Installed <b>1,284</b></li><li><i class="bad"></i>Failed <b>31</b></li><li><i class="wait"></i>Retrying <b>9</b></li></ul>
+          </div>
+          <p class="lp-note">Every failure comes with the reason in plain words, and how many devices it hit.</p>
+        </figure>
+        <figure class="lp-chart rv">
+          <figcaption><b>Vulnerability report</b><span>Open CVEs on your devices, before and after</span></figcaption>
+          <div class="lp-bars" role="img" aria-label="Critical vulnerabilities from 14 to 0, high from 38 to 3, medium from 52 to 9">
+            <div><span>Critical</span><i class="b crit" style="--w:27%"></i><i class="a" style="--w:0%"></i><b>14 &rarr; 0</b></div>
+            <div><span>High</span><i class="b high" style="--w:73%"></i><i class="a" style="--w:6%"></i><b>38 &rarr; 3</b></div>
+            <div><span>Medium</span><i class="b med" style="--w:100%"></i><i class="a" style="--w:17%"></i><b>52 &rarr; 9</b></div>
+          </div>
+          <p class="lp-note"><span class="lp-key-b"></span>Before <span class="lp-key-a"></span>After 30 days with NexpatchOnline</p>
+          <ul class="lp-kv"><li><span>Known exploited</span><b class="good">0 left</b></li><li><span>Fixed with one click</span><b>11 apps</b></li></ul>
+        </figure>
       </div>
+      <div class="lp-replist rv">
+        <div><b>Patch Tuesday compliance</b><span>Which devices installed this month’s Windows update, compared with last month.</span></div>
+        <div><b>Edge and Chrome</b><span>Browser versions against the latest release, with known CVEs.</span></div>
+        <div><b>Microsoft 365 Apps</b><span>Devices on an older Office build than the rest of your fleet.</span></div>
+        <div><b>Windows versions</b><span>Each Windows release in use and how far behind on updates.</span></div>
+        <div><b>Compliance and encryption</b><span>Devices failing Intune compliance or without disk encryption.</span></div>
+        <div><b>App Control activity</b><span>What was blocked or audited, and what you allowed.</span></div>
+        <div><b>Storage and memory</b><span>Devices almost out of disk or too small for the next upgrade.</span></div>
+        <div><b>No recent check-in</b><span>Devices silent for 30 days, before they become a risk.</span></div>
+      </div>
+      <div class="row" style="margin-top:22px"><button class="btn primary" type="button" data-trial="pro">Try it free for 15 days</button><button class="btn" type="button" data-demo>See sample reports</button><span class="small" style="align-self:center">Charts show example data.</span></div>
     </section>
 
     <section class="wrap sec" id="pub-how" aria-labelledby="howTitle">
@@ -927,14 +1009,27 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     <section class="wrap sec" id="pub-security" aria-labelledby="secTitle">
       <div class="security">
         <div>
-          <h2 class="big" id="secTitle">Your tenant stays in your control.</h2>
-          <p class="lede" style="margin:0">NexpatchOnline works through Microsoft Graph with permissions you review before you approve. You can see what it does, and remove it at any time.</p>
+          <h2 class="big" id="secTitle">Security first. From the first sign-in.</h2>
+          <p class="lede" style="margin:0 0 18px">NexpatchOnline works through Microsoft Graph with least-privilege permissions you review before you approve. Nothing runs on your devices that Intune didn’t put there, and you can remove access at any time.</p>
+          <figure class="lp-chart lp-chart-flat rv" style="margin:0">
+            <figcaption><b>Exposure window</b><span>Days from a fix being released to 90% of devices having it</span></figcaption>
+            <div class="lp-bars lp-bars-days" role="img" aria-label="Known-exploited fixes in 2 days, critical in 4, high in 7, other updates in 12">
+              <div><span>Known exploited</span><i class="b crit" style="--w:17%"></i><b>2 days</b></div>
+              <div><span>Critical</span><i class="b high" style="--w:33%"></i><b>4 days</b></div>
+              <div><span>High</span><i class="b med" style="--w:58%"></i><b>7 days</b></div>
+              <div><span>Everything else</span><i class="b low" style="--w:100%"></i><b>12 days</b></div>
+            </div>
+            <p class="lp-note">Example: exploited and critical fixes go through the rings faster than routine updates.</p>
+          </figure>
         </div>
         <ul class="ticks">
-          <li><b>No agents</b><span>Updates install through the Intune Management Extension already on your devices.</span></li>
-          <li><b>Clear permissions</b><span>Every Microsoft Graph permission is listed before you connect.</span></li>
-          <li><b>Revoke anytime</b><span>Remove NexpatchOnline’s access from Microsoft Entra ID whenever you choose.</span></li>
+          <li><b>Exploited first</b><span>Vulnerabilities on CISA’s known-exploited list rise to the top, with a one-click fix.</span></li>
+          <li><b>Least privilege</b><span>Every Microsoft Graph permission is listed before you connect, and each add-on asks for its own.</span></li>
+          <li><b>App Control</b><span>Only approved apps run. Build and deploy Windows App Control policies without writing XML.</span></li>
           <li><b>Pilot first</b><span>Every update reaches a small test group before anyone else.</span></li>
+          <li><b>Every action audited</b><span>Who published what, to which group, and when.</span></li>
+          <li><b>Encrypted</b><span>HTTPS everywhere, and your data encrypted at rest in Microsoft Azure.</span></li>
+          <li><b>Revoke anytime</b><span>Remove NexpatchOnline’s access from Microsoft Entra ID whenever you choose.</span></li>
         </ul>
       </div>
     </section>
@@ -946,9 +1041,9 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
       <p class="small" id="planNotes"></p>
       <div class="lp-pro" id="pub-packaging-service" aria-labelledby="proTitle">
         <div>
-          <p class="kicker">Managed service</p>
-          <h3 id="proTitle">A dedicated packaging engineer for your apps</h3>
-          <p>A named NexpatchOnline engineer packages, tests and looks after the apps you can’t get from the catalog, so your team doesn’t have to.</p>
+          <p class="kicker">App packaging, priced on request</p>
+          <h3 id="proTitle">App packaging and a dedicated packaging engineer</h3>
+          <p>Turn your own installers into tested Intune apps, or have a named NexpatchOnline engineer package and look after the apps you can’t get from the catalog, so your team doesn’t have to.</p>
           <ul class="lp-pro-list">
             <li>Your business and line-of-business apps, including complex suites, licence keys and custom settings</li>
             <li>Each package tested before it reaches your pilot ring, then kept up to date when the vendor releases a new version</li>
@@ -961,13 +1056,13 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
           <button class="btn primary lg" type="button" data-quote="packaging">Contact us for a quote</button>
         </div>
       </div>
-      <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Choose any mix of Patching, App packaging and App Control. Each plan includes the platform license.</p></div></div>
+      <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Choose Patching, App Control or both. Each plan includes the platform license. App packaging and a dedicated packaging engineer are priced on request: <button class="linkbtn" type="button" data-quote="packaging" style="padding:0;text-decoration:underline">contact us for a quote</button>.</p></div></div>
         <div class="grid2" style="margin-top:12px">
           <label class="field"><span>Managed devices</span><input id="estDevices" type="number" min="1" max="100000" value="100"></label>
           <label class="field"><span>Plan</span><select id="estTier"></select></label>
           <label class="field"><span>Billing for the platform license</span><select id="estBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
           </div>
-        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
         <dl class="pk-review" id="estOut" aria-live="polite"></dl>
         <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
       </div>
@@ -2132,7 +2227,7 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     <p class="small" id="planReqNow"></p>
     <label class="field"><span>Plan</span><select id="planReqTier"></select></label>
     <label class="field"><span>Platform license billing</span><select id="planReqBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
-    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planReqPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planReqPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="planReqAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planReqPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planReqPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planReqAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
     <p class="small" style="margin:-4px 0 8px">App Control uses its own Microsoft permissions. If you add it, an administrator approves them separately on the Connect page.</p>
     <dl class="pk-review" id="planReqEst" style="margin-top:12px"></dl>
     <label class="field"><span>Note for NexpatchOnline (optional)</span><input type="text" id="planReqNote" maxlength="300"></label>
@@ -2182,7 +2277,7 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
     <p class="small" id="planDlgOrg"></p>
     <label class="field"><span>Plan</span><select id="planDlgTier"><option value="starter">Starter (up to 25 devices, monthly only)</option><option value="pro">Pro</option><option value="proplus">Pro Plus</option><option value="enterprise">Enterprise (custom limits)</option></select></label>
     <label class="field"><span>Platform license billing</span><select id="planDlgBilling"><option value="monthly">Monthly</option><option value="annual">Annual</option></select></label>
-    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planDlgPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps, flat monthly</small></span></label><label class="check"><input type="checkbox" id="planDlgAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planDlgPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planDlgAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
     <label class="field"><span>Note (invoice number, agreed terms…)</span><input type="text" id="planDlgNote" maxlength="200"></label>
     <p class="small">This records the plan and sets the monthly limits, and switches Patching, App packaging and App Control on or off to match the services. You can still change each one in the Admin Center under Company access. It does not bill anyone.</p>
     <p id="planDlgMsg" class="small" style="margin:8px 0 0"></p>
@@ -4031,7 +4126,8 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-re
     h.setAttribute('aria-label',text);
     let i=0; const words=text.split(/\s+/);
     h.innerHTML=words.map(w=>{
-      if(/^patched$/i.test(w)) return '<span class="lp-w" aria-hidden="true" style="--i:'+(i++)+'"><span class="lp-rot"><span class="on">'+w+'</span><span>updated</span><span>secured</span><span>reported</span></span></span>';
+      const pm=/^(patched)([.,]?)$/i.exec(w);
+      if(pm) return '<span class="lp-w" aria-hidden="true" style="--i:'+(i++)+'"><span class="lp-rot"><span class="on">'+pm[1]+'</span><span>updated</span><span>secured</span><span>protected</span></span>'+pm[2]+'</span>';
       return '<span class="lp-w" aria-hidden="true" style="--i:'+(i++)+'">'+w.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>';
     }).join(' ');
   }
@@ -4344,28 +4440,28 @@ function renderPackageDetection(){
 $('#pkDetectType').addEventListener('change',renderPackageDetection);$('#pkType').addEventListener('change',()=>{if($('#pkDetectType').value==='auto')renderPackageDetection();});
 renderPackageDetection();
 /* ---------- Plans and pricing (mirrors api/src/lib/plans.js; a test keeps them equal) ---------- */
-const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"packagingPerMonth":{"starter":15,"pro":39,"proplus":99},"tiers":{"starter":{"label":"Starter","flat":19,"perDevice":0,"maxDevices":25,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":1.0,"maxDevices":150,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":1.0,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
+const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"tiers":{"starter":{"label":"Starter","flat":19,"perDevice":0,"maxDevices":25,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":1.0,"maxDevices":150,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":1.0,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
 const money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const money2=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round(n*100)/100;
 function planEstimate(tier,devices,billing,svc){const t=PLANS.tiers[tier];if(!t)return null;const n=Math.max(0,Math.floor(Number(devices)||0)),annual=billing==='annual'&&t.annual;
  const sv=svc&&typeof svc==='object'?svc:{patching:true,packaging:false,appControl:!!svc};
- const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=sv.patching?r2(t.perDevice*n):0,pkg=sv.packaging?r2(PLANS.packagingPerMonth[tier]||0):0,appc=sv.appControl?r2(PLANS.appControlPerDevice*n):0;return{platform,usage,pkg,appc,total:r2(platform+usage+pkg+appc),annual,n,over:n>t.maxDevices,sv}}
+ const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=sv.patching?r2(t.perDevice*n):0,pkg=0,appc=sv.appControl?r2(PLANS.appControlPerDevice*n):0;return{platform,usage,pkg,appc,total:r2(platform+usage+pkg+appc),annual,n,over:n>t.maxDevices,sv}}
 const SVC_LABEL={patching:'Patching',packaging:'App packaging',appControl:'App Control'};
-function svcRead(p){return{patching:$('#'+p+'Patch').checked,packaging:$('#'+p+'Pkg').checked,appControl:$('#'+p+'AC').checked}}
-function svcWrite(p,s){s=s||{patching:true};$('#'+p+'Patch').checked=!!s.patching;$('#'+p+'Pkg').checked=!!s.packaging;$('#'+p+'AC').checked=!!s.appControl}
+function svcRead(p){const pk=$('#'+p+'Pkg');return{patching:$('#'+p+'Patch').checked,packaging:!!(pk&&pk.checked),appControl:$('#'+p+'AC').checked}}
+function svcWrite(p,s){s=s||{patching:true};$('#'+p+'Patch').checked=!!s.patching;const pk=$('#'+p+'Pkg');if(pk)pk.checked=!!s.packaging;$('#'+p+'AC').checked=!!s.appControl}
 const svcAny=s=>!!(s&&(s.patching||s.packaging||s.appControl));
 const svcText=s=>Object.keys(SVC_LABEL).filter(k=>s&&s[k]).map(k=>SVC_LABEL[k]).join(', ')||'no services';
-function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging',money(e.pkg)+' / month']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
+function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging','Priced on request: we confirm it with you']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
 
 function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;
  const card=(id)=>{const t=T[id];return '<div class="feature"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:2rem;margin:4px 0">'+money(t.flat)+' <small>/ month</small></h3>'+
-  '<p>platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per device per month':'included, no per-device charge')+'; App packaging <b>'+money(PLANS.packagingPerMonth[id])+'</b> per month.</p>'+
-  '<p><b>Up to '+t.maxDevices.toLocaleString()+' devices</b></p><p>'+t.customApps+' custom app builds and '+t.packageRequests+' app package requests per month</p>'+
+  '<p>platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per device per month':'included, no per-device charge')+'.</p>'+
+  '<p><b>Up to '+t.maxDevices.toLocaleString()+' devices</b></p>'+
   '<p class="small">'+(t.annual?'Annual license: '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year (save 15%).':'Monthly billing only.')+'</p>'+
   '<button class="btn primary" type="button" data-trial="'+id+'">Start 15-day free trial</button></div>'};
  el.innerHTML=['starter','pro','proplus'].map(card).join('')+'<div class="feature"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p>Custom device counts, app creation and request limits, multi-tenant environments, onboarding, security reviews and priority support.</p><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales for a quote</button></div>';
- $('#planNotes').textContent='Pick the services you need: Patching, App packaging, App Control, or any mix of them. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per device per month on any plan. Annual billing discounts the platform license by 15%. Starter has no annual option and no per-device charge. Plans, prices and limits are proposed and not yet billed.';
+ $('#planNotes').textContent='Pick the services you need: Patching, App Control, or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per device per month on any plan. Annual billing discounts the platform license by 15%. Starter has no annual option and no per-device charge. Plans, prices and limits are proposed and not yet billed.';
  $('#estTier').innerHTML=['starter','pro','proplus'].map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');estUpdate(true)}
 function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=['starter','pro','proplus'].find(i=>PLANS.tiers[i].maxDevices>=d);
  if(auto){ if(!fit){ $('#estTier').value='proplus'; } else $('#estTier').value=fit; }
@@ -4373,7 +4469,7 @@ function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=['s
  const sv=svcRead('est'),e=planEstimate(tier,d,bill.value,sv);
  orgRows($('#estOut'),svcRows(e,t,e.n.toLocaleString()+' devices'));$('#estTrial').disabled=!svcAny(sv);
  $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' devices: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' devices. Pick '+PLANS.tiers[fit].label+' or larger.':''}
-['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estPkg','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
+['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
 $('#estTrial').addEventListener('click',()=>startTrial($('#estTier').value,svcRead('est')));
 /* "Try it free": remember which plan the visitor looked at, then send them to sign in. Nothing is charged; the trial starts when they connect. */
 function startTrial(tier,sv){sv=sv&&typeof sv==='object'?sv:null;try{localStorage.setItem('nexpatch.interest',JSON.stringify({tier:PLANS.tiers[tier]?tier:'pro',appControl:!!(sv&&sv.appControl),services:sv}))}catch(e){}location.hash='#login'}
@@ -4387,7 +4483,7 @@ let ORG_D=null;
 function planReqSync(){const B=(ORG_D&&ORG_D.billing)||{},canPay=!!B.enabled&&!B.subscribed&&$('#planReqTier').value!=='enterprise';$('#planReqPay').hidden=!canPay;$('#planReqSend').className=canPay?'btn':'btn primary';$('#planReqHow').textContent=canPay?'Pay by card on Stripe\u2019s secure page and your plan starts as soon as the payment goes through. Prices are in US dollars and the per-device part follows the devices you have. Or send a request and we will arrange it with you.':B.subscribed?'You already have a subscription. Send a request and we will change it for you. Use Manage billing for your card and invoices.':'This sends your request to NexpatchOnline. Nothing is charged here: we confirm the plan with you and activate it, and your limits change when we do.';const t=PLANS.tiers[$('#planReqTier').value];const ann=$('#planReqBilling').querySelector('[value=annual]');ann.disabled=!!t&&!t.annual;if(t&&!t.annual)$('#planReqBilling').value='monthly';
  const dev=(ORG_D&&ORG_D.entitlements&&ORG_D.entitlements.usage&&ORG_D.entitlements.usage.devicesSeen)||0;
  if(!t){orgRows($('#planReqEst'),[['Price','Custom: we will contact you']]);return}
- const sv=svcRead('planReq'),e=planEstimate($('#planReqTier').value,dev,$('#planReqBilling').value,sv);$('#planReqPay').disabled=$('#planReqSend').disabled=!svcAny(sv);
+ const sv=svcRead('planReq'),e=planEstimate($('#planReqTier').value,dev,$('#planReqBilling').value,sv);$('#planReqSend').disabled=!svcAny(sv);$('#planReqPay').disabled=!svcAny(sv)||sv.packaging;$('#planReqPay').title=sv.packaging?'App packaging is priced on request: send the request and we confirm the price with you.':'';
  orgRows($('#planReqEst'),[...svcRows(e,t,'about '+dev.toLocaleString()+' devices'),...(!svcAny(sv)?[['Services','Choose at least one']]:[]),...(e.over?[['Heads up','This plan covers up to '+t.maxDevices.toLocaleString()+' devices']]:[])]);}
 function drawPlanReq(d){const el=$('#orgPlanReq'),admin=['admin','owner'].includes(currentRole());$('#orgChangePlan').hidden=!admin;$('#orgBilling').hidden=!(admin&&d.billing&&d.billing.enabled&&d.billing.hasCustomer);el.textContent='';
  const r=d.planRequest;if(!r)return;

@@ -8,7 +8,7 @@ What is charged
 - Platform license (Starter $19, Pro $49, Pro Plus $129 a month; annual is 15% off the license).
 - The services the company chose, at least one:
   - **Patching**: per device on Pro and Pro Plus (Stripe line kind `devices`).
-  - **App packaging**: flat monthly price per plan, Starter $15, Pro $39, Pro Plus $99 (kind `packaging`).
+  - **App packaging**: priced on request, never in a card checkout. A checkout that includes it is refused; send a plan request and set the service when you activate the plan.
   - **App Control**: per device on any plan (kind `appcontrol`).
 - The subscription metadata carries `services` (for example `patching,packaging`). When a payment switches the plan on,
   the matching features are turned on or off; later renewals leave the Admin Center switches alone.

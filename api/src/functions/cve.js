@@ -2,6 +2,7 @@ import { app } from '@azure/functions';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getRow, putRow, listRows, saveTenant, getTenant } from '../lib/store.js';
 import { platformRole } from '../lib/platform.js';
+import { EDGE_CPE, CHROME_CPE } from '../lib/browsers.js';
 import { container, blobClient } from '../lib/blobs.js';
 import { NVD_CVES, NVD_CPES, CVE_CONTAINER, REFRESH_HOURS, cleanCpeProduct, blobNameFor, compactCve, mergeCves, vulnerabilityReport, cpeCandidates } from '../lib/cve.js';
 
@@ -60,7 +61,8 @@ const catalogWithCpe = async () => (await listRows('Catalog', 'global', 5000)).f
 app.timer('cveSync', { schedule: '0 40 * * * *',
   handler: async (_t, context) => {
     const status = new Map((await listRows('CveStatus', 'global', 5000)).map(r => [r.cpe, r]));
-    const due = [...new Set((await catalogWithCpe()).map(a => a.cpe))]
+    // Browsers in the browser report are checked even when they aren't in the catalog (Edge never is).
+    const due = [...new Set([...(await catalogWithCpe()).map(a => a.cpe), EDGE_CPE, CHROME_CPE])]
       .filter(c => { const s = status.get(c); return !s?.lastOkAt || Date.now() - Date.parse(s.lastOkAt) > REFRESH_HOURS * 3600e3; })
       .sort((a, b) => String(status.get(a)?.lastOkAt || '').localeCompare(String(status.get(b)?.lastOkAt || '')));
     const until = Date.now() + 8 * 60e3;

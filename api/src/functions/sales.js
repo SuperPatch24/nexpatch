@@ -32,15 +32,17 @@ app.http('salesContact', { methods: ['POST'], authLevel: 'anonymous', route: 'sa
     const country = String(body.country || '').trim().slice(0, 80);
     const devices = String(body.devices || '').trim().slice(0, 40);
     const message = String(body.message || '').trim().slice(0, 3000);
+    const TOPICS = { enterprise: 'Enterprise plan', packaging: 'Dedicated packaging engineer', demo: 'Product demo', other: 'Something else' };
+    const topic = Object.hasOwn(TOPICS, body.topic) ? body.topic : 'enterprise';
     if (!name || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 400, jsonBody: { error: 'Enter your name, company and a valid business email.' } };
     if (!body.consent) return { status: 400, jsonBody: { error: 'Please confirm that we may contact you about this enquiry.' } };
     const client = leadsTable();
     await client.createTable().catch(e => { if (e.statusCode !== 409) throw e; });
     const id = randomUUID();
-    await client.createEntity({ partitionKey: 'sales', rowKey: id, name, email, company, country, devices, message,
+    await client.createEntity({ partitionKey: 'sales', rowKey: id, name, email, company, country, devices, message, topic,
       source: 'public-website', createdAt: new Date().toISOString(), status: 'new' });
     recent.set(ip, now);
-    await notifyPlatformAdmins({ subject: `New NexpatchOnline enterprise enquiry: ${company}`, htmlContent: `<p>A new enterprise enquiry was submitted.</p><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Company:</strong> ${escapeHtml(company)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Country:</strong> ${escapeHtml(country)}</p><p><strong>Devices:</strong> ${escapeHtml(devices)}</p><p><strong>Message:</strong><br>${escapeHtml(message).replaceAll('\n','<br>')}</p>`, textContent: `New enterprise enquiry from ${name} at ${company}. Email: ${email}. Country: ${country}. Devices: ${devices}. Message: ${message}`, tags: ['enterprise-enquiry'] }, context);
+    await notifyPlatformAdmins({ subject: `New NexpatchOnline enquiry (${TOPICS[topic]}): ${company}`, htmlContent: `<p>A new enquiry was submitted.</p><p><strong>About:</strong> ${escapeHtml(TOPICS[topic])}</p><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Company:</strong> ${escapeHtml(company)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Country:</strong> ${escapeHtml(country)}</p><p><strong>Devices:</strong> ${escapeHtml(devices)}</p><p><strong>Message:</strong><br>${escapeHtml(message).replaceAll('\n','<br>')}</p>`, textContent: `New enterprise enquiry from ${name} at ${company}. Email: ${email}. Country: ${country}. Devices: ${devices}. Message: ${message}`, tags: ['enterprise-enquiry'] }, context);
     return { status: 200, jsonBody: { ok: true, id } };
   } catch (err) {
     context.error('Sales enquiry failed', err);

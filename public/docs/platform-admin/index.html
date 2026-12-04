@@ -128,6 +128,25 @@
   <div class="note"><b>These checks help you judge a file; they don't prove it is safe</b>Only package installers downloaded from the vendor's own website.</div>
 </section>
 
+<section id="manual-apps">
+  <h2>Manual apps</h2>
+  <p class="lead">Open the <span class="ui">Manual apps</span> tab. It lists business apps that aren't in the verified sources and have to be packaged by hand, so you can see what to package next.</p>
+  <p>Every day at 04:10 UTC the list is refreshed:</p>
+  <ul>
+    <li><b>Starter list</b>: about 70 well-known business apps (VPN clients, security agents, engineering, statistics, finance and device tools), with the vendor's website.</li>
+    <li><b>Customer devices</b>: apps installed on customers' devices that match nothing in the catalog. Windows parts, runtimes and updates are left out. Each app shows how many organizations and devices have it, and the newest version seen.</li>
+    <li><b>Checks</b> (each app about once a week): does the vendor website still load, is there a newer version (when you set a version source), and has the app appeared in the verified sources. Apps that have are marked <b>Now in verified sources</b>: add them with Find and add on the Catalog tab instead of packaging them.</li>
+  </ul>
+  <p><b>What you can do</b></p>
+  <ul>
+    <li><span class="ui">Edit</span>: add the download page, packaging notes and a version source: GitHub releases, an RSS or Atom feed, or a page on the vendor site plus a version pattern such as <code>Version (\d+\.\d+(?:\.\d+)?)</code>.</li>
+    <li><span class="ui">Package it</span> opens Package an installer on the Catalog tab with where to get the installer. Once the packaged app is in the catalog, the list marks it <b>In the catalog</b>.</li>
+    <li><span class="ui">Ignore</span> hides an app for good (starter and device apps would otherwise come back). <span class="ui">Add an app</span> adds your own; only those can be deleted.</li>
+    <li><span class="ui">Refresh now</span> runs a short refresh straight away; the daily run checks the rest.</li>
+  </ul>
+  <div class="note"><b>Nothing is downloaded or published automatically</b>The list only records websites and versions. Get installers from the vendor's own website and package them yourself.</div>
+</section>
+
 <section id="requests">
   <h2>Client requests</h2>
   <p class="lead">Companies ask for apps that aren't in the catalog. Open <span class="ui">Client requests</span>.</p>

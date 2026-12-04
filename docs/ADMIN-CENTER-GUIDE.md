@@ -59,6 +59,14 @@ Website settings edit supported public text fields; they are not an unrestricted
 
 Catalog edits are shared with every connected client organization. Verify package identifiers, publishers, Store region availability and update behavior before enabling deployment. Do not automatically add catalog-gap suggestions without review.
 
+## Manual apps
+The **Manual apps** tab lists business apps that aren't in the verified sources and have to be packaged by hand.
+A daily job (04:10 UTC, `manualAppsRefresh`) adds a starter list of about 70 business apps, adds apps found on
+customers' devices that match nothing in the catalog (with organization and device counts), and checks each app
+about weekly: vendor site reachable, newest version (GitHub releases, a feed, or a vendor page plus a pattern), and
+whether it has appeared in the verified sources. Edit, Package it, Ignore, Add an app and Refresh now are on the tab.
+Nothing is downloaded or published by the job. Table: `ManualApps`.
+
 ## Vendors and version checks
 
 - **Browse a vendor:** in Catalog, type a vendor such as Microsoft or Oracle to list every package that vendor has on WinGet. Add apps one at a time, or add the shown apps (up to 25 at once). Each is verified when added; ones that fail are skipped. Check a vendor's license terms before offering an app to customers.

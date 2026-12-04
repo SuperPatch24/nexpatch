@@ -132,7 +132,7 @@ app.http('platformDiscoveryAdd', { methods: ['POST'], authLevel: 'anonymous', ro
     const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
     if (await getRow('Catalog', GLOBAL, slug)) { out.push({ id, ok: false, error: 'Already in the catalog.' }); continue; }
     const v = await verifyWinget(id);
-    if (v.status !== 'verified') { out.push({ id, ok: false, error: 'Verification failed: ' + v.checks.filter(c => !c.ok).map(c => c.name).join('; ') }); continue; }
+    if (v.status !== 'verified') { out.push({ id, ok: false, error: 'Verification failed: ' + v.checks.filter(c => !c.ok).map(c => c.name + (c.detail ? ' (' + String(c.detail).slice(0, 160) + ')' : '')).join('; ') }); continue; }
     await putRow('Catalog', GLOBAL, slug, {
       name: (d.name || v.name).slice(0, 120), source: 'winget', winget: id, storeProductId: '', appStoreUrl: '', storeType: '', verificationStatus: 'verified',
       vendor: (d.publisher || v.publisher).slice(0, 120), reg: (d.displayName || d.name || v.name).slice(0, 200), procs: '', exe: '', category: d.category || v.category || '',

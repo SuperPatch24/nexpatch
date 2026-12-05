@@ -3,83 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NexpatchOnline status</title><link rel="canonical" href="https://nexpatchonline.com/status/">
-<meta name="description" content="Live status of the NexpatchOnline portal, publishing to Intune, app packaging and device agent reports.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#F3F5FA;--surface:#FFFFFF;--ink:#161B2E;--muted:#555E78;--line:#D5DAE8;--teal:#3B4FD8;
-  --ok:#2D7A4C;--ok-soft:#DCEFE3;--warn:#A86E08;--warn-soft:#F6EBD3;--bad:#B13A30;--bad-soft:#F5DEDB;--none:#C9CFDD;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1220;--surface:#161C30;--ink:#E6EAF7;--muted:#9AA3C0;--line:#28304A;--teal:#8EA2FF;
-  --ok:#66BE8C;--ok-soft:#1D3527;--warn:#E2AA45;--warn-soft:#3A2F1A;--bad:#E8776B;--bad-soft:#40231F;--none:#2E3652;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0E1220;--surface:#161C30;--ink:#E6EAF7;--muted:#9AA3C0;--line:#28304A;--teal:#8EA2FF;
-  --ok:#66BE8C;--ok-soft:#1D3527;--warn:#E2AA45;--warn-soft:#3A2F1A;--bad:#E8776B;--bad-soft:#40231F;--none:#2E3652;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
-a{color:var(--teal)}
-.wrap{max-width:760px;margin:0 auto;padding:28px 16px 64px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-header img{height:30px;width:auto;display:block}
-h1{font:800 clamp(1.6rem,4.5vw,2.2rem)/1.15 "Schibsted Grotesk","IBM Plex Sans",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 22px}
-.banner{border-radius:12px;padding:16px 18px;margin-bottom:18px;font-weight:600;display:flex;gap:10px;align-items:center}
-.banner i{width:12px;height:12px;border-radius:50%;flex:none}
-.operational{background:var(--ok-soft);color:var(--ok)} .operational i{background:var(--ok)}
-.degraded{background:var(--warn-soft);color:var(--warn)} .degraded i{background:var(--warn)}
-.outage{background:var(--bad-soft);color:var(--bad)} .outage i{background:var(--bad)}
-.unknown{background:var(--surface);color:var(--muted);border:1px solid var(--line)} .unknown i{background:var(--none)}
-.notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:12px 16px;margin-bottom:18px}
-.notice.degraded,.notice.outage,.notice.info{background:var(--surface);color:var(--ink)} .notice.degraded{border-left-color:var(--warn)} .notice.outage{border-left-color:var(--bad)}
-.notice small{display:block;color:var(--muted);margin-top:4px}
-.list{background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.comp{padding:16px 18px;border-top:1px solid var(--line)} .comp:first-child{border-top:0}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.row b{font-weight:600}
-.state{font-size:.9rem;font-weight:600}
-.state.operational,.state.degraded,.state.outage,.state.unknown{background:none;border:0}
-.bars{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:10px;height:28px}
-.bars span{border-radius:3px;background:var(--none)}
-.bars span.operational{background:var(--ok)} .bars span.degraded{background:var(--warn)} .bars span.outage{background:var(--bad)}
-.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;margin-top:4px}
-footer{color:var(--muted);font-size:.88rem;margin-top:22px}
-@media (max-width:480px){.bars{gap:2px;height:24px}}
-</style>
+<meta name="robots" content="noindex">
+<title>Service status – NexpatchOnline</title>
+<meta http-equiv="refresh" content="0; url=/#service-status">
+<script>location.replace('/#service-status');</script>
+<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff;color:#0F1530;padding:40px 16px;text-align:center}a{color:#3346E0}</style>
 </head>
 <body>
-<div class="wrap">
-  <header><a href="/"><img src="/nexpatch-logo.svg" alt="NexpatchOnline"></a><a href="/">Back to nexpatchonline.com</a></header>
-  <h1>System status</h1>
-  <p class="sub" id="checked">Checking…</p>
-  <div class="banner unknown" id="overall" role="status"><i></i><span>Checking the status…</span></div>
-  <div id="notice"></div>
-  <div class="list" id="list" aria-label="Components"></div>
-  <footer>Checks run every 15 minutes. Bars show the worst status each day for the last 30 days. Trouble that isn’t shown here? Email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a>.</footer>
-</div>
-<script src="/config.js"></script>
-<script>
-(function(){
-  var WORD={operational:'Operational',degraded:'Degraded',outage:'Outage',unknown:'Unknown'};
-  var OVERALL={operational:'All systems are working.',degraded:'Some things are slower or failing more than usual.',outage:'Part of NexpatchOnline is down.',unknown:'Status is being checked. Try again in a few minutes.'};
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function days(n){var out=[],d=new Date();for(var i=n-1;i>=0;i--){var x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-i));out.push(x.toISOString().slice(0,10))}return out}
-  function show(r){
-    var o=r.overall||'unknown',b=document.getElementById('overall');b.className='banner '+o;b.querySelector('span').textContent=OVERALL[o]||OVERALL.unknown;
-    document.getElementById('checked').textContent=r.checkedAt?'Last checked '+new Date(r.checkedAt).toLocaleString()+(r.stale?' (checks are late)':''):'Not checked yet';
-    var n=r.notice;document.getElementById('notice').innerHTML=n?'<div class="notice '+esc(n.level)+'">'+esc(n.text)+'<small>Updated '+esc(new Date(n.updatedAt).toLocaleString())+'</small></div>':'';
-    var hist={};(r.history||[]).forEach(function(h){hist[h.day]=h.worst||{}});var ds=days(30);
-    document.getElementById('list').innerHTML=(r.components||[]).map(function(c){
-      return '<div class="comp"><div class="row"><b>'+esc(c.name)+'</b><span class="state '+esc(c.status)+'" style="color:var(--'+({operational:'ok',degraded:'warn',outage:'bad'}[c.status]||'muted')+')">'+esc(WORD[c.status]||'Unknown')+'</span></div>'
-        +'<div class="bars" role="img" aria-label="'+esc(c.name)+': last 30 days">'+ds.map(function(d){var s=(hist[d]||{})[c.id]||'';return '<span class="'+s+'" title="'+d+': '+(WORD[s]||'No data')+'"></span>'}).join('')+'</div>'
-        +'<div class="axis"><span>30 days ago</span><span>Today</span></div></div>'}).join('');
-  }
-  var C=window.NEXPATCH_CONFIG||{},base=(C.apiBaseUrl||'').replace(/\/$/,'');
-  if(!base){show({overall:'unknown'});return}
-  fetch(base+'/status',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(show).catch(function(){
-    show({overall:'outage',components:[{id:'api',name:'Portal and API',status:'outage'}],checkedAt:new Date().toISOString()});
-    document.getElementById('overall').querySelector('span').textContent='The NexpatchOnline API isn’t answering right now.';
-  });
-})();
-</script>
+<p>Service status is now shown after you sign in, for your own organization.</p>
+<p><a href="/#service-status">Sign in to see your service status</a></p>
 </body>
 </html>

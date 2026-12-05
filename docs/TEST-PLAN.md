@@ -22,7 +22,7 @@ Notation: **Portal** = nexpatchonline.com signed in; **Intune** = intune.microso
 | # | Do | Expect | ✓ |
 | --- | --- | --- | --- |
 | 1.1 | Open nexpatchonline.com in a private window. Open `/does-not-exist`. | "This page doesn't exist" with links home, sign in, documentation. | ☐ |
-| 1.2 | Open `/status/`. | Status page loads; components Operational (or Unknown before the first check). | ☐ |
+| 1.2 | Open `/status/` signed out. | Redirects to sign-in; after signing in, Organization → Service status shows your organization's status. | ☐ |
 | 1.3 | Start a free trial and sign in with the Global Administrator. | Terms/DPA box appears once; after accepting, the Connect page. | ☐ |
 | 1.4 | Approve the permissions (admin consent). | Back in the portal: "Your organization is connected", inventory sync starts. | ☐ |
 | 1.5 | Overview. | **Get started** guide: Connect and Sync ticked, the rest not. | ☐ |
@@ -115,7 +115,7 @@ Do these on a pilot device only. Start in **Audit** mode.
 | # | Do | Expect | ✓ |
 | --- | --- | --- | --- |
 | 10.1 | Status → Run checks now. | Every check listed with details. | ☐ |
-| 10.2 | Status → set a Degraded notice. | `/status/` shows it within a minute; clear it again. | ☐ |
+| 10.2 | Status → set a Degraded notice. | Organization → Service status shows it for a customer; clear it again. | ☐ |
 | 10.3 | Backups → Back up now. | Complete; rows and size shown. | ☐ |
 | 10.4 | Cloud Shell: `node scripts/restore-tables.mjs --list`, then `--day <today> --tables Tenants --dry-run`. | Lists the backup; counts rows without changing anything. | ☐ |
 | 10.5 | Run `infra/monitoring/setup-alerts.sh`. | Action group and rules exist (Monitor → Alerts → Alert rules). | ☐ |

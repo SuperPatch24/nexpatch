@@ -1,6 +1,7 @@
 import { app } from '@azure/functions';
 import { withUser, HttpError, readJson } from '../lib/http.js';
-import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, listJobs, audit } from '../lib/store.js';
+import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, listJobs, audit, listAllTenants, scanTable } from '../lib/store.js';
+import { platformRole } from '../lib/platform.js';
 import { ACCESS, INVITE_DAYS, newInviteCode, codeHash, looksLikeCode, cleanAccess, customerSummary } from '../lib/partners.js';
 import { deviceHealth } from '../lib/deviceagent.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
@@ -125,3 +126,55 @@ app.http('partnerManagerRemove', { methods: ['DELETE'], authLevel: 'anonymous', 
     await audit(id, by(user), 'customer removed partner access', r.customerName || user.tenantId);
     return { ok: true };
   }, 'owner', NO_PARTNER) });
+
+// ---- Platform admins (Admin Center → Partners) ----------------------------------------------------------------------
+// See every IT partner and the customers it manages, make an invitation code for a chosen partner, and end a link.
+// Changing a customer's partner = ending the old link and giving the customer a code from the new partner: the
+// customer still approves, so no partner ever gets into an organization that didn't say yes.
+async function allRows(name) { const out = []; for await (const r of scanTable(name)) out.push(r); return out; }
+const platformOnly = (user, roles = ['superadmin']) => { const r = platformRole(user); if (!r || !roles.includes(r)) throw new HttpError(403, 'Your platform administrator role does not allow this action.'); };
+
+app.http('platformPartners', { methods: ['GET'], authLevel: 'anonymous', route: 'platform/partners',
+  handler: withUser(async (_r, _c, user) => {
+    platformOnly(user, ['superadmin', 'support']);
+    const [tenants, links, invites] = await Promise.all([listAllTenants(), allRows(L), listRows(INV, 'code', 5000)]);
+    const name = id => tenants.find(t => t.rowKey === id)?.name || '';
+    const now = Date.now(), active = links.filter(l => l.status === 'active');
+    const ids = new Set([...active.map(l => l.partitionKey), ...tenants.filter(t => t.isPartner === true || t.isPartner === 'true').map(t => t.rowKey)]);
+    const partners = [...ids].map(id => ({ tenantId: id, name: name(id) || active.find(l => l.partitionKey === id)?.mspName || id,
+      customers: active.filter(l => l.partitionKey === id).map(l => ({ tenantId: l.rowKey, name: name(l.rowKey) || l.customerName || l.rowKey, access: l.access, accessName: ACCESS[l.access] || ACCESS.viewer, since: l.approvedAt, approvedBy: l.approvedBy }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      openCodes: invites.filter(i => i.mspTenantId === id && !i.usedAt && Date.parse(i.expiresAt) > now).length }))
+      .sort((a, b) => b.customers.length - a.customers.length || a.name.localeCompare(b.name));
+    const orgs = tenants.filter(t => t.status === 'active').map(t => ({ tenantId: t.rowKey, name: t.name || t.rowKey })).sort((a, b) => a.name.localeCompare(b.name));
+    return { partners, orgs, inviteDays: INVITE_DAYS };
+  }, 'any') });
+
+app.http('platformPartnerInvite', { methods: ['POST'], authLevel: 'anonymous', route: 'platform/partners/invites',
+  handler: withUser(async (req, _c, user) => {
+    platformOnly(user);
+    const b = await readJson(req).catch(() => ({}));
+    const msp = await getTenant(String(b.mspTenantId || '').toLowerCase());
+    if (!msp || msp.status !== 'active') throw new HttpError(400, 'Choose an active organization as the IT partner.');
+    if (b.customerTenantId && String(b.customerTenantId).toLowerCase() === msp.rowKey) throw new HttpError(400, 'A partner can’t manage its own organization.');
+    const code = newInviteCode(), expiresAt = new Date(Date.now() + INVITE_DAYS * 864e5).toISOString();
+    const note = String(b.note || '').slice(0, 120);
+    await putRow(INV, 'code', codeHash(code), { mspTenantId: msp.rowKey, mspName: msp.name || '', note, createdBy: `NexpatchOnline (${by(user)})`, createdAt: new Date().toISOString(), expiresAt });
+    if (msp.isPartner !== true && msp.isPartner !== 'true') await saveTenant(msp.rowKey, { isPartner: true });
+    await audit('global', by(user), 'partner-code.created', `${msp.name || msp.rowKey}${note ? ': ' + note : ''}`);
+    await audit(msp.rowKey, by(user), 'NexpatchOnline created a partner invitation for you', note);
+    return { code, expiresAt, mspName: msp.name || msp.rowKey };
+  }, 'any') });
+
+app.http('platformPartnerUnlink', { methods: ['DELETE'], authLevel: 'anonymous', route: 'platform/partners/{msp}/customers/{customer}',
+  handler: withUser(async (req, _c, user) => {
+    platformOnly(user);
+    const msp = String(req.params.msp || '').toLowerCase(), cust = String(req.params.customer || '').toLowerCase();
+    const l = await getRow(L, msp, cust);
+    if (!l) throw new HttpError(404, 'That partner link wasn’t found.');
+    await unlink(msp, cust);
+    await audit('global', by(user), 'partner-link.removed', `${l.mspName || msp} → ${l.customerName || cust}`);
+    await audit(cust, by(user), 'NexpatchOnline removed an IT partner’s access', l.mspName || msp);
+    await audit(msp, by(user), 'NexpatchOnline ended your access to a customer', l.customerName || cust);
+    return { ok: true };
+  }, 'any') });

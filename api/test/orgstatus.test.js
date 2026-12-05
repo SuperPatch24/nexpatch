@@ -54,3 +54,12 @@ test('App Control activity: allow into an existing supplemental policy, and CSV 
   assert.match(h, /id="acCsv">Export CSV</);
   assert.match(h, /'app-control-activity-'\+new Date\(\)\.toISOString\(\)\.slice\(0,10\)\+'\.csv'/);
 });
+
+test('Admin Center partners: platform admins create codes for a partner and end links; customers still approve', () => {
+  const f = readFileSync(new URL('../src/functions/partners.js', import.meta.url), 'utf8');
+  assert.match(f, /route: 'platform\/partners\/invites'/); assert.match(f, /route: 'platform\/partners\/\{msp\}\/customers\/\{customer\}'/);
+  assert.match(f, /createdBy: `NexpatchOnline \(\$\{by\(user\)\}\)`/);
+  assert.ok(!/putRow\(L, [^)]*platform/.test(f), 'platform admins never create a link directly');
+  const a = readFileSync(new URL('../../public/admin/index.html', import.meta.url), 'utf8');
+  assert.match(a, /data-tab="partners"/); assert.match(a, /Move to another partner/);
+});

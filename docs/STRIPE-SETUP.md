@@ -69,6 +69,12 @@ Organizations record whether their Stripe IDs are test or live. After the switch
 subscriptions are ignored (a company that "paid" in test mode simply pays again in live mode), and events from the
 other mode are acknowledged and ignored.
 
+## Buying on the website (no account yet)
+- Paid plan cards on nexpatchonline.com show **Buy now** only when the Function App uses a **live** key. With a test key you can still try it in your own browser: run `localStorage.setItem('nexpatch.cardtest','1')` in the browser console on nexpatchonline.com and reload.
+- `POST /api/public/checkout` starts Stripe Checkout with metadata `registration=pending` and the company name (no tenant yet). After payment Stripe returns to `/#registered={CHECKOUT_SESSION_ID}`; the page asks `GET /api/public/checkout/{session}` and shows the registration link.
+- The webhook (or that page, whichever comes first) creates a single-use registration code (Admin Center → Invitations, "Card payment"), emails it, and tells platform admins. When the company registers with it, the subscription gets `tenantId` and `registration=done`, and the plan comes from the subscription.
+- The Free plan never goes through Stripe.
+
 ## How it behaves
 - Paid or trialing: plan on. Past due: plan stays on and the company is told to update the card. Cancelled or unpaid: plan ends.
 - Each company can have one Stripe subscription. If they already have one, Change plan sends a request instead.

@@ -36,6 +36,7 @@ export function subscriptionLines({ tier, billing = 'monthly', appControl = fals
   const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
   if (!hasAnyService(sv)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
   if (!isTier(tier) || TIERS[tier].custom) return { error: 'This plan is by quote. Contact NexpatchOnline sales.' };
+  if (TIERS[tier].free) return { error: 'The Free plan needs no payment.' };
   if (sv.packaging) return { error: PACKAGING_QUOTE_MESSAGE };
   const t = TIERS[tier];
   const annual = billing === 'annual';
@@ -69,6 +70,22 @@ export function checkoutParams({ tenantId, email = '', customerId = '', tier, bi
   if (customerId) p.customer = customerId; else if (email) p.customer_email = email;
   if (automaticTax) { p.automatic_tax = { enabled: 'true' }; p.billing_address_collection = 'required'; if (customerId) p.customer_update = { address: 'auto', name: 'auto' }; }
   return { params: p, monthly: estimate({ tier, devices: s.devices, billing, services: s.services }).monthly, devices: s.devices };
+}
+
+// Buying on the website before having an account: the payment creates a registration link (see lib/registration.js).
+export function publicCheckoutParams({ email, company = '', tier, billing, services, devices = 0, siteUrl = 'https://nexpatchonline.com', automaticTax = false } = {}) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || '').trim())) return { error: 'Enter your work email address. The registration link is sent there.' };
+  if (!isTier(tier) || TIERS[tier].free) return { error: 'The Free plan needs no payment: sign in and choose Free.' };
+  const n = Math.max(0, Math.floor(Number(devices) || 0));
+  if (!TIERS[tier].custom && n > TIERS[tier].maxDevices) return { error: `${TIERS[tier].label} covers up to ${TIERS[tier].maxDevices} computers. Choose a larger plan.` };
+  const c = checkoutParams({ tenantId: '', email: String(email).trim(), tier, billing, services, devices: n, siteUrl, automaticTax });
+  if (c.error) return c;
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const meta = { ...c.params.metadata, registration: 'pending', company: String(company || '').replace(/\s+/g, ' ').trim().slice(0, 120) };
+  delete meta.tenantId;
+  Object.assign(c.params, { metadata: meta, subscription_data: { metadata: meta }, success_url: `${base}/#registered={CHECKOUT_SESSION_ID}`, cancel_url: `${base}/#pub-pricing` });
+  delete c.params.client_reference_id;
+  return c;
 }
 
 // Stripe signs the raw request body: header "t=timestamp,v1=signature[,v1=...]".

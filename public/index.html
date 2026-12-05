@@ -463,6 +463,17 @@ body[data-role=none] .view, body[data-role=none] .nav a{display:none!important}
 .nav-h{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px}
 .plan-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:.92rem}
 .plan-banner.trial{background:var(--teal-soft)} .plan-banner.ended{background:var(--red-soft)}
+body[data-free] .nav a[data-view=agent],body[data-free] .nav a[data-view=browser-extensions],body[data-free] a.btn[data-view=browser-extensions],body[data-free] #orgPartnerForm{display:none!important}
+.free-only{display:none}body[data-free] .free-only{display:block}
+.reg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 16px}
+.reg-choice{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.reg-choice h3{margin:0;font-size:1rem}.reg-choice p{margin:0;font-size:.86rem;color:var(--muted)}.reg-choice .row{margin-top:auto}
+.reg-choice input{width:100%;font-family:inherit;letter-spacing:.04em}
+#planCards{grid-template-columns:repeat(5,1fr)}
+@media (max-width:1180px){#planCards{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1000px){#planCards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){#planCards{grid-template-columns:1fr}}
+.plan-range{font-weight:700;margin:2px 0 8px}.plan-btns{display:flex;flex-direction:column;gap:8px;margin-top:auto}
 .actabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 20px;flex-wrap:wrap}
 .actabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}
 .actabs a[aria-current="page"]{color:var(--teal);border-color:var(--teal)}
@@ -1046,8 +1057,8 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     </section>
 
     <section class="wrap sec" id="pub-pricing" aria-labelledby="pricingTitle">
-      <h2 class="big" id="pricingTitle">A platform license, plus a small price per device.</h2>
-      <p class="lede">Every plan starts with a 15-day free trial with Pro limits and no credit card. Proposed launch pricing in USD. Final billing, plan limits and checkout will be confirmed before paid subscriptions are enabled.</p>
+      <h2 class="big" id="pricingTitle">Free for up to 25 computers. Then a platform license, plus a small price per device.</h2>
+      <p class="lede" id="pricingLede">Start free with Patching for up to 25 computers, no credit card. Paid plans are bought here by card or arranged with us after a quote. Prices in USD.</p>
       <div class="features" id="planCards"></div>
       <p class="small" id="planNotes"></p>
       <div class="lp-pro" id="pub-packaging-service" aria-labelledby="proTitle">
@@ -1077,14 +1088,14 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <dl class="pk-review" id="estOut" aria-live="polite"></dl>
         <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
       </div>
-      <div class="panel" id="enterpriseContact" style="margin-top:28px"><div class="panel-head"><div><h2>Talk to sales</h2><p class="small" style="margin:0">Request a quote for Enterprise or a dedicated packaging engineer, or ask for a product demonstration.</p></div></div>
+      <div class="panel" id="enterpriseContact" style="margin-top:28px"><div class="panel-head"><div><h2>Talk to sales</h2><p class="small" style="margin:0">Ask for a quote and an invitation to register, an Enterprise quote, a dedicated packaging engineer, or a product demonstration.</p></div></div>
         <form id="salesForm" class="grid2" style="margin-top:12px">
           <label class="field"><span>Your name *</span><input name="name" required maxlength="120" autocomplete="name"></label>
           <label class="field"><span>Business email *</span><input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label class="field"><span>Company *</span><input name="company" required maxlength="160" autocomplete="organization"></label>
           <label class="field"><span>Country</span><input name="country" maxlength="80" autocomplete="country-name"></label>
-          <label class="field"><span>Managed devices</span><select name="devices"><option value="Not sure">Not sure yet</option><option>1–25</option><option>26–150</option><option>151–500</option><option>501–1,000</option><option>1,000+</option></select></label>
-          <label class="field"><span>What is it about?</span><select name="topic" id="salesTopic"><option value="enterprise">Enterprise plan</option><option value="packaging">Dedicated packaging engineer</option><option value="demo">Product demo</option><option value="other">Something else</option></select></label>
+          <label class="field"><span>Managed devices</span><select name="devices"><option value="Not sure">Not sure yet</option><option>1–25</option><option>26–100</option><option>101–300</option><option>301–500</option><option>501–1,000</option><option>1,000+</option></select></label>
+          <label class="field"><span>What is it about?</span><select name="topic" id="salesTopic"><option value="invite">Quote and invitation</option><option value="enterprise">Enterprise plan</option><option value="packaging">Dedicated packaging engineer</option><option value="demo">Product demo</option><option value="other">Something else</option></select></label>
           <label class="field" style="grid-column:1/-1"><span>What would you like to discuss?</span><textarea name="message" rows="3" maxlength="3000" placeholder="Tenants, requirements, demo request…"></textarea></label>
           <label class="check" style="grid-column:1/-1"><input type="checkbox" name="consent" required><span>It’s okay for NexpatchOnline to contact me about this enquiry.</span></label>
           <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -1914,7 +1925,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <div class="panel" style="margin-top:20px" id="orgPartners"><div class="panel-head"><div><h2>IT partners</h2><p class="small" style="margin:0">Let your IT partner or managed service provider work in NexpatchOnline for you. They can never change your users, billing or terms.</p></div></div>
           <div class="table-wrap"><table class="compact" id="orgPartnerTable"></table></div>
           <form id="orgPartnerForm" class="cu-form cu-form3"><label class="field"><span>Code from your IT partner</span><input id="orgPartnerCode" placeholder="NXP-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24"></label><label class="field"><span>Their access</span><select id="orgPartnerAccess"><option value="admin">Manage</option><option value="viewer">View only</option></select></label><button class="btn primary" type="submit">Give access</button></form>
-          <p class="small" id="orgPartnerMsg" role="status"></p></div>
+          <p class="small free-only">IT partner access isn’t included in the Free plan. Choose Starter or a larger plan under Subscription above.</p><p class="small" id="orgPartnerMsg" role="status"></p></div>
         <div class="panel" style="margin-top:20px"><div class="panel-head"><h2>Update sync</h2><button class="btn small" type="button" id="orgSyncNow">Sync now</button></div><dl class="pk-review" id="orgSync"></dl><p class="small" id="orgSyncMsg" role="status"></p></div>
       </div>
     </section>
@@ -1992,6 +2003,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <div id="connectSetupPanel"><div class="panel" style="margin-bottom:20px">
         <div class="panel-head"><div><h2>Approve NexpatchOnline for your organization</h2><p class="small" style="margin:0">An administrator who can grant tenant-wide consent approves once. You can remove NexpatchOnline at any time in Entra ID under Enterprise applications.</p></div><span class="chip" id="consentState"></span></div>
         <div id="consentMsg"></div>
+        <div id="regBox"></div>
         <button class="btn primary" type="button" id="consentBtn">Approve for my organization</button>
         <p class="small" style="margin:10px 0 0">This approval covers <b>apps and patching</b> only: discovering apps, publishing and updating them in Intune, device counts and group lookups. App Control and Automation are separate, optional approvals below.</p>
       </div>
@@ -2153,6 +2165,31 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
   </div>
 </dialog>
 
+<dialog id="buyDlg" aria-labelledby="buyTitle" style="width:min(600px,96vw)">
+  <form id="buyForm" style="padding:26px" novalidate>
+    <h2 id="buyTitle" style="margin:0 0 6px">Buy NexpatchOnline</h2>
+    <p class="small" style="margin:0 0 14px">You pay by card on Stripe’s secure page. Then we email you a link to register your organization, and your plan starts when you connect it.</p>
+    <div class="grid2">
+      <label class="field"><span>Work email *</span><input id="buyEmail" type="email" required maxlength="200" autocomplete="email" placeholder="you@company.com"></label>
+      <label class="field"><span>Company *</span><input id="buyCompany" required maxlength="120" autocomplete="organization"></label>
+      <label class="field"><span>Computers</span><input id="buyDevices" type="number" min="26" max="500" value="100"></label>
+      <label class="field"><span>Plan</span><select id="buyTier"></select></label>
+      <label class="field"><span>Billing for the platform license</span><select id="buyBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
+    </div>
+    <fieldset class="svc-pick" style="margin-top:10px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="buyPatch" checked><span><b>Patching</b><small>Verified apps kept up to date</small></span></label><label class="check"><input type="checkbox" id="buyAC"><span><b>App Control</b><small>Policy building and deployment</small></span></label></fieldset>
+    <dl class="pk-review" id="buyEst" aria-live="polite"></dl>
+    <p class="small" style="margin:6px 0 0">The per-device part follows the computers you actually have once you connect. App packaging is priced on request.</p>
+    <p id="buyErr" role="alert" style="color:var(--red);font-weight:700;margin:10px 0 0;font-size:.9rem"></p>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn" type="button" id="buyCancel">Cancel</button><button class="btn primary" type="submit" id="buyGo">Continue to payment</button></div>
+  </form>
+</dialog>
+<dialog id="paidDlg" aria-labelledby="paidTitle" style="width:min(560px,96vw)">
+  <div style="padding:26px">
+    <h2 id="paidTitle" style="margin:0 0 6px">Thank you for your payment</h2>
+    <div id="paidBody" aria-live="polite"><p class="small">Confirming your payment…</p></div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" type="button" id="paidClose">Close</button></div>
+  </div>
+</dialog>
 <dialog id="legalDlg" aria-labelledby="legalTitle" style="width:min(560px,96vw)">
   <div style="padding:26px">
     <h2 id="legalTitle" style="margin:0 0 6px">Before you continue</h2>
@@ -2926,7 +2963,7 @@ const CONNECT_HASH={'connect':'setup','connect-permissions':'permissions'};
 // The site sends unknown addresses here (single-page app). Only these paths belong to this page.
 const OWN_PATHS=['/','/index.html','/consent'];
 const IS_404=!OWN_PATHS.includes(location.pathname.replace(/[/]+$/,'')||'/');
-function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; const r=document.querySelector('meta[name=robots]'); if(r) r.content='noindex'; const c=document.querySelector('link[rel=canonical]'); if(c) c.remove(); return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : h0); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
+function route(){ captureRegHash(); if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $('#notFound').hidden=false; $('#nfPath').textContent=location.pathname; document.title='Page not found | NexpatchOnline'; const r=document.querySelector('meta[name=robots]'); if(r) r.content='noindex'; const c=document.querySelector('link[rel=canonical]'); if(c) c.remove(); return; } const h0=location.hash.slice(1); const h = AC_TAB_HASH[h0] ? 'app-control' : (CONNECT_HASH[h0] ? 'connect' : h0); if(AC_TAB_HASH[h0]) AC_TAB=AC_TAB_HASH[h0]; if(CONNECT_HASH[h0]){const perm=CONNECT_HASH[h0]==='permissions'; if($('#connectSetupPanel'))$('#connectSetupPanel').hidden=perm; if($('#connectPermissionsPanel'))$('#connectPermissionsPanel').hidden=!perm;}
   if(h==='home' || h==='login' || !SESSION){ showPublic(h==='login' || (!SESSION && VIEWS.includes(h)) ? 'login' : 'home'); return; }
   $('#public').hidden=true; $('#app').hidden=false; document.body.classList.remove('is-public');
   const v = VIEWS.includes(h) ? h : 'overview';
@@ -2943,13 +2980,15 @@ function renderPlanBanner(){
   const b=$('#planBanner'); const pl=liveMode() && SERVER.me && SERVER.me.plan;
   const acc=liveMode()&&SERVER.me&&SERVER.me.accessStatus;
   if(acc==='suspended'){ b.hidden=false; b.className='plan-banner ended'; b.innerHTML='<span>'+esc(SERVER.me.accessMessage||'Your organization is suspended, so changes are turned off.')+'</span>'; return; }
+  if(pl && pl.free && pl.overLimit){ const o=pl.overLimit, sug=o.suggest&&PLANS.tiers[o.suggest]?PLANS.tiers[o.suggest].label:'a paid plan'; b.hidden=false; b.className='plan-banner '+(o.blocked?'ended':'trial');
+    b.innerHTML='<span><b>'+Number(o.devices).toLocaleString()+' computers</b> is more than the Free plan’s 25. '+(o.blocked?'Publishing is paused until you choose '+esc(sug)+'.':'Choose '+esc(sug)+' by '+new Date(o.graceEndsAt).toLocaleDateString()+' to keep publishing.')+'</span><span><a href="#organization">Choose a plan</a></span>'; return; }
   if(!pl || pl.plan==='active'){ b.hidden=true; return; }
   const contact = CFG.salesEmail ? ' <a href="mailto:'+esc(CFG.salesEmail)+'?subject=NexpatchOnline%20subscription">Subscribe</a>' : '';
   b.hidden=false; b.className='plan-banner '+(pl.active?'trial':'ended');
   b.innerHTML = pl.active ? '<span><b>Free trial:</b> '+pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left'+(pl.trialEndsAt?', until '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'.</span><span>'+contact+'</span>'
     : '<span><b>Your free trial has ended.</b> Publishing and inventory sync are paused; everything else stays available.</span><span>'+contact+'</span>';
 }
-function applyRole(){ renderPlanBanner(); { const f=(liveMode()&&SERVER.me&&SERVER.me.features)||{}; document.body.dataset.off=Object.keys(f).filter(k=>f[k]===false).join(' '); }
+function applyRole(){ renderPlanBanner(); document.body.toggleAttribute('data-free', !!(liveMode()&&SERVER.me&&SERVER.me.plan&&SERVER.me.plan.free)); { const f=(liveMode()&&SERVER.me&&SERVER.me.features)||{}; document.body.dataset.off=Object.keys(f).filter(k=>f[k]===false).join(' '); }
   const r=currentRole(); document.body.dataset.role=r;
   const none=r==='none'; $('#noAccess').hidden=!none;
   if(none) $('#noAccessText').textContent=(liveMode()&&SERVER.me.accessStatus==='revoked'&&SERVER.me.accessMessage)?SERVER.me.accessMessage:'You\u2019re signed in as '+(SESSION&&SESSION.email||'')+', but nobody has added you to NexpatchOnline for your organization.';
@@ -2978,6 +3017,70 @@ function friendlyAuthError(e){
   return 'Sign-in didn\u2019t complete. ' + m.split('\n')[0].slice(0,160);
 }
 function sessionFromAccount(a){ return {email:a.username, name:a.name || nameFromEmail(a.username), tenantId:a.tenantId, demo:false, at:new Date().toISOString()}; }
+/* ---------- Registration: an invitation code, the Free plan, or (in open mode) the trial ---------- */
+const REG={mode:'invite',card:false,cardTest:false,paidSession:''};
+function regCode(){ try{ return localStorage.getItem('nx-reg')||''; }catch(e){ return ''; } }
+function regFree(){ try{ return localStorage.getItem('nx-plan')==='free'; }catch(e){ return false; } }
+function regPending(){ return !!(regCode()||regFree()); }
+function regClear(){ try{ localStorage.removeItem('nx-reg'); localStorage.removeItem('nx-plan'); }catch(e){} }
+function regSetCode(c){ try{ localStorage.setItem('nx-reg',c); localStorage.removeItem('nx-plan'); }catch(e){} }
+function regBody(){ const c=regCode(); return c?{registration:c}:regFree()?{plan:'free'}:{}; }
+const REG_RE=/^REG-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/;
+function captureRegHash(){ const h=location.hash;
+  let m=/^#register=([A-Za-z0-9%-]{8,60})$/.exec(h);
+  if(m){ const c=decodeURIComponent(m[1]).toUpperCase().trim(); if(REG_RE.test(c)){ regSetCode(c); setTimeout(regApplyLabels,0); } history.replaceState(null,'',location.pathname+(SESSION&&!SESSION.demo?'#connect':'#login')); return; }
+  m=/^#registered=(cs_(?:test|live)_[A-Za-z0-9]{10,200})$/.exec(h);
+  if(m){ REG.paidSession=m[1]; history.replaceState(null,'',location.pathname+'#home'); setTimeout(openPaidDlg,0); } }
+function startFree(){ try{ localStorage.setItem('nx-plan','free'); localStorage.removeItem('nx-reg'); }catch(e){} regApplyLabels(); location.hash=SESSION&&!SESSION.demo?'#connect':'#login'; }
+function goQuote(topic){ const go=()=>{ const t=document.getElementById('salesTopic'); if(t) t.value=topic||'invite'; const f=document.getElementById('enterpriseContact'); if(f){ f.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const i=f.querySelector('input[name=name]'); if(i) i.focus({preventScroll:true}); },500); } };
+  if($('#public').hidden){ location.hash='#home'; setTimeout(go,60); } else go(); }
+async function loadRegistrationMode(){ if(!CFG.apiBaseUrl) return; try{ const r=await (await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/registration')).json(); REG.mode=r.mode==='open'?'open':'invite'; REG.card=!!r.cardCheckout; REG.cardTest=!!r.cardTest; }catch(e){} regApplyLabels(); }
+function cardOn(){ if(REG.card) return true; try{ return REG.cardTest && localStorage.getItem('nexpatch.cardtest')==='1'; }catch(e){ return false; } }
+function regApplyLabels(){ $$('[data-trial]').forEach(b=>{ if(!b.closest('#planCards')) b.textContent=REG.mode==='open'?'Try it free for 15 days':'Start free'; });
+  const n=$('#trialNote'); if(n) n.innerHTML=regCode()?'<b>You’re invited.</b> Sign in with a Global Administrator of your Microsoft 365 tenant, then approve NexpatchOnline. Your plan starts when you connect.'
+    : regFree()?'<b>Free plan.</b> Sign in with a Global Administrator of your Microsoft 365 tenant, then approve NexpatchOnline. Free covers up to 25 computers with Patching.'
+    : REG.mode==='open'?'<b>New here?</b> Signing in starts your 15-day free trial. No credit card needed.'
+    : '<b>New here?</b> Start on the Free plan for up to 25 computers, no credit card. Paid plans start from the registration link we send you.';
+  if(typeof renderPlanCards==='function') renderPlanCards(); }
+function renderRegBox(){ const box=$('#regBox'); if(!box) return; box.innerHTML='';
+  const me=SERVER.me, live=API_ON&&SESSION&&!SESSION.demo, t=me&&me.tenant, open=!!(me&&me.registration);
+  const btn=$('#consentBtn'); if(!live||!open||(t&&t.status==='active')){ return; }
+  const mode=(me.registration&&me.registration.mode)||REG.mode, code=regCode(), free=regFree(), approved=!!S.settings.consentAt;
+  const connectNow=approved?' <button class="btn small primary" type="button" data-reg-connect>Connect now</button>':'';
+  if(code){ box.innerHTML='<div class="note info"><b>Registering with your invitation</b> '+esc(code)+'. Your plan starts when you approve and connect.'+connectNow+' <button class="linkbtn" type="button" data-reg-clear>Use a different option</button></div>'; return; }
+  if(free){ box.innerHTML='<div class="note info"><b>Free plan:</b> up to 25 computers, Patching only.'+connectNow+' <button class="linkbtn" type="button" data-reg-clear>Change</button></div>'; return; }
+  const codeCard='<div class="reg-choice"><h3>I have a registration code</h3><p>From your invitation email or your payment confirmation.</p><input id="regCodeIn" placeholder="REG-XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Registration code"><div class="row"><button class="btn small primary" type="button" data-reg-code>Use code</button></div></div>';
+  if(mode==='open'){ box.innerHTML='<div class="reg-choices">'+codeCard+'<div class="reg-choice"><h3>Start the free trial</h3><p>15 days with full features. Approve below to start.</p></div><div class="reg-choice"><h3>Free plan</h3><p>Up to 25 computers, Patching only, no time limit.</p><div class="row"><button class="btn small" type="button" data-reg-free>Start free</button></div></div></div><p class="small" id="regMsg" role="status"></p>'; return; }
+  if(btn) btn.disabled=true;
+  box.innerHTML='<p style="margin:0 0 4px"><b>Choose how to register your organization.</b> NexpatchOnline is by invitation for paid plans.</p><div class="reg-choices">'+codeCard+
+    '<div class="reg-choice"><h3>Start free</h3><p>Up to 25 computers, Patching only. No credit card.</p><div class="row"><button class="btn small primary" type="button" data-reg-free>Start free</button></div></div>'+
+    (cardOn()?'<div class="reg-choice"><h3>Buy a plan</h3><p>Pay by card, then register with the link we email you.</p><div class="row"><button class="btn small" type="button" data-buy="">See plans</button></div></div>':'')+
+    '<div class="reg-choice"><h3>Get a quote</h3><p>Tell us about your fleet. We send a quote and an invitation.</p><div class="row"><button class="btn small" type="button" data-reg-quote>Contact us</button></div></div></div><p class="small" id="regMsg" role="status"></p>'; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-reg-code],[data-reg-free],[data-reg-clear],[data-reg-quote],[data-reg-connect],[data-start-free]'); if(!b) return;
+  if(b.hasAttribute('data-start-free')){ startFree(); return; }
+  if(b.hasAttribute('data-reg-quote')){ goQuote('invite'); return; }
+  if(b.hasAttribute('data-reg-clear')){ regClear(); renderConnect(); return; }
+  if(b.hasAttribute('data-reg-free')){ try{ localStorage.setItem('nx-plan','free'); localStorage.removeItem('nx-reg'); }catch(_){} renderConnect(); return; }
+  if(b.hasAttribute('data-reg-connect')){ SERVER.pendingActivate=true; CONSENT_MSG={ok:true,text:'Finishing the connection…'}; renderConnect(); loadFromServer(); return; }
+  if(b.hasAttribute('data-reg-code')){ const v=($('#regCodeIn').value||'').toUpperCase().replace(/\s+/g,'');
+    if(!REG_RE.test(v)){ $('#regMsg').textContent='Enter the code as it appears in your email, like REG-ABCD-EFGH-JKMN.'; $('#regCodeIn').focus(); return; }
+    regSetCode(v); renderConnect(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='regCodeIn'){ e.preventDefault(); const b=document.querySelector('[data-reg-code]'); if(b) b.click(); } });
+/* Paid on the website: confirm the payment and show the registration link */
+async function openPaidDlg(){ const id=REG.paidSession; if(!id) return; const d=$('#paidDlg'), body=$('#paidBody'); if(!d.open) d.showModal();
+  body.innerHTML='<p class="small">Confirming your payment…</p>';
+  for(let i=0;i<20;i++){
+    try{ const r=await (await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/checkout/'+encodeURIComponent(id))).json();
+      if(r.error){ body.innerHTML='<p>'+esc(r.error)+'</p>'; return; }
+      if(r.registered){ body.innerHTML='<p>This payment is already linked to an organization. <a href="#login" data-close-paid>Sign in</a> to open it.</p>'; return; }
+      if(r.link){ regSetCode(r.code); REG.paidSession=''; regApplyLabels();
+        body.innerHTML='<p>Your payment went through. Now register <b>'+esc(r.company||'your organization')+'</b>:</p><p><a class="btn primary" href="#login" data-close-paid>Register your organization</a></p><p class="small">Sign in with a Global Administrator of your Microsoft 365 tenant and approve NexpatchOnline. Your registration code is <b>'+esc(r.code)+'</b>'+(r.email?'; we also emailed it to '+esc(r.email):'')+'. Keep it until you have connected.</p>'; return; }
+    }catch(e){}
+    await sleep(3000);
+  }
+  body.innerHTML='<p>We haven’t received the payment confirmation yet. It usually takes a few seconds. We will email your registration link as soon as it arrives, or contact support@nexpatchonline.com.</p>'; }
+$('#paidClose').addEventListener('click',()=>$('#paidDlg').close());
+$('#paidDlg').addEventListener('click',e=>{ if(e.target.closest('[data-close-paid]')) $('#paidDlg').close(); });
 function handleConsentResponse(){
   const q=new URLSearchParams(location.search);
   if(location.pathname.replace(/[/]+$/,'')!=='/consent' && !q.has('admin_consent')) return;
@@ -2997,7 +3100,7 @@ async function initAuth(){
     await PCA.initialize();
     const res = await PCA.handleRedirectPromise({ navigateToLoginRequestUrl:false });
     const acct = (res && res.account) || PCA.getActiveAccount() || PCA.getAllAccounts()[0] || null;
-    if(acct){ PCA.setActiveAccount(acct); setSession(sessionFromAccount(acct)); if(res){ history.replaceState(null,'','/#overview'); toast('Signed in as '+acct.username); if(API_ON) reportSignIn(); } }
+    if(acct){ PCA.setActiveAccount(acct); setSession(sessionFromAccount(acct)); if(res){ history.replaceState(null,'',regPending()?'/#connect':'/#overview'); toast('Signed in as '+acct.username); if(API_ON) reportSignIn(); } }
     else if(SESSION && !SESSION.demo) setSession(null);
   }catch(e){ LOGIN_MSG=friendlyAuthError(e); if(SESSION && !SESSION.demo) setSession(null); history.replaceState(null,'','/#login'); }
 }
@@ -3048,15 +3151,15 @@ async function api(path, method, body, retried){
   let out={}; try{ out=await res.json(); }catch(e){}
   if(res.status===401 && out.code) return sessionChallenge(out, account, ()=>api(path, method, body), retried);
   if(res.status===428 && !legalPromise){ try{ legalGate(await api('/legal/status')); }catch(e){} }
-  if(!res.ok){ const err=new Error(out.error || API_ERR[res.status] || (res.status>=500?API_ERR[500]:'NexpatchOnline couldn\u2019t do that (error '+res.status+'). Try again, or contact support.')); err.status=res.status; throw err; }
+  if(!res.ok){ const err=new Error(out.error || API_ERR[res.status] || (res.status>=500?API_ERR[500]:'NexpatchOnline couldn\u2019t do that (error '+res.status+'). Try again, or contact support.')); err.status=res.status; if(out.code) err.code=out.code; throw err; }
   return out;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function activateTenant(){
   // A fresh approval can take a minute to reach every Microsoft server, so retry a few times.
   for(let i=0;i<4;i++){
-    try{ await api('/tenant/activate','POST',takeInterestOnce()); return true; }
-    catch(e){ if(e.status!==409 || i===3) throw e; await sleep(15000); }
+    try{ await api('/tenant/activate','POST',{...takeInterestOnce(),...regBody()}); regClear(); return true; }
+    catch(e){ if(e.code && /^REGISTRATION_/.test(e.code) && e.code!=='REGISTRATION_REQUIRED') regClear(); if(e.status!==409 || i===3) throw e; await sleep(15000); }
   }
 }
 async function syncNow(){
@@ -3101,7 +3204,7 @@ function legalGate(lg){
 async function loadFromServer(){
   if(!API_ON || !SESSION || SESSION.demo || !PCA) return;
   try{
-    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; await activateTenant(); CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await pullShared(true); await mergeSharedCatalog(); await syncNow(); return; }
+    if(SERVER.pendingActivate){ SERVER.pendingActivate=false; try{ await activateTenant(); }catch(e){ if(!/^REGISTRATION_/.test(e.code||'')) throw e; try{ SERVER.me=await api('/me'); }catch(_){} CONSENT_MSG={ok:false,text:e.message}; if(location.hash!=='#connect') location.hash='#connect'; else route(); return; } CONSENT_MSG={ok:true,text:'Your organization is connected. Pulling your inventory from Intune now.'}; route(); SERVER.me=await api('/me'); await pullShared(true); await mergeSharedCatalog(); await syncNow(); return; }
     SERVER.me=await api('/me');
     if(SERVER.me.legal && (SERVER.me.legal.needsTerms||SERVER.me.legal.needsDpa)){ await legalGate(SERVER.me.legal); SERVER.me=await api('/me'); }
     if(CTX && !SERVER.me.partner){ setContext(''); return; }
@@ -3168,7 +3271,7 @@ function gsSteps(){ const t=(SERVER.me&&SERVER.me.tenant)||{}, setup=t.setup||{}
     {id:'agent', title:'Deploy the device agent', text:'Faster inventory, device health and App Control events.', done:!!setup.agentPublished, href:'#agent', cta:'Set up'},
     {id:'invite', title:'Invite a colleague', text:'Give another admin or a viewer access.', done:GS.members!=null&&GS.members>1, href:'#users', cta:'Invite'},
     {id:'ac', title:'Optional: start App Control in Audit mode', text:'See what would be blocked before you enforce anything.', done:!!setup.appControlBase, href:'#ac-base', cta:'Open', optional:true}
-  ]; }
+  ].filter(x=>!(SERVER.me&&SERVER.me.plan&&SERVER.me.plan.free&&(x.id==='agent'||x.id==='ac'))); }
 function renderGettingStarted(){ const box=$('#ovStart'); if(!box) return;
   if(!liveMode() || (S.settings&&S.settings.gettingStartedHidden)){ box.hidden=true; return; }
   const steps=gsSteps(), req=steps.filter(x=>!x.optional), done=req.filter(x=>x.done).length;
@@ -4515,7 +4618,7 @@ function renderPackageDetection(){
 $('#pkDetectType').addEventListener('change',renderPackageDetection);$('#pkType').addEventListener('change',()=>{if($('#pkDetectType').value==='auto')renderPackageDetection();});
 renderPackageDetection();
 /* ---------- Plans and pricing (mirrors api/src/lib/plans.js; a test keeps them equal) ---------- */
-const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"tiers":{"starter":{"label":"Starter","flat":19,"perDevice":0,"maxDevices":25,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":1.0,"maxDevices":150,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":1.0,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
+const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"freeGraceDays":14,"tiers":{"free":{"label":"Free","flat":0,"perDevice":0,"minDevices":0,"maxDevices":25,"annual":false,"customApps":0,"packageRequests":0,"free":true},"starter":{"label":"Starter","flat":49,"perDevice":0,"minDevices":26,"maxDevices":100,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":0.75,"minDevices":101,"maxDevices":300,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":0.6,"minDevices":301,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
 const money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const money2=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round(n*100)/100;
@@ -4529,29 +4632,52 @@ const svcAny=s=>!!(s&&(s.patching||s.packaging||s.appControl));
 const svcText=s=>Object.keys(SVC_LABEL).filter(k=>s&&s[k]).map(k=>SVC_LABEL[k]).join(', ')||'no services';
 function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging','Priced on request: we confirm it with you']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
 
-function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;
- const card=(id)=>{const t=T[id];return '<div class="feature"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:2rem;margin:4px 0">'+money(t.flat)+' <small>/ month</small></h3>'+
-  '<p>platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per device per month':'included, no per-device charge')+'.</p>'+
-  '<p><b>Up to '+t.maxDevices.toLocaleString()+' devices</b></p>'+
+function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;const card=cardOn(),open=REG.mode==='open';
+ const range=t=>(t.minDevices?t.minDevices.toLocaleString():'1')+'–'+t.maxDevices.toLocaleString()+' computers';
+ const paid=(id)=>{const t=T[id];return '<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:2rem;margin:4px 0">'+money(t.flat)+' <small>/ month</small></h3>'+
+  '<p class="plan-range">'+range(t)+'</p><p>Platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per computer per month':'included, no per-computer charge')+'.</p>'+
   '<p class="small">'+(t.annual?'Annual license: '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year (save 15%).':'Monthly billing only.')+'</p>'+
-  '<button class="btn primary" type="button" data-trial="'+id+'">Start 15-day free trial</button></div>'};
- el.innerHTML=['starter','pro','proplus'].map(card).join('')+'<div class="feature"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p>Custom device counts, app creation and request limits, multi-tenant environments, onboarding, security reviews and priority support.</p><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales for a quote</button></div>';
- $('#planNotes').textContent='Pick the services you need: Patching, App Control, or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per device per month on any plan. Annual billing discounts the platform license by 15%. Starter has no annual option and no per-device charge. Plans, prices and limits are proposed and not yet billed.';
- $('#estTier').innerHTML=['starter','pro','proplus'].map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');estUpdate(true)}
-function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=['starter','pro','proplus'].find(i=>PLANS.tiers[i].maxDevices>=d);
- if(auto){ if(!fit){ $('#estTier').value='proplus'; } else $('#estTier').value=fit; }
+  '<div class="plan-btns">'+(card?'<button class="btn primary" type="button" data-buy="'+id+'">Buy now</button>':'<button class="btn primary" type="button" data-quote="invite">Get a quote</button>')+(open?'<button class="btn" type="button" data-trial="'+id+'">Start 15-day free trial</button>':'')+'</div></div>'};
+ const f=T.free;
+ el.innerHTML='<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Free</p><h3 style="font-size:2rem;margin:4px 0">$0</h3><p class="plan-range">Up to '+f.maxDevices+' computers</p><p>Patching for verified apps, no time limit and no credit card.</p><p class="small">No App Control, app packaging, device agent, browser extensions, IT partner access or custom requests.</p><div class="plan-btns"><button class="btn primary" type="button" data-start-free>Start free</button></div></div>'+
+  ['starter','pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p class="plan-range">More than '+T.proplus.maxDevices.toLocaleString()+' computers</p><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
+ $('#planNotes').textContent='Paid plans: pick Patching, App Control or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per computer per month. Annual billing discounts the platform license by 15%. If a Free organization grows past '+f.maxDevices+' computers, it has '+PLANS.freeGraceDays+' days to choose a paid plan before publishing pauses.'+(card?'':' Card payment opens soon; until then we arrange paid plans after a quote.');
+ const keep=$('#estTier').value;$('#estTier').innerHTML=['free','starter','pro','proplus'].map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');if(keep)$('#estTier').value=keep;estUpdate(!keep)}
+const EST_TIERS=['free','starter','pro','proplus'];
+function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=EST_TIERS.find(i=>PLANS.tiers[i].maxDevices>=d);
+ if(auto){ $('#estTier').value=fit||'proplus'; }
  const tier=$('#estTier').value,t=PLANS.tiers[tier];const bill=$('#estBilling');bill.querySelector('[value=annual]').disabled=!t.annual;if(!t.annual)bill.value='monthly';
+ const ac=$('#estAC');ac.disabled=!!t.free;if(t.free)ac.checked=false;
  const sv=svcRead('est'),e=planEstimate(tier,d,bill.value,sv);
- orgRows($('#estOut'),svcRows(e,t,e.n.toLocaleString()+' devices'));$('#estTrial').disabled=!svcAny(sv);
- $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' devices: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' devices. Pick '+PLANS.tiers[fit].label+' or larger.':''}
+ orgRows($('#estOut'),t.free?[['Price','Free'],['Includes','Patching for up to '+t.maxDevices+' computers']]:svcRows(e,t,e.n.toLocaleString()+' computers'));
+ const go=$('#estTrial');go.disabled=!svcAny(sv)||!fit;go.textContent=t.free?'Start free':cardOn()?'Buy now':REG.mode==='open'?'Start 15-day free trial':'Get a quote';
+ $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' computers: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' computers. Pick '+PLANS.tiers[fit].label+' or larger.':t.free?'App Control isn’t included in Free.':''}
 ['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
-$('#estTrial').addEventListener('click',()=>startTrial($('#estTier').value,svcRead('est')));
+$('#estTrial').addEventListener('click',()=>{const tier=$('#estTier').value;if(PLANS.tiers[tier].free)return startFree();if(cardOn())return openBuy(tier,{devices:$('#estDevices').value,billing:$('#estBilling').value,services:svcRead('est')});if(REG.mode==='open')return startTrial(tier,svcRead('est'));goQuote('invite')});
+/* Buy on the website: Stripe Checkout, then a registration link */
+const BUY_TIERS=['starter','pro','proplus'];
+function openBuy(tier,o){o=o||{};const T=PLANS.tiers;$('#buyTier').innerHTML=BUY_TIERS.map(i=>'<option value="'+i+'">'+T[i].label+' ('+(T[i].minDevices)+'–'+T[i].maxDevices+' computers)</option>').join('');
+ const n=Number(o.devices)||0;$('#buyDevices').value=n||T[BUY_TIERS.includes(tier)?tier:'pro'].maxDevices;$('#buyTier').value=BUY_TIERS.includes(tier)?tier:(BUY_TIERS.find(i=>T[i].maxDevices>=n)||'pro');
+ if(o.billing)$('#buyBilling').value=o.billing;svcWrite('buy',o.services&&typeof o.services==='object'?o.services:{patching:true});$('#buyErr').textContent='';buyUpdate();$('#buyDlg').showModal();setTimeout(()=>$('#buyEmail').focus(),30)}
+function buyUpdate(){const tier=$('#buyTier').value,t=PLANS.tiers[tier],d=Number($('#buyDevices').value)||0,bill=$('#buyBilling');bill.querySelector('[value=annual]').disabled=!t.annual;if(!t.annual)bill.value='monthly';
+ const sv=svcRead('buy'),e=planEstimate(tier,d,bill.value,sv);orgRows($('#buyEst'),svcRows(e,t,e.n.toLocaleString()+' computers'));
+ $('#buyGo').disabled=!svcAny(sv)||e.over;$('#buyErr').textContent=e.over?t.label+' covers up to '+t.maxDevices+' computers. Choose a larger plan.':!svcAny(sv)?'Choose at least one service.':''}
+['buyTier','buyBilling','buyPatch','buyAC'].forEach(id=>$('#'+id).addEventListener('change',buyUpdate));$('#buyDevices').addEventListener('input',()=>{const n=Number($('#buyDevices').value)||0,fit=BUY_TIERS.find(i=>PLANS.tiers[i].maxDevices>=n);if(fit&&PLANS.tiers[$('#buyTier').value].maxDevices<n)$('#buyTier').value=fit;buyUpdate()});
+$('#buyCancel').addEventListener('click',()=>$('#buyDlg').close());
+$('#buyForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('#buyEmail').value.trim(),company=$('#buyCompany').value.trim(),err=$('#buyErr'),btn=$('#buyGo');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter your work email. The registration link is sent there.';$('#buyEmail').focus();return}
+ if(company.length<2){err.textContent='Enter your company name.';$('#buyCompany').focus();return}
+ btn.disabled=true;err.textContent='';btn.textContent='Opening secure payment…';
+ try{const res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,company,tier:$('#buyTier').value,billing:$('#buyBilling').value,devices:Number($('#buyDevices').value)||0,services:svcRead('buy')})});
+  const out=await res.json().catch(()=>({}));if(!res.ok||!out.url)throw new Error(out.error||'Payment couldn’t start. Try again in a minute.');location.href=out.url}
+ catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Continue to payment'}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;if(!cardOn()){goQuote('invite');return}openBuy(b.dataset.buy||'pro')});
 /* "Try it free": remember which plan the visitor looked at, then send them to sign in. Nothing is charged; the trial starts when they connect. */
 function startTrial(tier,sv){sv=sv&&typeof sv==='object'?sv:null;try{localStorage.setItem('nexpatch.interest',JSON.stringify({tier:PLANS.tiers[tier]?tier:'pro',appControl:!!(sv&&sv.appControl),services:sv}))}catch(e){}location.hash='#login'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');if(b)startTrial(b.dataset.trial,false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');if(!b)return;if(REG.mode!=='open'&&!b.closest('#planCards'))startFree();else startTrial(b.dataset.trial,false)});
 let _interest=null;function takeInterestOnce(){if(_interest===null)_interest=takeInterest();return _interest}
 function takeInterest(){try{const v=JSON.parse(localStorage.getItem('nexpatch.interest')||'null');localStorage.removeItem('nexpatch.interest');return v&&PLANS.tiers[v.tier]?{interestTier:v.tier,interestAppControl:!!v.appControl,...(svcAny(v.services)?{interestServices:v.services}:{})}:{}}catch(e){return{}}}
-renderPlanCards();
+regApplyLabels();loadRegistrationMode();
 
 /* ---------- Change plan (company side): sends a request, the operator activates it ---------- */
 let ORG_D=null;
@@ -5033,7 +5159,7 @@ async function renderPlatform(){
   try{ PLAT.tenants=(await api('/platform/tenants')).tenants; drawPlatTenants(); }catch(e){ $('#platTenBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; }
   loadPlatJobs(); loadPlatLeads();
 }
-async function loadPlatLeads(){ try{ const r=await api('/platform/sales-leads'); $('#platLeadsBody').innerHTML=r.leads.length?r.leads.map(x=>'<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+esc(x.email)+'</span></td><td>'+esc(x.company)+'</td><td>'+esc(x.devices||'')+'</td><td>'+esc(x.country||'')+'</td><td style="max-width:280px;white-space:normal">'+(x.topic==='packaging'?'<span class="pill p-cur">Packaging engineer</span> ':x.topic==='demo'?'<span class="pill">Demo</span> ':x.topic==='other'?'':'<span class="pill">Enterprise</span> ')+esc(x.message||'')+'</td><td>'+new Date(x.createdAt).toLocaleString()+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>'; }catch(e){ $('#platLeadsBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
+async function loadPlatLeads(){ try{ const r=await api('/platform/sales-leads'); $('#platLeadsBody').innerHTML=r.leads.length?r.leads.map(x=>'<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+esc(x.email)+'</span></td><td>'+esc(x.company)+'</td><td>'+esc(x.devices||'')+'</td><td>'+esc(x.country||'')+'</td><td style="max-width:280px;white-space:normal">'+(x.topic==='invite'?'<span class="pill p-cur">Quote and invitation</span> ':x.topic==='packaging'?'<span class="pill p-cur">Packaging engineer</span> ':x.topic==='demo'?'<span class="pill">Demo</span> ':x.topic==='other'?'':'<span class="pill">Enterprise</span> ')+esc(x.message||'')+'</td><td>'+new Date(x.createdAt).toLocaleString()+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>'; }catch(e){ $('#platLeadsBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
 $('#platLeadsRefresh').addEventListener('click',loadPlatLeads);
 const PLAN_PILL={active:['Paid','p-cur'],trial:['Trial','p-upd'],expired:['Trial ended','p-vuln']};
 function drawPlatTenants(){
@@ -5120,6 +5246,7 @@ function renderConnect(){
   $('#consentState').innerHTML = S.settings.consentAt ? '<i class="dot" style="background:var(--green)"></i>Approved '+fmtDate(new Date(S.settings.consentAt)) : '<i class="dot" style="background:var(--amber)"></i>Not approved yet';
   $('#consentMsg').innerHTML = CONSENT_MSG ? '<div class="note'+(CONSENT_MSG.ok?' info':'')+'">'+esc(CONSENT_MSG.text)+'</div>' : (!CFG.clientId ? '<div class="note">Add your app’s client ID to config.js to turn on approval.</div>' : ''); CONSENT_MSG=null;
   $('#consentBtn').disabled=!CFG.clientId; $('#consentBtn').textContent = S.settings.consentAt ? 'Approve again' : 'Approve for my organization';
+  renderRegBox();
   renderAddons();
   const t = SERVER.me && SERVER.me.tenant; const live = API_ON && SESSION && !SESSION.demo;
   if(live && t && t.status==='active') $('#consentState').innerHTML='<i class="dot" style="background:var(--green)"></i>Connected';

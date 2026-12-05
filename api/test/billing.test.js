@@ -14,17 +14,17 @@ test('form encoding uses bracketed keys for objects and lists', () => {
 
 test('Starter is one flat line; Pro adds per-device; App Control adds a third', () => {
   const s = subscriptionLines({ tier: 'starter', devices: 10 });
-  assert.equal(s.lines.length, 1); assert.equal(s.lines[0].price_data.unit_amount, 1900);
+  assert.equal(s.lines.length, 1); assert.equal(s.lines[0].price_data.unit_amount, 4900);
   const p = subscriptionLines({ tier: 'pro', devices: 100, appControl: true });
   assert.deepEqual(p.lines.map(l => l.price_data.product_data.metadata.kind), ['license', 'devices', 'appcontrol']);
-  assert.deepEqual(p.lines.map(l => l.price_data.unit_amount), [4900, 100, 15]);
+  assert.deepEqual(p.lines.map(l => l.price_data.unit_amount), [4900, 75, 15]);
   assert.deepEqual(p.lines.map(l => l.quantity), [1, 100, 100]);
 });
 
 test('annual: one yearly interval, license discounted, per-device charged for 12 months; totals match the estimator', () => {
   const s = subscriptionLines({ tier: 'pro', billing: 'annual', devices: 100, appControl: true });
   assert.ok(s.lines.every(l => l.price_data.recurring.interval === 'year'));
-  assert.deepEqual(s.lines.map(l => l.price_data.unit_amount), [49980, 1200, 180]);   // 49*12*0.85 = 499.80
+  assert.deepEqual(s.lines.map(l => l.price_data.unit_amount), [49980, 900, 180]);   // 49*12*0.85 = 499.80
   const yearly = s.lines.reduce((m, l) => m + l.price_data.unit_amount * l.quantity, 0) / 100;
   assert.equal(Math.round(yearly / 12 * 100) / 100, estimate({ tier: 'pro', devices: 100, billing: 'annual', appControl: true }).monthly);
   const m = subscriptionLines({ tier: 'pro', devices: 100, appControl: true });
@@ -156,7 +156,7 @@ test('services: price lines and estimate follow the chosen services; App packagi
   assert.match(subscriptionLines({ tier: 'pro', services: { packaging: true } }).error, /priced on request/);
   assert.match(subscriptionLines({ tier: 'pro', services: { patching: true, packaging: true } }).error, /priced on request/);
   const e = estimate({ tier: 'pro', devices: 40, services: { packaging: true, patching: true } });
-  assert.equal(e.packaging, null); assert.equal(e.packagingQuoted, true); assert.equal(e.monthly, 49 + 40);
+  assert.equal(e.packaging, null); assert.equal(e.packagingQuoted, true); assert.equal(e.monthly, 49 + 30);
   assert.match(checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { packaging: true } }).error, /priced on request/);
   assert.equal(checkoutParams({ tenantId: 't', tier: 'pro', devices: 40, services: { patching: true } }).params.metadata.services, 'patching');
 });

@@ -1,4 +1,5 @@
 import { app } from '@azure/functions';
+import { isFreePlan, FREE_NOT_INCLUDED } from '../lib/plans.js';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, listJobs, audit, listAllTenants, scanTable } from '../lib/store.js';
 import { platformRole } from '../lib/platform.js';
@@ -22,6 +23,7 @@ async function ownTenant(user) {
 app.http('partnerInviteCreate', { methods: ['POST'], authLevel: 'anonymous', route: 'partner/invites',
   handler: withUser(async (req, _c, user) => {
     const t = await ownTenant(user);
+    if (isFreePlan(t)) throw new HttpError(403, FREE_NOT_INCLUDED('IT partner access'));
     await rateLimit('partnerInvite', user.tenantId);
     const b = await readJson(req).catch(() => ({}));
     const pending = (await listRows(INV, 'code', 5000)).filter(r => r.mspTenantId === user.tenantId && !r.usedAt && Date.parse(r.expiresAt) > Date.now());
@@ -86,6 +88,7 @@ app.http('partnerCustomerRemove', { methods: ['DELETE'], authLevel: 'anonymous',
 app.http('partnerAccept', { methods: ['POST'], authLevel: 'anonymous', route: 'partner/accept',
   handler: withUser(async (req, _c, user) => {
     const t = await ownTenant(user), b = await readJson(req);
+    if (isFreePlan(t)) throw new HttpError(403, FREE_NOT_INCLUDED('IT partner access'));
     if (!looksLikeCode(b.code)) throw new HttpError(400, 'Enter the code your IT partner gave you, like NXP-ABCD-EFGH-JKLM.');
     const inv = await getRow(INV, 'code', codeHash(b.code));
     if (!inv || inv.usedAt) throw new HttpError(404, 'That code isn’t valid. Ask your IT partner for a new one.');

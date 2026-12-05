@@ -2,7 +2,7 @@
 
 These are suggested public list prices in USD, not active billing. Change them in one place, `api/src/lib/plans.js`, and mirror the same table in `public/index.html` (the `PLANS` constant). A test (`pricing-page.test.js`) fails if the two differ.
 
-Every organization starts with a **15-day free trial, no credit card**, with Pro limits. The trial starts when an administrator connects the organization.
+Anyone can start on the **Free plan**: up to 25 computers, Patching only, no time limit, no card. Paid plans are bought by card on the website or arranged after a quote (registration is by invitation; see `docs/ADMIN-CENTER-GUIDE.md`). A platform admin can switch registration to open, which brings back the **15-day free trial** for anyone.
 
 ## Model
 
@@ -10,24 +10,26 @@ Platform license (monthly or annual) + the services the company picks, in any co
 
 - **Patching**: the per-device price below.
 - **App packaging** and a **dedicated packaging engineer**: priced on request (contact us for a quote).
-- **App Control**: $0.15 per device per month.
+- **App Control**: $0.15 per device per month (not on Free).
 
-| Plan | Platform license | Per device / month | Devices | Custom app builds / month | App package requests / month | Annual license |
+| Plan | Platform license | Per device / month | Computers | Custom app builds / month | App package requests / month | Annual license |
 |---|---:|---:|---:|---:|---:|---:|
-| Starter | $19 | none | up to 25 | 2 | 2 | not offered (monthly only) |
-| Pro | $49 | $1.00 | up to 150 | 10 | 10 | $499.80 / year |
-| Pro Plus | $129 | $1.00 | up to 500 | 40 | 40 | $1,315.80 / year |
+| Free | $0 | none | 1–25 | 0 | 0 | n/a |
+| Starter | $49 | none | 26–100 | 2 | 2 | not offered (monthly only) |
+| Pro | $49 | $0.75 | 101–300 | 10 | 10 | $499.80 / year |
+| Pro Plus | $129 | $0.60 | 301–500 | 40 | 40 | $1,315.80 / year |
 | Enterprise | quote | quote | over 500, or custom | custom | custom | quote |
 
 - **Annual billing:** 15% off the platform license only. Per-device usage is billed monthly.
-- **Limits:** custom app builds are packaging drafts started in the month; package requests are application requests submitted in the month. Both reset on the 1st (UTC). Device counts are shown against the plan but not blocked.
-- Organizations marked paid before tiers existed have no limits until a tier is set.
+- **Free:** Patching only. No App Control, packaging, device agent, browser extensions, IT partner access or custom requests. Over 25 computers: 14 days' grace, then publishing pauses until a paid plan is chosen.
+- **Limits:** custom app builds are packaging drafts started in the month; package requests are application requests submitted in the month. Both reset on the 1st (UTC).
+- Note the step from Starter (flat $49 at 100 computers) to Pro (about $125 at 101 computers).
 
 ## What is and is not implemented
 
 Implemented: the pricing page and estimator, the free trial, plan tiers recorded by platform admins, and monthly limits on custom builds and package requests.
 
-Not implemented: checkout, invoicing, tax, device metering for billing, overage handling, cancellation and refunds. Do not promise these prices as billing terms until they are.
+Card checkout, invoices and the customer billing portal run through Stripe (see `docs/STRIPE-SETUP.md`). Not implemented: overage handling and automatic refunds. Check tax settings in Stripe before going live.
 
 ## Open choices to confirm
 

@@ -73,6 +73,13 @@ Nothing is downloaded or published by the job. Table: `ManualApps`.
 - **Version checks:** every catalog app is checked against its vendor source about once a day. Choose the source per app in the catalog form: automatic (WinGet or Microsoft Store), GitHub releases (`owner/name`), or any public RSS/Atom feed (optionally with a pattern that picks the version out of the newest entry's title). **Check versions now** runs a batch immediately, and **New versions detected** lists what changed in the last 45 days.
 - Detection only records versions. Nothing is downloaded, packaged or published automatically: WinGet apps are built at publish time from the latest version, so customers with auto-publish on get the new version at their next run.
 
+## Invitations and registration
+
+- **Invitations** tab: choose **Invitation only** (default) or **Open**. In invitation-only mode anyone can still start on the **Free plan** (up to 25 computers, Patching only); paid plans need a card payment on the website or an invitation.
+- **Invite a company**: company, contact email, and what they get (trial with N days, a quoted paid plan, or Free). The link (`https://nexpatchonline.com/#register=REG-…`) is shown once and emailed when email is configured. It works once, expires (default 14 days, at most 60), and by default only for the invited email domain. **New link** replaces it; **Cancel** stops it.
+- **Card payments on the website** (Stripe Checkout without an account) create a "Card payment" invitation automatically when Stripe confirms the payment. The buyer sees the link on the confirmation screen and by email; the subscription is linked to their organization when they register.
+- Free plan rules: no App Control, packaging, device agent, browser extensions, IT partner access or custom requests. Over 25 computers starts a 14-day grace period, then publishing pauses until they choose a paid plan.
+
 ## Plans and the free trial
 
 - New organizations get a **15-day free trial** (no card) with Pro limits, starting when an admin connects the organization. The public site's "Try it free" buttons remember which plan the visitor looked at; you see it under Organizations ("interested in …").

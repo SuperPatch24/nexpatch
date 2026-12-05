@@ -1,9 +1,11 @@
 import { app } from '@azure/functions';
 import { noteHealthEvent } from '../lib/healthevents.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
-import { getTenant, saveTenant, listRows, listAllTenants, putRow, audit } from '../lib/store.js';
+import { getTenant, saveTenant, listRows, listAllTenants, putRow, getRow, audit } from '../lib/store.js';
+import { REG_TABLE, newRegCode, regHash, registrationLink, checkoutInvite } from '../lib/registration.js';
+import { sendEmail, notifyPlatformAdmins, escapeHtml } from '../lib/email.js';
 import { validatePlanRequest, CLEAR_PLAN_REQUEST, servicesLabel } from '../lib/plans.js';
-import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription, stripeIdsCurrent, eventInCurrentMode } from '../lib/billing.js';
+import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, publicCheckoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription, stripeIdsCurrent, eventInCurrentMode } from '../lib/billing.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
@@ -67,8 +69,67 @@ app.http('billingInvoices', { methods: ['GET'], authLevel: 'anonymous', route: '
 
 // ---- Stripe tells us what happened ----------------------------------------------------------------------------------
 
+// ---- Buying before having an account: payment -> registration link -------------------------------------------------
+// One registration link per subscription; made by the webhook or by the payment confirmation page, whichever is first.
+export async function ensureCheckoutInvite(sub, { sessionId = '', email = '', context } = {}) {
+  const existing = (await listRows(REG_TABLE, 'inv', 5000)).find(r => r.kind === 'checkout' && r.stripeSubscriptionId === sub.id);
+  if (existing) return existing;
+  const md = sub.metadata || {}, code = newRegCode();
+  const planFields = planFromSubscription(sub, {});
+  const to = email || md.email || '';
+  const row = checkoutInvite({ code, email: to, company: md.company, planFields, stripeCustomerId: planFields.stripeCustomerId, stripeSubscriptionId: sub.id, sessionId });
+  await putRow(REG_TABLE, 'inv', regHash(code), row, 'Replace');
+  const link = registrationLink(code, SITE());
+  if (to) await sendEmail({ to: [{ email: to }], subject: 'Register your organization on NexpatchOnline',
+    htmlContent: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto"><h2>Thank you for your order</h2><p>Your ${escapeHtml(TIERS_LABEL(md.tier))} plan is paid. Register your organization to start:</p><p><a href="${link}" style="display:inline-block;background:#3346E0;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Register on NexpatchOnline</a></p><p>Sign in with a Global Administrator of your Microsoft 365 tenant and approve NexpatchOnline. The link works once and expires in 30 days.</p><p style="color:#666;font-size:13px">Registration code: ${escapeHtml(code)}</p></div>`,
+    textContent: `Your plan is paid. Register your organization: ${link} (code ${code}). Sign in with a Global Administrator of your Microsoft 365 tenant. The link works once and expires in 30 days.`, tags: ['nexpatchonline', 'registration'] }, context).catch(() => {});
+  await notifyPlatformAdmins({ subject: `New paid sign-up: ${md.company || to}`, textContent: `${md.company || ''} <${to}> paid for ${md.tier} (${md.billing}). A registration link was sent.`, htmlContent: `<p><b>${escapeHtml(md.company || '')}</b> &lt;${escapeHtml(to)}&gt; paid for ${escapeHtml(md.tier || '')} (${escapeHtml(md.billing || '')}). A registration link was sent.</p>` }, context).catch(() => {});
+  await audit('global', 'Stripe', 'registration.paid', `${md.company || ''} <${to}> ${md.tier || ''}`);
+  return { ...row, rowKey: regHash(code) };
+}
+const TIERS_LABEL = k => ({ starter: 'Starter', pro: 'Pro', proplus: 'Pro Plus' })[k] || k || '';
+
+// When the organization registers with the link: tell Stripe which organization the subscription belongs to,
+// so renewals and changes reach it.
+export async function linkCheckoutSubscription(tid, invite) {
+  if (!invite.stripeSubscriptionId) return;
+  await stripe(`/subscriptions/${encodeURIComponent(invite.stripeSubscriptionId)}`, { params: { metadata: { tenantId: tid, registration: 'done' } } });
+  if (invite.stripeCustomerId) await stripe(`/customers/${encodeURIComponent(invite.stripeCustomerId)}`, { params: { metadata: { tenantId: tid } } }).catch(() => {});
+  await audit(tid, 'Stripe', 'subscription linked', invite.stripeSubscriptionId);
+}
+
+app.http('publicCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 'public/checkout',
+  handler: async (req, context) => {
+    try {
+      await rateLimit('publicCheckoutIp', clientIp(req));
+      const b = await readJson(req);
+      const c = publicCheckoutParams({ email: b.email, company: b.company, tier: b.tier, billing: b.billing, services: b.services, devices: b.devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });
+      if (c.error) return json(400, { error: c.error });
+      c.params.metadata.email = String(b.email).trim().toLowerCase(); c.params.subscription_data.metadata.email = c.params.metadata.email;
+      const session = await stripe('/checkout/sessions', { params: c.params });
+      return json(200, { url: session.url, monthly: c.monthly });
+    } catch (e) { return json(e.status || 500, { error: e.status ? e.message : 'Checkout couldn’t start. Try again in a minute.' }); }
+  } });
+
+app.http('publicCheckoutStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'public/checkout/{session}',
+  handler: async (req, context) => {
+    try {
+      await rateLimit('checkoutLookupIp', clientIp(req));
+      const id = String(req.params.session || '');
+      if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(id)) return json(400, { error: 'That payment reference isn’t valid.' });
+      const s = await stripe(`/checkout/sessions/${encodeURIComponent(id)}`, { method: 'GET' });
+      if (s.status !== 'complete' || !['paid', 'no_payment_required'].includes(s.payment_status) || !s.subscription) return json(200, { pending: true });
+      const sub = await stripe(`/subscriptions/${encodeURIComponent(typeof s.subscription === 'string' ? s.subscription : s.subscription.id)}`, { method: 'GET', params: { expand: ['items.data.price.product'] } });
+      if (sub.metadata?.tenantId) return json(200, { registered: true });
+      const inv = await ensureCheckoutInvite(sub, { sessionId: id, email: s.customer_details?.email || s.customer_email || '', context });
+      if (inv.usedAt) return json(200, { registered: true });
+      return json(200, { link: registrationLink(inv.code, SITE()), code: inv.code, email: inv.email, company: inv.company });
+    } catch (e) { return json(e.status || 500, { error: e.status ? e.message : 'We couldn’t check the payment. Try again in a minute.' }); }
+  } });
+
 async function applySubscription(sub, context, { fresh = false } = {}) {
   const tid = sub?.metadata?.tenantId;
+  if (!tid && sub?.metadata?.registration === 'pending' && ['active', 'trialing'].includes(sub.status)) { await ensureCheckoutInvite(sub, { context }); return; }
   if (!tid) { context.log(`Billing: subscription ${sub?.id} has no tenantId; ignored`); return; }
   const t = await getTenant(tid);
   if (!t) { context.warn(`Billing: organization ${tid} not found`); return; }

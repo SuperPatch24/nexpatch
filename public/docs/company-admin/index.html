@@ -251,8 +251,9 @@
   <ol class="steps plain">
     <li>Install the <a href="#agent">device agent</a> on your devices (version 1.2.0 or later).</li>
     <li>On the <b>Activity</b> tab, under <b>Live events</b>, choose <b>NexpatchOnline device agent (recommended)</b> and click <b>Save</b>. It works with any licence and with script rules turned on.</li>
+    <li><b>Export CSV</b> (next to the search box) downloads the apps in the current view, with the filter and search applied.</li>
     <li>Blocks and audits appear with each device's hourly report. Choose <b>Allow publisher</b> (keeps working for future versions) or <b>Allow this file</b> (that exact file only).</li>
-    <li>After you allow one, NexpatchOnline offers to deploy it right away: enter a policy name and the groups (it starts with the base policy's groups), then click <b>Create and deploy to Intune</b>. It creates a supplemental policy with that one rule. Choose <b>Not now</b> to collect several and add them later on the <b>Supplemental policy</b> tab.</li>
+    <li>After you allow one, NexpatchOnline offers to deploy it right away. Choose <b>New supplemental policy</b>, enter a name and the groups (it starts with the base policy's groups) and click <b>Create and deploy to Intune</b>; or choose <b>Add to an existing one</b>, pick the supplemental policy and click <b>Add and deploy to Intune</b>: the rule is merged into it, its version goes up, and it keeps its assignments. Choose <b>Not now</b> to collect several and add them later on the <b>Supplemental policy</b> tab.</li>
   </ol>
   <div class="note"><b>Why the collector script shows nothing</b>When the base policy controls scripts, App Control blocks unsigned PowerShell, including the collector script. Microsoft Defender needs advanced hunting (Microsoft 365 E5, E5 Security or Defender for Endpoint P2). The device agent needs neither.</div>
   <h3>Base policies</h3>
@@ -363,7 +364,7 @@
       <tr><td>Inventory looks out of date</td><td>The last sync is old.</td><td>Click <b>Sync now from Intune</b> on the Connect page.</td></tr>
       <tr><td>An app is missing from Vulnerabilities</td><td>It isn't linked to the vulnerability database yet.</td><td>Ask the NexpatchOnline team to link it.</td></tr>
       <tr><td>"Too many … Try again in N minutes."</td><td>A limit that stops abuse, such as more than 50 invitations in an hour.</td><td>Wait the time shown, then try again.</td></tr>
-      <tr><td>"NexpatchOnline can't be reached right now"</td><td>Your connection dropped, or NexpatchOnline is having a problem.</td><td>Check <a href="/status/">the status page</a>. It shows any known problem.</td></tr>
+      <tr><td>"NexpatchOnline can't be reached right now"</td><td>Your connection dropped, or NexpatchOnline is having a problem.</td><td>Sign in and open <b>Organization → Service status</b>. It shows any known problem for your organization.</td></tr>
       <tr><td>"Your change is saved in this browser, but not shared yet"</td><td>The shared settings couldn't be saved for a moment.</td><td>Make the change again in a minute. Viewers can't save shared settings.</td></tr>
       <tr><td>No <b>Pay by card</b> button</td><td>You aren't an owner, you already have a subscription, or you chose Enterprise.</td><td>Ask an owner, or use <b>Request this plan</b>.</td></tr>
     </tbody>

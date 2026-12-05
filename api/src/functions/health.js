@@ -2,10 +2,12 @@
 import { app } from '@azure/functions';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { platformRole } from '../lib/platform.js';
-import { getRow, putRow, listRows, listAllTenants, audit } from '../lib/store.js';
+import { getRow, putRow, listRows, listAllTenants, audit, getTenant } from '../lib/store.js';
 import { runChecks, logLines, worst, COMPONENTS, PUBLIC_STATUS, publicStatusOf } from '../lib/health.js';
 import { recentHealthEvents } from '../lib/healthevents.js';
 import { backupContainer, PREFIX } from '../lib/backup.js';
+import { orgStatus } from '../lib/orgstatus.js';
+import { featureOn, PRODUCT_FEATURES } from '../lib/tenantsettings.js';
 
 const T = 'HealthChecks', P = 'global';
 const parse = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
@@ -35,8 +37,17 @@ app.timer('healthWatch', { schedule: '0 */15 * * * *', handler: async (_t, conte
   await runAndStore({ log: m => context.log(m), warn: m => context.warn(m), error: m => context.error(m) });
 } });
 
-// GET /api/status – public. Only public components, with plain wording, the notice and 30 days of history.
-app.http('publicStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'status', handler: async () => {
+// GET /api/org/status – service status for the signed-in user's company (Organization → Service status).
+app.http('orgServiceStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'org/status', handler: withUser(async (_r, _c, user) => {
+  const tid = user.tenantId;
+  const [tenant, latest, notice, publishJobs, packagingJobs, agentDevices] = await Promise.all([getTenant(tid), getRow(T, P, 'latest'), getRow(T, P, 'notice'),
+    listRows('PublishJobs', tid, 500), listRows('PackagingJobs', tid, 500), listRows('AgentDevices', tid, 5000)]);
+  const features = Object.fromEntries(PRODUCT_FEATURES.map(k => [k, featureOn(tenant, k)]));
+  return orgStatus({ tenant: tenant || {}, features, publishJobs, packagingJobs, agentDevices, platform: parse(latest?.checks, []), notice });
+}, 'viewer') });
+
+// GET /api/status – signed-in users only (the status page moved into the portal). Platform components and history. Only public components, with plain wording, the notice and 30 days of history.
+app.http('publicStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'status', handler: withUser(async () => {
   const [latest, notice, days] = await Promise.all([getRow(T, P, 'latest'), getRow(T, P, 'notice'), listRows(T, P, 200)]);
   const checks = parse(latest?.checks, []).filter(c => c.public);
   const stale = !latest || Date.now() - new Date(latest.at).getTime() > 45 * 60e3;
@@ -48,8 +59,8 @@ app.http('publicStatus', { methods: ['GET'], authLevel: 'anonymous', route: 'sta
     .sort((a, b) => a.day.localeCompare(b.day)).slice(-30);
   const n = notice && notice.text ? { text: notice.text, level: notice.level || 'info', updatedAt: notice.updatedAt } : null;
   const overall = n?.level === 'outage' ? 'outage' : components.some(c => c.status === 'outage') ? 'outage' : components.some(c => c.status === 'degraded') || n?.level === 'degraded' ? 'degraded' : stale ? 'unknown' : 'operational';
-  return json(200, { overall, checkedAt: latest?.at || null, stale, components, history, notice: n }, { headers: { 'Cache-Control': 'public, max-age=60' } });
-} });
+  return { overall, checkedAt: latest?.at || null, stale, components, history, notice: n };
+}, 'viewer') });
 
 const requireOps = user => { if (!['superadmin', 'support'].includes(platformRole(user))) throw new HttpError(403, 'Your platform administrator role does not allow this.'); };
 

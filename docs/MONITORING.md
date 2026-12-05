@@ -16,8 +16,10 @@ The `healthWatch` timer (`api/src/functions/health.js`, checks in `api/src/lib/h
 Each run logs `NXHEALTH RUN api=ok publishing=ok ...`, plus `NXHEALTH WARN <check>: <reason>` or
 `NXHEALTH FAIL <check>: <reason>`. Results are saved in the `HealthChecks` table.
 
-- **Status page** (`/status/`): public components only, worded as Operational, Degraded or Outage, with 30 days of
-  history and an optional notice. Data from `GET /api/status` (no sign-in, cached 60 seconds).
+- **Service status in the portal** (Organization → Service status, signed-in users only): built per company from its
+  own data (Intune connection and last sync, its publishes and packaging jobs, its device agents) plus the platform
+  checks and the notice. Data from `GET /api/org/status`. `/status/` now only redirects there; `GET /api/status`
+  needs sign-in.
 - **Admin Center → Status**: every check with its reason, **Run checks now**, and the status notice.
 
 ## Alerts
@@ -48,5 +50,5 @@ mobile-app notification there.
 ## When an alert fires
 
 1. Open Admin Center → Status for the reason, then Application Insights → Transaction search for `NXHEALTH`.
-2. If customers are affected, set a status notice (Degraded or Outage) so the status page says so.
+2. If customers are affected, set a status notice (Degraded or Outage) so every company's Service status page says so.
 3. Clear the notice when it's fixed.

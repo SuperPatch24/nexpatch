@@ -832,6 +832,17 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
 @media (max-width:560px){#public .lp-replist{grid-template-columns:1fr}#public .lp-donut{width:110px;height:110px}}
 @media (prefers-reduced-motion:reduce){#public .lp-line .ln{stroke-dashoffset:0;transition:none}#public .lp-line .area,#public .lp-line .pt{opacity:1;transition:none}
   #public .lp-donut .seg{stroke-dasharray:var(--v) 100;transition:none}#public .lp-bars i{width:var(--w);transition:none}}
+
+.ss-banner{display:flex;gap:12px;align-items:center;border-radius:12px;padding:16px 18px;font-weight:600;margin-bottom:16px}
+.ss-banner i{width:12px;height:12px;border-radius:50%;flex:none}
+.ss-ok{background:var(--green-soft);color:var(--green)}.ss-ok i{background:var(--green)}
+.ss-warn{background:var(--amber-soft);color:var(--amber)}.ss-warn i{background:var(--amber)}
+.ss-fail{background:var(--red-soft);color:var(--red)}.ss-fail i{background:var(--red)}
+.ss-list{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ss-item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 18px;border-top:1px solid var(--line)}.ss-item:first-child{border-top:0}
+.ss-item p{margin:0;color:var(--muted);font-size:.92rem;grid-column:1/-1}
+.ss-pill{font-size:.82rem;font-weight:600;border-radius:999px;padding:3px 10px;align-self:start}
+.ss-pill.ok{background:var(--green-soft);color:var(--green)}.ss-pill.warn{background:var(--amber-soft);color:var(--amber)}.ss-pill.fail{background:var(--red-soft);color:var(--red)}.ss-pill.off{background:var(--line);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1088,7 +1099,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <div class="features contact-opts">
         <div class="feature"><h3>Sales and demos</h3><p>Pricing for your device count, a walkthrough with your own scenarios, an Enterprise quote, or a dedicated packaging engineer.</p><p class="contact-act"><button class="btn primary" type="button" data-scroll="enterpriseContact">Contact sales</button></p></div>
         <div class="feature"><h3>Customer support</h3><p>Help with publishing, the device agent, App Control or billing. Include your tenant ID if you have one.</p><p class="contact-act"><a class="btn" href="mailto:support@nexpatchonline.com?subject=NexpatchOnline%20support">support@nexpatchonline.com</a></p></div>
-        <div class="feature"><h3>Guides and status</h3><p>Step-by-step guides with screenshots, and live status of the portal, publishing and device reports.</p><p class="contact-act"><a class="btn" href="/docs/company-admin/">Read the guides</a> <a class="btn" href="/status/">Service status</a></p></div>
+        <div class="feature"><h3>Guides</h3><p>Step-by-step guides with screenshots for every part of NexpatchOnline. Customers also see their own service status after signing in.</p><p class="contact-act"><a class="btn" href="/docs/company-admin/">Read the guides</a></p></div>
         <div class="feature"><h3>Privacy, legal and security</h3><p>Questions about our terms, data processing, or a security review for your organization.</p><p class="contact-act"><a class="btn" href="mailto:legal@nexpatchonline.com?subject=NexpatchOnline%20legal%20or%20security">legal@nexpatchonline.com</a></p></div>
       </div>
       <p class="small" style="margin-top:16px">Already a customer? Sign in and use <b>Request an application</b> for apps that aren't in the catalog yet.</p>
@@ -1101,7 +1112,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       </div>
     </div>
 
-    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <a href="/status/">Status</a> · <button class="linkbtn" type="button" data-scroll="pub-contact" style="padding:0;font:inherit;color:inherit;text-decoration:underline">Contact</button> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
+    <footer class="pub-foot"><div class="wrap"><span>© <span id="yr"></span> NexpatchOnline</span><span>Built for Microsoft Intune. Not affiliated with Microsoft. <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a> · <button class="linkbtn" type="button" data-scroll="pub-contact" style="padding:0;font:inherit;color:inherit;text-decoration:underline">Contact</button> · <a href="/admin/">Platform admin sign-in</a> <a id="siteSupportLink" hidden></a></span></div></footer>
   </div>
 
   <!-- LOGIN -->
@@ -1167,6 +1178,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     </div></div>
     <div class="nav-group" data-group="organization"><button type="button" class="nav-h" aria-expanded="true" aria-controls="ng-organization">Organization</button><div class="nav-items" id="ng-organization">
     <a href="#organization" data-view="organization">Company profile</a>
+    <a href="#service-status" data-view="service-status">Service status</a>
     <a href="#customers" data-view="customers">Customers</a>
     <a href="#users" data-view="users">Users and access</a>
     <a href="#notifications" data-view="notifications">Notifications</a>
@@ -1649,7 +1661,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       </div>
       <div class="panel" id="acLivePanel" data-actab-panel="activity" hidden style="margin-bottom:20px">
         <div class="panel-head"><div><h2>App Control activity</h2><p class="small" style="margin:0" id="acLiveSub">Apps App Control blocked or would have blocked on your devices.</p></div><div class="row"><button class="btn small" type="button" id="acSuppBtn">Download supplemental policy</button><button class="btn small" type="button" id="acRefresh">Refresh</button></div></div>
-        <div class="toolbar"><input class="search" id="acSearch" type="search" placeholder="Search file or publisher" aria-label="Search App Control events"><div class="seg" role="group" aria-label="Filter"><button type="button" data-acf="needs" aria-pressed="true">Needs a decision</button><button type="button" data-acf="blocked">Blocked</button><button type="button" data-acf="audited">Audited</button><button type="button" data-acf="allowed">Allowed</button><button type="button" data-acf="all">All</button></div></div>
+        <div class="toolbar"><input class="search" id="acSearch" type="search" placeholder="Search file or publisher" aria-label="Search App Control events"><button class="btn small" type="button" id="acCsv">Export CSV</button><div class="seg" role="group" aria-label="Filter"><button type="button" data-acf="needs" aria-pressed="true">Needs a decision</button><button type="button" data-acf="blocked">Blocked</button><button type="button" data-acf="audited">Audited</button><button type="button" data-acf="allowed">Allowed</button><button type="button" data-acf="all">All</button></div></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Publisher</th><th>Status</th><th>Devices</th><th>Last seen</th><th>Decision</th><th></th></tr></thead><tbody id="acLiveBody"></tbody></table></div>
       </div>
       <div class="panel" id="acDevPanel" data-actab-panel="activity" hidden style="margin-bottom:20px">
@@ -1871,6 +1883,12 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           </ul>
         </div>
       </div>
+    </section>
+
+    <section class="view" id="view-service-status" aria-labelledby="ssTitle">
+      <h1 id="ssTitle">Service status</h1>
+      <p class="lede">How NexpatchOnline is working for your organization right now: the service, your Intune connection, your publishes, packaging jobs and device agents.</p>
+      <div id="ssBody"><p class="empty">Checking…</p></div>
     </section>
 
     <section class="view" id="view-organization" aria-labelledby="orgTitle">
@@ -2190,13 +2208,20 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <h1 id="nfTitle" style="margin:28px 0 8px">This page doesn’t exist</h1>
     <p class="lede" style="margin:0 0 20px">The address <code id="nfPath"></code> isn’t a page on NexpatchOnline. It may have moved, or the link has a typo.</p>
     <div class="row"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="/#login">Sign in</a><a class="btn ghost" href="/docs/company-admin/">Documentation</a></div>
-    <p class="small" style="margin-top:20px">Something not working? See the <a href="/status/">status page</a> or email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a>.</p>
+    <p class="small" style="margin-top:20px">Something not working? After signing in, see <b>Organization → Service status</b>, or email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a>.</p>
   </div>
 </main>
 <dialog id="acQuickDlg" aria-labelledby="acqTitle" style="width:min(560px,96vw)">
   <div class="dlg-head"><h2 id="acqTitle">Deploy this to devices</h2><button class="btn ghost" type="button" id="acqClose">Not now</button></div>
   <div class="dlg-body">
     <p class="small" id="acqWhat" style="margin-top:0"></p>
+    <div role="radiogroup" aria-label="Where the rule goes" style="display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px">
+      <label class="check" style="margin:0"><input type="radio" name="acqMode" value="new" checked> <span><b>New supplemental policy</b></span></label>
+      <label class="check" style="margin:0"><input type="radio" name="acqMode" value="merge"> <span><b>Add to an existing one</b></span></label>
+    </div>
+    <label class="field" id="acqTargetWrap" hidden><span>Supplemental policy to add the rule to</span><select id="acqTarget"></select></label>
+    <p class="small" id="acqTargetNote" hidden style="margin:-6px 0 12px"></p>
+    <div id="acqNewWrap">
     <label class="field"><span>Supplemental policy name</span><input type="text" id="acqName" maxlength="120"></label>
     <label class="field"><span>Assign to groups (type a name and pick it)</span><input type="text" id="acqGroup" autocomplete="off" placeholder="Pilot devices"></label>
     <div id="acqGroupList" class="gpick-list" hidden style="position:static;margin:-10px 0 10px"></div>
@@ -2204,6 +2229,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <label class="check"><input type="checkbox" id="acqAll"> <span><b>All devices</b></span></label>
     <label class="field" id="acqBaseWrap" hidden style="margin-top:12px"><span>Base policy it adds to</span><select id="acqBase"></select></label>
     <p class="small" id="acqBaseNote" style="margin:10px 0 0"></p>
+    </div>
     <ul class="todo" id="acqLog" style="margin-top:12px"></ul>
   </div>
   <div class="dlg-foot"><button class="btn" type="button" id="acqLater">Not now</button><button class="btn primary" type="button" id="acqDeploy">Create and deploy to Intune</button></div>
@@ -2890,7 +2916,7 @@ function policyScript(){
 }
 
 /* ---------- Router ---------- */
-const VIEWS=['overview','devices','agent','vulnerabilities','catalog','packaging','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
+const VIEWS=['overview','service-status','devices','agent','vulnerabilities','catalog','packaging','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
 let SESSION=null; try{ SESSION=JSON.parse(localStorage.getItem('nexpatch-session')||'null'); }catch(e){}
 function setSession(s){ const before=sessionScope(); SESSION=s; window.__nxSession=s; try{ if(s) localStorage.setItem('nexpatch-session', JSON.stringify(s)); else localStorage.removeItem('nexpatch-session'); }catch(e){} if(sessionScope()!==before) S=load(); }
 function showPublic(p){ document.documentElement.removeAttribute('data-nx-app'); $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
@@ -2909,7 +2935,7 @@ function route(){ if(IS_404){ $('#public').hidden=true; $('#app').hidden=true; $
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -3001,7 +3027,7 @@ const TEST_HOOK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window
 // Plain words for errors the server didn't explain itself.
 const API_ERR={403:'You don\u2019t have permission to do that. Ask an owner of your organization.',404:'That item no longer exists. Refresh the page.',
   413:'That is too large to save.',429:'Too many requests in a short time. Wait a few minutes and try again.',
-  500:'NexpatchOnline had a problem doing that. Try again in a minute; if it keeps happening, check nexpatchonline.com/status or contact support.',
+  500:'NexpatchOnline had a problem doing that. Try again in a minute; if it keeps happening, check Organization → Service status or contact support.',
   502:'NexpatchOnline is restarting or busy. Try again in a minute.',503:'NexpatchOnline is restarting or busy. Try again in a minute.',504:'That took too long. Try again in a minute.'};
 async function api(path, method, body, retried){
   if (TEST_HOOK && TEST_HOOK.api) return TEST_HOOK.api(path, method, body);
@@ -3018,7 +3044,7 @@ async function api(path, method, body, retried){
   catch(e){ if(window.msal && e instanceof msal.InteractionRequiredAuthError){ await PCA.acquireTokenRedirect({ scopes:[API_SCOPE], account }); return new Promise(()=>{}); } throw new Error(friendlyAuthError(e)); }
   let res;
   try{ res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+path, { method:method||'GET', headers: apiHeaders(path, token, !!body), body: body ? JSON.stringify(body) : undefined }); }
-  catch(e){ throw new Error(navigator.onLine===false?'You\u2019re offline. Check your internet connection and try again.':'NexpatchOnline can\u2019t be reached right now. Try again in a minute, or check nexpatchonline.com/status.'); }
+  catch(e){ throw new Error(navigator.onLine===false?'You\u2019re offline. Check your internet connection and try again.':'NexpatchOnline can\u2019t be reached right now. Try again in a minute, or email support@nexpatchonline.com.'); }
   let out={}; try{ out=await res.json(); }catch(e){}
   if(res.status===401 && out.code) return sessionChallenge(out, account, ()=>api(path, method, body), retried);
   if(res.status===428 && !legalPromise){ try{ legalGate(await api('/legal/status')); }catch(e){} }
@@ -3489,7 +3515,7 @@ const DOCS=[
  {topic:'Application catalog',title:'Publish to several groups at once (Update only and Install)',body:'<ol><li>Click <b>Publish</b> on an app and choose <b>Assign to groups</b>.</li><li>For each assignment choose a <b>Deployment</b>: <b>Update only</b> patches devices that already have the app; <b>Install</b> installs it on new and existing devices.</li><li>Choose the intent (Required, Available or Uninstall) and the target.</li><li>Click <b>+ Add assignment</b> for more.</li><li>Click <b>Publish to Intune</b>. If you mixed Update only and Install, two apps are created in Intune and published together.</li></ol>'+GUIDE('publish','Step by step with screenshots')},
  {topic:'Getting started',title:'Use the Get started guide',body:'<p>New organizations see a <b>Get started</b> checklist on the Overview: connect, sync, publish a first update, turn on auto-publish, deploy the device agent and invite a colleague. Steps tick themselves off. <b>Hide this guide</b> hides it for everyone in your organization.</p><p>Your catalog, auto-publish switches, rings, App Control builder options and saved publish options are shared by every admin in your organization, on any computer.</p>'+GUIDE('overview','Step by step with screenshots')},
  {topic:'Reports',title:'Download reports as Excel',body:'<ol><li>Open <b>Apps</b>, then <b>App reports</b>.</li><li>Click <b>Download all reports (Excel)</b> for one workbook with a sheet per report, or <b>Download Excel</b> on any single table.</li><li>Vulnerabilities, Device agent and Publishing also have <b>Download Excel</b> next to Download CSV.</li></ol><p>Headers are frozen with filters, and numbers stay numbers so you can sort and total them.</p>'+GUIDE('reports','Step by step with screenshots')},
- {topic:'Getting started',title:'Check whether NexpatchOnline is working',body:'<p>Open <a href="/status/" target="_blank" rel="noopener">nexpatchonline.com/status</a>. It shows the portal, publishing to Intune, app packaging and device agent reports, with the last 30 days and any notice from the NexpatchOnline team.</p>'},
+ {topic:'Getting started',title:'Check whether NexpatchOnline is working',body:'<p>Open <b>Organization → Service status</b>. It shows how NexpatchOnline is working for your organization: the service itself, the connection to your Intune tenant, your publishes, your packaging jobs and your device agents, with any notice from the NexpatchOnline team. Each line that needs attention links to where you can fix it.</p>'},
  {topic:'Application catalog',title:'Deploy a Chrome or Edge extension',body:'<ol><li>Open <b>Apps</b>, then <b>Browser extensions</b>, and click <b>Deploy a browser extension</b>.</li><li>Tick Chrome, Edge or both, and paste each extension\u2019s store link or ID.</li><li>Choose <b>Install it for everyone</b> or <b>Allow users to install it</b>.</li><li>Name it, pick a pilot group and click <b>Deploy to Intune</b>.</li></ol><p>Intune deploys it to the groups you chose. <b>Remove from devices</b> takes it off again.</p>'+GUIDE('browser-extensions','Step by step with screenshots')},
  {topic:'Security',title:'Fix vulnerabilities in one click',body:'<ol><li>Open <b>Vulnerabilities</b>. Known exploited flaws come first.</li><li>Click <b>Fix now</b> on an app.</li><li>Choose <b>Every device that has the app, now</b> or <b>Through my rollout rings</b>, and the install deadline.</li><li>Click <b>Publish the update</b>. It is published as Update only and Required, so it reaches only the devices that have the app.</li></ol>'+GUIDE('vulnerabilities','Step by step with screenshots')},
  {topic:'Reports',title:'Download or print the summary report',body:'<ol><li>Open <b>App reports</b>. The <b>Summary</b> tab opens first.</li><li>Click <b>Download report</b> for a colored file anyone can open, or <b>Print or save as PDF</b>.</li></ol>'+GUIDE('reports','Step by step with screenshots')},
@@ -3915,15 +3941,26 @@ function drawACEvents(){ if(AC_TAB==='supplemental') renderACSupp(); if(AC_TAB==
     return '<tr><td><b>'+esc(e.file)+'</b><span class="sub" style="overflow-wrap:anywhere;max-width:300px">'+esc(e.path)+'</span></td><td>'+(e.publisher?esc(e.publisher):'<span class="small">Not signed</span>')+'</td><td><span class="pill '+(e.action==='blocked'?'p-vuln':'p-upd')+'">'+(e.action==='blocked'?'Blocked':'Audited')+'</span></td><td>'+(e.deviceCount>=50?'50+':e.deviceCount)+'</td><td>'+(e.lastSeen?new Date(e.lastSeen).toLocaleString():'')+'</td><td><span class="pill '+d[1]+'">'+d[0]+'</span>'+(e.decidedBy?'<span class="sub">'+esc(e.decidedBy)+'</span>':'')+'</td><td><div class="row" style="flex-wrap:nowrap">'+acts+'<button class="btn small ghost" type="button" data-acdet="'+k+'">Details</button></div></td></tr>'; }).join('')
     : '<tr><td colspan="7" class="empty">'+(AC.events.length?'Nothing in this view.':(AC.settings&&AC.settings.source?(AC.settings.source==='agent'?'No App Control events yet. Devices send them with their hourly report.':'No App Control events yet. They appear here within about a minute of happening.'):'Choose an event source above to start collecting events.'))+'</td></tr>';
 }
+// Activity export: the rows in the current view (filter and search applied), as CSV.
+function acActivityRows(){ const q=$('#acSearch').value.trim().toLowerCase(), f=AC.filter;
+  let list=AC.events.filter(e=> f==='all' || (f==='needs'&&!e.decision) || (f==='blocked'&&e.action==='blocked') || (f==='audited'&&e.action==='audited') || (f==='allowed'&&String(e.decision).startsWith('allow')));
+  if(q) list=list.filter(e=>(e.file+' '+e.publisher+' '+e.path).toLowerCase().includes(q));
+  return list; }
+$('#acCsv').addEventListener('click',()=>{ const list=acActivityRows();
+  if(!list.length){ toast('Nothing to export in this view.'); return; }
+  const rows=[['File','Path','Publisher','Action','Devices','Last seen','Decision','Decided by','SHA-256']].concat(list.map(e=>[e.file,e.path,e.publisher||'Not signed',e.action==='blocked'?'Blocked':'Audited',e.deviceCount,e.lastSeen?new Date(e.lastSeen).toISOString():'',(AC_DEC[e.decision]||AC_DEC[''])[0],e.decidedBy||'',e.sha256||'']));
+  downloadFile('app-control-activity-'+new Date().toISOString().slice(0,10)+'.csv',agCsv(rows)); toast('Exported '+list.length+' row'+(list.length===1?'':'s')); });
 /* ---------- Activity: allow -> supplemental policy in one step ---------- */
 const ACQ={ev:null, groups:[], bases:[], timer:null};
 async function acqOpen(ev, decision){ const d=$('#acQuickDlg');
   ACQ.ev={key:ev.key, decision}; ACQ.groups=[]; $('#acqLog').innerHTML=''; $('#acqAll').checked=false; $('#acqGroup').value='';
   const what=decision==='allowPublisher'?ev.publisher:ev.file;
-  $('#acqWhat').innerHTML='You allowed '+(decision==='allowPublisher'?'publisher <b>'+esc(String(ev.publisher).replace(/\.$/,''))+'</b>':'the file <b>'+esc(ev.file)+'</b> by its hash')+'. Create a supplemental policy with this rule and deploy it from Intune now, or choose <b>Not now</b> and add it to a policy later on the Supplemental policy tab.';
+  $('#acqWhat').innerHTML='You allowed '+(decision==='allowPublisher'?'publisher <b>'+esc(String(ev.publisher).replace(/\.$/,''))+'</b>':'the file <b>'+esc(ev.file)+'</b> by its hash')+'. Put this rule in a new supplemental policy or add it to one you already have, and deploy it from Intune now. Or choose <b>Not now</b> and add it later on the Supplemental policy tab.';
   $('#acqName').value=('Allow '+what).slice(0,120);
   $('#acqDeploy').disabled=true; $('#acqBaseNote').textContent='Reading your base policies…'; $('#acqBaseWrap').hidden=true; acqDraw();
+  document.querySelector('input[name=acqMode][value=new]').checked=true; acqModeChanged();
   if(!d.open) d.showModal();
+  acqLoadTargets();
   try{ if(!ACP.base) ACP.base=(await api('/appcontrol/policies?kind=base')).policies; }catch(e){ $('#acqBaseNote').textContent=e.message; return; }
   ACQ.bases=(ACP.base||[]).filter(b=>b.policyId&&b.allowsSupplemental);
   const pref=String((AC.settings&&AC.settings.basePolicyId)||'').replace(/[{}]/g,'').toUpperCase();
@@ -3936,9 +3973,30 @@ function acqBaseChanged(){ const b=ACQ.bases[+$('#acqBase').value||0];
   ACQ.groups=(b.assignments||[]).filter(a=>a.type==='group'&&!a.exclude).map(a=>({id:a.id,name:a.name}));
   $('#acqAll').checked=(b.assignments||[]).some(a=>a.type==='allDevices');
   $('#acqBaseNote').innerHTML='Adds to base policy <b>'+esc(b.name)+'</b>. Assign it to the same devices as that policy; it has no effect elsewhere.'; acqDraw(); }
+const acqMode=()=>(document.querySelector('input[name=acqMode]:checked')||{}).value||'new';
+// Existing supplemental policies the rule can be merged into (readable XML only).
+async function acqLoadTargets(){ const sel=$('#acqTarget');
+  try{ if(!ACP.supplemental) ACP.supplemental=(await api('/appcontrol/policies?kind=supplemental')).policies; }catch(e){ ACQ.targets=[]; $('#acqTargetNote').textContent=e.message; acqDraw(); return; }
+  ACQ.targets=(ACP.supplemental||[]).filter(p=>p.intuneId&&p.readable!==false);
+  sel.innerHTML=ACQ.targets.map((p,i)=>'<option value="'+i+'">'+esc(p.name)+(p.baseName?' (adds to '+esc(p.baseName)+')':'')+'</option>').join('');
+  acqTargetChanged(); }
+function acqTargetChanged(){ const p=(ACQ.targets||[])[+$('#acqTarget').value||0], n=$('#acqTargetNote');
+  n.innerHTML=!ACQ.targets||!ACQ.targets.length?'There are no supplemental policies in Intune yet. Choose <b>New supplemental policy</b>.':p?'The rule is merged into <b>'+esc(p.name)+'</b>'+(p.version?' (version '+esc(p.version)+')':'')+'. Its version goes up and it keeps its current assignments.':'';
+  acqDraw(); }
+function acqModeChanged(){ const m=acqMode(); $('#acqNewWrap').hidden=m!=='new'; $('#acqTargetWrap').hidden=m!=='merge'; $('#acqTargetNote').hidden=m!=='merge';
+  $('#acqDeploy').textContent=m==='merge'?'Add and deploy to Intune':'Create and deploy to Intune'; acqDraw(); }
+document.querySelectorAll('input[name=acqMode]').forEach(x=>x.addEventListener('change',acqModeChanged)); $('#acqTarget').addEventListener('change',acqTargetChanged);
 function acqDraw(){ $('#acqChips').innerHTML=ACQ.groups.map((g,i)=>'<span class="pill p-neutral" style="margin:0 6px 6px 0;display:inline-block">'+esc(g.name)+' <button type="button" data-acqrm="'+i+'" aria-label="Remove '+esc(g.name)+'" style="border:0;background:none;cursor:pointer;color:inherit">×</button></span>').join('');
-  $('#acqDeploy').disabled=!ACQ.bases.length||!$('#acqName').value.trim()||(!ACQ.groups.length&&!$('#acqAll').checked&&!$('#acqGroup').value.trim()); }
-async function acqDeploy(){ const btn=$('#acqDeploy'), log=$('#acqLog'), b=ACQ.bases[+$('#acqBase').value||0]; if(!b||!ACQ.ev) return;
+  $('#acqDeploy').disabled=acqMode()==='merge'?!(ACQ.targets&&ACQ.targets.length):(!ACQ.bases.length||!$('#acqName').value.trim()||(!ACQ.groups.length&&!$('#acqAll').checked&&!$('#acqGroup').value.trim())); }
+async function acqDeploy(){ const btn=$('#acqDeploy'), log=$('#acqLog'), b=ACQ.bases[+$('#acqBase').value||0]; if(!ACQ.ev) return;
+  if(acqMode()==='merge'){ const p=(ACQ.targets||[])[+$('#acqTarget').value||0]; if(!p) return;
+    btn.disabled=true; btn.innerHTML='<span class="spin"></span>Deploying…'; log.innerHTML='';
+    try{ const r=await api('/appcontrol/supplemental/build','POST',{mode:'merge', name:p.name, intuneId:p.intuneId, basePolicyId:p.basePolicyId, decisionKeys:[ACQ.ev.key], rules:[], deploy:true});
+      log.innerHTML=[...(r.log||[]), 'Supplemental policy “'+r.name+'” version '+r.version+' ('+(r.size&&r.size.kb)+' KB)'].map(l=>'<li><i class="t-ic" style="background:var(--green)"></i><div class="t-body"><span>'+esc(l)+'</span></div></li>').join('');
+      toast('Added the rule to '+r.name); ACP.supplemental=null; btn.textContent='Deployed'; setTimeout(()=>{ const d=$('#acQuickDlg'); if(d.open) d.close(); },2500); }
+    catch(e){ log.innerHTML='<li><i class="t-ic" style="background:var(--red)"></i><div class="t-body"><span>'+esc(e.message)+'</span></div></li>'; btn.disabled=false; btn.textContent='Add and deploy to Intune'; }
+    return; }
+  if(!b) return;
   const typed=$('#acqGroup').value.trim(), groups=[...ACQ.groups.map(g=>g.id), ...(typed?[typed]:[])];
   if($('#acqAll').checked&&!confirm('Assign this policy to all devices?')) return;
   btn.disabled=true; btn.innerHTML='<span class="spin"></span>Deploying…'; log.innerHTML='';
@@ -4240,6 +4298,23 @@ $('#execDownload').addEventListener('click',async()=>{ await renderExec(); const
 $('#execPrint').addEventListener('click',async()=>{ await renderExec(); const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups for this site to print, or use Download report.'); return; } w.document.open(); w.document.write(execDocument()); w.document.close(); w.focus(); setTimeout(()=>w.print(),400); });
 let REP_TAB='exec';
 function showRepTab(t){ REP_TAB=t; $$('[data-reptab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.reptab===t))); $$('[data-reppanel]').forEach(p=>{ p.hidden=p.dataset.reppanel!==t; }); }
+
+/* ---------- Service status for this company (Organization → Service status) ---------- */
+const SS_SAMPLE={overall:'warn',overallText:'Something needs your attention.',notice:null,checkedAt:null,items:[
+ {id:'service',name:'NexpatchOnline service',status:'ok',label:'Working',detail:'The portal and API are working.'},
+ {id:'intune',name:'Connection to your Intune tenant',status:'ok',label:'Working',detail:'Connected. Inventory last synced 3 hours ago.'},
+ {id:'publishing',name:'Publishing to Intune',status:'warn',label:'Needs attention',detail:'11 of 12 publishes succeeded in the last 7 days. The latest (Zoom Workplace) failed: the installer download timed out.',action:'deployments'},
+ {id:'packaging',name:'App packaging',status:'ok',label:'Working',detail:'2 packaging jobs in the last 7 days, none waiting.'},
+ {id:'agent',name:'Device agent reports',status:'ok',label:'Working',detail:'286 of 312 devices reported in the last 24 hours.'}]};
+const SS_ACTION={connect:['#connect','Open Connect'],deployments:['#deployments','Open Deployments'],packaging:['#packaging','Open App packaging'],agent:['#agent','Open Device agent']};
+async function loadServiceStatus(){ const body=$('#ssBody');
+  try{ const r=liveMode()?await api('/org/status'):SS_SAMPLE;
+    body.innerHTML='<div class="ss-banner ss-'+(r.overall==='off'?'ok':esc(r.overall))+'" role="status"><i></i><span>'+esc(r.overallText)+'</span></div>'
+      +(r.notice?'<div class="note">'+esc(r.notice.text)+(r.notice.updatedAt?'<br><span class="small">From NexpatchOnline, '+esc(new Date(r.notice.updatedAt).toLocaleString())+'</span>':'')+'</div>':'')
+      +'<div class="ss-list">'+r.items.map(i=>'<div class="ss-item"><b>'+esc(i.name)+'</b><span class="ss-pill '+esc(i.status)+'">'+esc(i.label)+'</span><p>'+esc(i.detail)+(i.action&&SS_ACTION[i.action]?' <a href="'+SS_ACTION[i.action][0]+'">'+SS_ACTION[i.action][1]+'</a>':'')+'</p></div>').join('')+'</div>'
+      +'<p class="small" style="margin-top:12px">'+(liveMode()?'Checked '+new Date(r.checkedAt).toLocaleString()+'. ':'Sample data. ')+'Still stuck? Email <a href="mailto:support@nexpatchonline.com">support@nexpatchonline.com</a> with your tenant ID.</p>';
+  }catch(e){ body.innerHTML='<div class="note">'+esc(e.message)+'</div>'; }
+}
 
 /* ---------- Browsers report (Edge and Chrome against the vendors' latest) ---------- */
 let BRREP=null;

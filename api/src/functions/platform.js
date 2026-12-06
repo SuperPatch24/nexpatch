@@ -1,5 +1,6 @@
 import { cleanCpeProduct } from '../lib/cve.js';
 import { app } from '@azure/functions';
+import { configBackupOn } from '../lib/configbackup.js';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getRow, putRow, deleteRow, listRows, listAllTenants, saveTenant, getTenant, getJob, audit } from '../lib/store.js';
 import { planStatus, TRIAL_DAYS } from '../lib/plan.js';
@@ -181,7 +182,7 @@ app.http('platformTenantPlan', { methods: ['PUT'], authLevel: 'anonymous', route
 
 // What the operator has set for one organization (multi-tenant administration).
 function tenantSettings(t) {
-  const features = {}; for (const k of Object.keys(FEATURES)) features[k] = featureOn(t, k);
+  const features = {}; for (const k of Object.keys(FEATURES)) features[k] = k === 'configBackup' ? configBackupOn(t) : featureOn(t, k);
   const ps = planStatus(t);
   const subscriptionEnded = !!(t.paidUntil && Date.parse(t.paidUntil) + 864e5 <= Date.now()) || ps.plan === 'expired';
   return { label: t.label || '', billingContact: t.billingContact || '', paidUntil: t.paidUntil || '', allowedDomains: t.allowedDomains || '',

@@ -3,6 +3,7 @@
 export const TRIAL_DAYS = 15;
 export const ANNUAL_DISCOUNT = 0.15;          // applies to the platform license only
 export const APP_CONTROL_PER_DEVICE = 0.15;   // per device per month, App Control service
+export const CONFIG_BACKUP_PER_DEVICE = 0.10; // per device per month, Configuration backup add-on (PROPOSED price)
 // App packaging service: flat per month by plan size (packaging is not per device). Billed monthly or with the annual plan.
 // App packaging (and a dedicated packaging engineer) is priced on request: no list price, never in a card checkout.
 export const PACKAGING_QUOTED = true;
@@ -12,7 +13,8 @@ export const PACKAGING_QUOTE_MESSAGE = 'App packaging is priced on request. Send
 export const SERVICES = {
   patching:   { label: 'Patching', feature: 'apps', text: 'App catalog, automatic updates in rings, vulnerabilities and patch reports.' },
   packaging:  { label: 'App packaging', feature: 'packaging', text: 'Package your own apps and browser extensions and publish them to Intune.' },
-  appControl: { label: 'App Control', feature: 'appControl', text: 'App Control for Business policies, activity and allow rules.' }
+  appControl: { label: 'App Control', feature: 'appControl', text: 'App Control for Business policies, activity and allow rules.' },
+  backup:     { label: 'Configuration backup', feature: 'configBackup', text: 'Nightly snapshots of Intune policies, apps and compliance settings, change alerts and one-click restore.' }
 };
 export const SERVICE_KEYS = Object.keys(SERVICES);
 // { patching, packaging, appControl } from a request or a stored value. Organizations from before services existed
@@ -21,7 +23,7 @@ export function normalizeServices(input, legacyAppControl = false) {
   if (typeof input === 'string' && input) { const set = new Set(input.split(',')); return Object.fromEntries(SERVICE_KEYS.map(k => [k, set.has(k)])); }
   if (input && typeof input === 'object') return Object.fromEntries(SERVICE_KEYS.map(k => [k, input[k] === true]));
   // Plans from before services were chosen: Patching, plus App Control if it was bought.
-  return { patching: true, packaging: false, appControl: legacyAppControl === true };
+  return { patching: true, packaging: false, appControl: legacyAppControl === true, backup: false };
 }
 export const servicesOf = t => normalizeServices(t?.services, t?.appControl === true);
 export const servicesString = s => SERVICE_KEYS.filter(k => s[k]).join(',');
@@ -46,7 +48,7 @@ export const isFreePlan = t => (t?.plan === 'active' || !t?.plan) && t?.tier ===
 export const FREE_NOT_INCLUDED = what => `${what} isn’t included in the Free plan. Choose Starter or a larger plan under Organization → Billing.`;
 // What a company on Free gets: Patching only.
 export const FREE_FIELDS = { plan: 'active', tier: 'free', billing: 'monthly', services: 'patching', appControl: false,
-  feat_apps: 'on', feat_packaging: 'off', feat_appControl: 'off', feat_automation: 'off', feat_deviceReports: 'off' };
+  feat_apps: 'on', feat_packaging: 'off', feat_appControl: 'off', feat_automation: 'off', feat_deviceReports: 'off', feat_configBackup: 'off' };
 // Free covers 25 computers; over that there is a grace period, then new publishes pause until the company upgrades.
 export function freeOverLimit(t, now = Date.now()) {
   if (!isFreePlan(t)) return null;
@@ -66,15 +68,15 @@ export function estimate({ tier, devices = 0, billing = 'monthly', appControl = 
   if (!isTier(tier)) return { error: 'Unknown plan.' };
   const t = TIERS[tier];
   if (t.custom) return { contact: true };
-  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
-  if (t.free && (sv.packaging || sv.appControl)) return { error: 'Free includes Patching only. Choose Starter or a larger plan for App packaging or App Control.' };
+  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true, backup: false };
+  if (t.free && (sv.packaging || sv.appControl || sv.backup)) return { error: 'Free includes Patching only. Choose Starter or a larger plan for App packaging, App Control or Configuration backup.' };
   const n = Math.max(0, Math.floor(Number(devices) || 0));
   const annual = billing === 'annual';
   if (annual && !t.annual) return { error: `${t.label} is billed monthly only.` };
   const platform = r2(t.flat * (annual ? 1 - ANNUAL_DISCOUNT : 1));
-  const usage = sv.patching ? r2(t.perDevice * n) : 0, appc = sv.appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0;
-  const monthly = r2(platform + usage + appc);   // App packaging is quoted separately
-  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging: null, packagingQuoted: sv.packaging, appControl: appc, monthly, overLimit: n > t.maxDevices,
+  const usage = sv.patching ? r2(t.perDevice * n) : 0, appc = sv.appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0, backup = sv.backup ? r2(CONFIG_BACKUP_PER_DEVICE * n) : 0;
+  const monthly = r2(platform + usage + appc + backup);   // App packaging is quoted separately
+  return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging: null, packagingQuoted: sv.packaging, appControl: appc, backup, monthly, overLimit: n > t.maxDevices,
     suggest: n > t.maxDevices ? tierFor(n) : null,
     annualLicenseTotal: annual ? r2(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : null };
 }
@@ -120,9 +122,9 @@ export function validatePlanRequest(b = {}, { devices = 0, current = {} } = {}) 
   const billing = b.billing === 'annual' ? 'annual' : 'monthly';
   if (billing === 'annual' && !t.annual) return { error: `${t.label} is billed monthly only.` };
   if (!t.custom && devices > t.maxDevices) return { error: `You have about ${devices.toLocaleString()} devices and ${t.label} covers up to ${t.maxDevices.toLocaleString()}. Choose a larger plan.` };
-  const services = b.services && typeof b.services === 'object' ? normalizeServices(b.services) : { patching: true, packaging: false, appControl: b.appControl === true };
+  const services = b.services && typeof b.services === 'object' ? normalizeServices(b.services) : { patching: true, packaging: false, appControl: b.appControl === true, backup: false };
   if (!hasAnyService(services)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
-  if (t.free && (services.packaging || services.appControl || !services.patching)) return { error: 'Free includes Patching only.' };
+  if (t.free && (services.packaging || services.appControl || services.backup || !services.patching)) return { error: 'Free includes Patching only.' };
   const now = servicesOf(current);
   const same = current.plan === 'active' && current.tier === tier && (current.billing || 'monthly') === billing && SERVICE_KEYS.every(k => now[k] === services[k]);
   if (same) return { error: 'That is already your plan.' };

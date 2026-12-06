@@ -18,6 +18,11 @@ export const BUNDLES = {
     uses: 'Add devices to Entra security groups on a schedule, and create those groups if you ask it to.',
     roles: ['Device.Read.All', 'GroupMember.ReadWrite.All', 'DeviceManagementManagedDevices.Read.All', 'Group.Read.All'],
     optionalRoles: ['Group.Create']
+  },
+  configbackup: {
+    label: 'Configuration backup', env: 'CLIENT_ID_CONFIGBACKUP', optional: true,
+    uses: 'Read your Intune policies, apps, scripts and compliance settings every night, read the Intune audit log to see who changed them, and put them back when you restore.',
+    roles: ['DeviceManagementConfiguration.ReadWrite.All', 'DeviceManagementApps.ReadWrite.All', 'DeviceManagementScripts.ReadWrite.All', 'Group.Read.All']
   }
 };
 export const BUNDLE_IDS = Object.keys(BUNDLES);
@@ -43,12 +48,19 @@ export function wantsAppControl(t) {
     || /(^|,)appControl(,|$)/.test(t.interestServices || '') || (t.plan === 'trial' && t.interestAppControl === true) || (!t.plan && t.interestAppControl === true);
 }
 
+// Does this organization have the Configuration backup add-on (or its trial)?
+export function wantsConfigBackup(t) {
+  if (!t) return false;
+  const has = s => /(^|,)backup(,|$)/.test(s || '');
+  return t.feat_configBackup === 'on' || has(t.services) || has(t.reqServices) || has(t.interestServices) || (t.plan === 'trial' && t.feat_configBackup !== 'off');
+}
+
 export function bundleStatus(id, granted, t, env = process.env) {
   const b = BUNDLES[id];
   const missing = missingRoles(b.roles, granted);
   return {
     id, label: b.label, uses: b.uses, optional: b.optional,
-    needed: id === 'core' ? true : id === 'appcontrol' ? wantsAppControl(t) : false,
+    needed: id === 'core' ? true : id === 'appcontrol' ? wantsAppControl(t) : id === 'configbackup' ? wantsConfigBackup(t) : false,
     consented: missing.length === 0, missing, permissions: b.roles, optionalPermissions: b.optionalRoles || [],
     optionalMissing: missingRoles(b.optionalRoles || [], granted),
     clientId: clientIdFor(id, env), ownApp: hasOwnApp(id, env)

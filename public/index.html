@@ -465,6 +465,23 @@ body[data-role=none] .view, body[data-role=none] .nav a{display:none!important}
 .plan-banner.trial{background:var(--teal-soft)} .plan-banner.ended{background:var(--red-soft)}
 body:not([data-platform]) .nav a[data-view=notifications],body[data-free] .nav a[data-view=agent],body[data-free] .nav a[data-view=browser-extensions],body[data-free] a.btn[data-view=browser-extensions],body[data-free] #orgPartnerForm{display:none!important}
 .free-only{display:none}body[data-free] .free-only{display:block}
+body[data-free] .nav a[data-view=config-backup]{display:none!important}
+.cb-top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.cb-stats{display:flex;gap:28px;flex-wrap:wrap}.cb-stats div{min-width:110px}.cb-stats b{display:block;font-size:1.35rem;line-height:1.2}.cb-stats span{font-size:.84rem;color:var(--muted)}
+.cb-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.cb-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}.cb-row:last-child{border-bottom:0}
+.cb-row h3{margin:0;font-size:.98rem}.cb-row .small{margin:2px 0 0}
+.cb-kind{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:999px;text-align:center}
+.cb-kind.deleted{background:var(--red-soft);color:var(--red)}.cb-kind.changed{background:var(--amber-soft);color:var(--amber)}.cb-kind.added{background:var(--green-soft);color:var(--green)}
+.cb-fields{margin:8px 0 0;font-size:.84rem;border-collapse:collapse;min-width:0;width:100%;table-layout:fixed}
+.cb-fields td,.cb-fields th{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+.cb-fields th{background:none;font-size:.76rem}
+.cb-fields .was{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}.cb-fields .now{color:var(--green)}
+.cb-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cb-json{max-height:340px;overflow:auto;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.78rem;white-space:pre-wrap;word-break:break-word}
+.cb-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.cb-filter select,.cb-filter input{width:auto}
+@media (max-width:640px){.cb-row{grid-template-columns:1fr}.cb-acts{justify-content:flex-start}}
 .reg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 16px}
 .reg-choice{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
 .reg-choice h3{margin:0;font-size:1rem}.reg-choice p{margin:0;font-size:.86rem;color:var(--muted)}.reg-choice .row{margin-top:auto}
@@ -836,6 +853,7 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
 #public .lp-chart.in .lp-bars i{width:var(--w)}
 #public .lp-replist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:18px;background:var(--lp-line,#E2E6F2);border:1px solid var(--lp-line,#E2E6F2);border-radius:16px;overflow:hidden}
 #public .lp-replist>div{background:#fff;padding:16px 18px}
+#pub-backup .bk-list{list-style:none;padding:0;margin:20px 0;display:grid;gap:14px}#pub-backup .bk-list li{padding-left:16px;border-left:3px solid var(--lp-indigo,#3346E0)}#pub-backup .bk-list b{display:block}#pub-backup .bk-list span{font-size:.92rem;color:var(--lp-slate,#566080)}
 #public .lp-replist b{display:block;font-size:.95rem;margin-bottom:3px}#public .lp-replist span{font-size:.84rem;color:var(--lp-slate,#566080)}
 #public .security{grid-template-columns:1.1fr 1fr}
 @media (max-width:980px){#public .lp-charts{grid-template-columns:1fr}#public .lp-replist{grid-template-columns:1fr 1fr}#public .security{grid-template-columns:1fr}}
@@ -965,6 +983,27 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       </div>
     </section>
 
+    <section class="wrap sec" id="pub-backup" aria-labelledby="bkTitle">
+      <div class="grid2" style="align-items:center;gap:40px">
+        <div>
+          <h2 class="big" id="bkTitle">Someone deleted a policy. You still have it.</h2>
+          <p class="lede">Configuration backup saves your Intune configuration every night: profiles, settings catalog and endpoint security, compliance, administrative templates, scripts, remediations, update profiles, app protection, filters and app assignments.</p>
+          <ul class="bk-list">
+            <li><b>Change alerts</b><span>An email when something is added, changed or deleted, with what changed and who did it.</span></li>
+            <li><b>One-click restore</b><span>Put a policy back as it was, create a deleted one again, or restore it as a copy, with its assignments.</span></li>
+            <li><b>90 days of history</b><span>Browse any nightly backup, compare it with Intune now, or download it.</span></li>
+          </ul>
+          <p class="small">An add-on for any paid plan, per computer. Included in the free trial.</p>
+        </div>
+        <div class="mock" aria-hidden="true"><div class="mk-h"><i></i><i></i><i></i><span>Configuration backup</span></div>
+          <div class="mk-r"><b>Windows 11 – BitLocker required</b><span>Deleted by jordan.lee</span><span class="pill p-vuln">Restore</span></div>
+          <div class="mk-r"><b>Defender Antivirus – Baseline</b><span>2 settings changed</span><span class="pill p-upd">Changed</span></div>
+          <div class="mk-r"><b>Wi-Fi – Head office</b><span>Assigned to All devices</span><span class="pill p-upd">Changed</span></div>
+          <div class="mk-r"><b>Windows 11 corporate devices</b><span>New filter</span><span class="pill p-cur">Added</span></div>
+        </div>
+      </div>
+    </section>
+
     <section class="wrap sec" id="pub-reports" aria-labelledby="repSecTitle">
       <h2 class="big" id="repSecTitle">Reports your manager and your auditor will both read.</h2>
       <p class="lede">Intune shows you devices one at a time. NexpatchOnline answers the questions people actually ask: are we patched, did the installs work, and what is still exposed. Every report downloads as Excel or PDF.</p>
@@ -1084,7 +1123,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <label class="field"><span>Plan</span><select id="estTier"></select></label>
           <label class="field"><span>Billing for the platform license</span><select id="estBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
           </div>
-        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label><label class="check"><input type="checkbox" id="estBk" data-svc="backup"><span><b>Configuration backup</b><small>Nightly Intune backup, change alerts and restore, per device</small></span></label></fieldset>
         <dl class="pk-review" id="estOut" aria-live="polite"></dl>
         <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
       </div>
@@ -1171,6 +1210,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <a href="#devices" data-view="devices">Device insights</a>
     <a href="#agent" data-view="agent">Device agent</a>
     <a href="#automation" data-view="automation">Automation</a>
+    <a href="#config-backup" data-view="config-backup">Configuration backup</a>
     <div class="nav-group" data-group="apps"><button type="button" class="nav-h" aria-expanded="true" aria-controls="ng-apps">Apps</button><div class="nav-items" id="ng-apps">
     <a href="#catalog" data-view="catalog">Catalog <span class="count" id="navCount"></span></a>
     <a href="#packaging" data-view="packaging">App packaging</a>
@@ -1896,6 +1936,43 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       </div>
     </section>
 
+    <section class="view" id="view-config-backup" aria-labelledby="cbTitle">
+      <h1 id="cbTitle">Configuration backup</h1>
+      <p class="lede">Every night NexpatchOnline saves a copy of your Intune configuration: profiles, settings catalog and endpoint security, compliance policies, administrative templates, scripts, remediations, update profiles, app protection, filters and app assignments. You get an email when something changes, and you can put any item back the way it was.</p>
+      <div id="cbPerm"></div>
+      <div id="cbNote"></div>
+      <div id="cbBody" hidden>
+        <div class="panel cb-top">
+          <div class="cb-stats"><div><b id="cbLast">–</b><span>Last backup</span></div><div><b id="cbItems">–</b><span>Items saved</span></div><div><b id="cbWeek">–</b><span>Changes in 7 days</span></div><div><b id="cbKept">–</b><span>Backups kept</span></div></div>
+          <div class="row"><span class="small" id="cbRunMsg" role="status"></span><button class="btn primary" type="button" id="cbRun">Back up now</button></div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Configuration backup">
+          <button type="button" role="tab" id="cbTabChanges" aria-selected="true" aria-controls="cbPanChanges" data-cbtab="changes">Changes</button>
+          <button type="button" role="tab" id="cbTabBackups" aria-selected="false" aria-controls="cbPanBackups" data-cbtab="backups">Backups</button>
+          <button type="button" role="tab" id="cbTabAlerts" aria-selected="false" aria-controls="cbPanAlerts" data-cbtab="alerts">Alerts</button>
+        </div>
+        <div role="tabpanel" id="cbPanChanges" aria-labelledby="cbTabChanges" style="padding-top:16px">
+          <div class="cb-filter"><select id="cbDays" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select>
+            <select id="cbKind" aria-label="Kind of change"><option value="">All changes</option><option value="deleted">Deleted</option><option value="changed">Changed</option><option value="added">Added</option></select>
+            <input id="cbSearch" type="search" placeholder="Search by name or person" aria-label="Search changes"></div>
+          <div id="cbChanges"><p class="empty">Loading…</p></div>
+        </div>
+        <div role="tabpanel" id="cbPanBackups" aria-labelledby="cbTabBackups" hidden style="padding-top:16px">
+          <div id="cbSnaps"></div>
+          <div id="cbSnapView" hidden style="margin-top:20px"></div>
+        </div>
+        <div role="tabpanel" id="cbPanAlerts" aria-labelledby="cbTabAlerts" hidden style="padding-top:16px">
+          <form class="panel" id="cbAlertForm" style="max-width:640px">
+            <label class="field"><span>Email me about</span><select id="cbAlert"><option value="all">Every change (added, changed and deleted items)</option><option value="deletions">Deleted items only</option><option value="off">Nothing (I’ll check this page)</option></select></label>
+            <label class="check" style="margin:12px 0"><input type="checkbox" id="cbAlertAdmins" checked><span><b>Owners and admins</b><small>Everyone with the Owner or Admin role in NexpatchOnline</small></span></label>
+            <label class="field"><span>Also send to</span><input id="cbAlertEmails" placeholder="security@contoso.com, it-team@contoso.com"></label>
+            <p class="small" id="cbEmailNote"></p>
+            <div class="row" style="margin-top:12px"><button class="btn primary" type="submit">Save alerts</button><span class="small" id="cbAlertMsg" role="status"></span></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="view-service-status" aria-labelledby="ssTitle">
       <h1 id="ssTitle">Service status</h1>
       <p class="lede">How NexpatchOnline is working for your organization right now: the service, your Intune connection, your publishes, packaging jobs and device agents.</p>
@@ -2165,6 +2242,24 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
   </div>
 </dialog>
 
+<dialog id="cbDlg" aria-labelledby="cbDlgTitle" style="width:min(820px,96vw)">
+  <div style="padding:24px">
+    <h2 id="cbDlgTitle" style="margin:0 0 4px">Item</h2>
+    <p class="small" id="cbDlgSub" style="margin:0 0 14px"></p>
+    <div id="cbDlgBody"></div>
+    <div id="cbRestoreBox" class="panel" style="margin-top:16px;padding:16px">
+      <b>Restore</b>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:10px 0">
+        <label class="check"><input type="radio" name="cbMode" value="auto" checked><span><b id="cbAutoLabel">Put it back as it was</b><small id="cbAutoText">Intune gets this version again, under the same name.</small></span></label>
+        <label class="check"><input type="radio" name="cbMode" value="copy"><span><b>Restore as a copy</b><small>Creates a new item named “… (restored date)” and leaves the current one alone.</small></span></label>
+        <label class="check" id="cbAsgWrap"><input type="checkbox" id="cbAsg" checked><span><b>Also restore assignments</b><small>Who it was assigned to. Assignments to groups that were deleted are skipped.</small></span></label>
+      </div>
+      <p class="small" id="cbRestoreWarn" style="margin:0 0 10px"></p>
+      <div class="row"><button class="btn primary" type="button" id="cbRestoreGo">Restore</button><span class="small" id="cbRestoreMsg" role="status"></span></div>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" id="cbDlgClose">Close</button></div>
+  </div>
+</dialog>
 <dialog id="buyDlg" aria-labelledby="buyTitle" style="width:min(600px,96vw)">
   <form id="buyForm" style="padding:26px" novalidate>
     <h2 id="buyTitle" style="margin:0 0 6px">Buy NexpatchOnline</h2>
@@ -2176,7 +2271,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <label class="field"><span>Plan</span><select id="buyTier"></select></label>
       <label class="field"><span>Billing for the platform license</span><select id="buyBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
     </div>
-    <fieldset class="svc-pick" style="margin-top:10px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="buyPatch" checked><span><b>Patching</b><small>Verified apps kept up to date</small></span></label><label class="check"><input type="checkbox" id="buyAC"><span><b>App Control</b><small>Policy building and deployment</small></span></label></fieldset>
+    <fieldset class="svc-pick" style="margin-top:10px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="buyPatch" checked><span><b>Patching</b><small>Verified apps kept up to date</small></span></label><label class="check"><input type="checkbox" id="buyAC"><span><b>App Control</b><small>Policy building and deployment</small></span></label><label class="check"><input type="checkbox" id="buyBk"><span><b>Configuration backup</b><small>Nightly Intune backup, alerts and restore</small></span></label></fieldset>
     <dl class="pk-review" id="buyEst" aria-live="polite"></dl>
     <p class="small" style="margin:6px 0 0">The per-device part follows the computers you actually have once you connect. App packaging is priced on request.</p>
     <p id="buyErr" role="alert" style="color:var(--red);font-weight:700;margin:10px 0 0;font-size:.9rem"></p>
@@ -2290,7 +2385,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <p class="small" id="planReqNow"></p>
     <label class="field"><span>Plan</span><select id="planReqTier"></select></label>
     <label class="field"><span>Platform license billing</span><select id="planReqBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
-    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planReqPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planReqPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planReqAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planReqPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planReqPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planReqAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label><label class="check"><input type="checkbox" id="planReqBk" data-svc="backup"><span><b>Configuration backup</b><small>Nightly Intune backup, change alerts and restore, per device</small></span></label></fieldset>
     <p class="small" style="margin:-4px 0 8px">App Control uses its own Microsoft permissions. If you add it, an administrator approves them separately on the Connect page.</p>
     <dl class="pk-review" id="planReqEst" style="margin-top:12px"></dl>
     <label class="field"><span>Note for NexpatchOnline (optional)</span><input type="text" id="planReqNote" maxlength="300"></label>
@@ -2340,7 +2435,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <p class="small" id="planDlgOrg"></p>
     <label class="field"><span>Plan</span><select id="planDlgTier"><option value="starter">Starter (up to 25 devices, monthly only)</option><option value="pro">Pro</option><option value="proplus">Pro Plus</option><option value="enterprise">Enterprise (custom limits)</option></select></label>
     <label class="field"><span>Platform license billing</span><select id="planDlgBilling"><option value="monthly">Monthly</option><option value="annual">Annual</option></select></label>
-    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planDlgPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planDlgAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label></fieldset>
+    <fieldset class="svc-pick"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="planDlgPatch" data-svc="patching"><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgPkg" data-svc="packaging"><span><b>App packaging</b><small>Your own installers turned into Intune apps. Priced on request</small></span></label><label class="check"><input type="checkbox" id="planDlgAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label><label class="check"><input type="checkbox" id="planDlgBk" data-svc="backup"><span><b>Configuration backup</b><small>Nightly Intune backup, change alerts and restore, per device</small></span></label></fieldset>
     <label class="field"><span>Note (invoice number, agreed terms…)</span><input type="text" id="planDlgNote" maxlength="200"></label>
     <p class="small">This records the plan and sets the monthly limits, and switches Patching, App packaging and App Control on or off to match the services. You can still change each one in the Admin Center under Company access. It does not bill anyone.</p>
     <p id="planDlgMsg" class="small" style="margin:8px 0 0"></p>
@@ -2953,7 +3048,7 @@ function policyScript(){
 }
 
 /* ---------- Router ---------- */
-const VIEWS=['overview','service-status','devices','agent','vulnerabilities','catalog','packaging','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers'];
+const VIEWS=['overview','service-status','devices','agent','vulnerabilities','catalog','packaging','browser-extensions','discovery','deployments','reports','apple','app-control','users','connect','documentation','requests','remediation','notifications','organization','automation','customers','config-backup'];
 let SESSION=null; try{ SESSION=JSON.parse(localStorage.getItem('nexpatch-session')||'null'); }catch(e){}
 function setSession(s){ const before=sessionScope(); SESSION=s; window.__nxSession=s; try{ if(s) localStorage.setItem('nexpatch-session', JSON.stringify(s)); else localStorage.removeItem('nexpatch-session'); }catch(e){} if(sessionScope()!==before) S=load(); }
 function showPublic(p){ document.documentElement.removeAttribute('data-nx-app'); $('#app').hidden=true; $('#public').hidden=false; document.body.classList.add('is-public'); $('#pub-home').hidden=p!=='home'; $('#pub-login').hidden=p!=='login'; $('#pubCta').textContent=SESSION?'Open console':'Sign in'; $('#loginErr').textContent = p==='login' ? LOGIN_MSG : ''; LOGIN_MSG=''; const n=$('#loginNote'); n.hidden=!!(CFG.clientId && window.msal); n.textContent=!CFG.clientId ? 'Microsoft sign-in isn’t set up on this site yet. Add your app’s client ID to config.js. Until then, explore with sample data.' : 'The Microsoft sign-in library didn’t load. Check that vendor/msal-browser.min.js is deployed.'; window.scrollTo(0,0); }
@@ -2972,7 +3067,7 @@ function route(){ captureRegHash(); if(IS_404){ $('#public').hidden=true; $('#ap
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -4618,19 +4713,19 @@ function renderPackageDetection(){
 $('#pkDetectType').addEventListener('change',renderPackageDetection);$('#pkType').addEventListener('change',()=>{if($('#pkDetectType').value==='auto')renderPackageDetection();});
 renderPackageDetection();
 /* ---------- Plans and pricing (mirrors api/src/lib/plans.js; a test keeps them equal) ---------- */
-const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"freeGraceDays":14,"tiers":{"free":{"label":"Free","flat":0,"perDevice":0,"minDevices":0,"maxDevices":25,"annual":false,"customApps":0,"packageRequests":0,"free":true},"starter":{"label":"Starter","flat":49,"perDevice":0,"minDevices":26,"maxDevices":100,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":0.75,"minDevices":101,"maxDevices":300,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":0.6,"minDevices":301,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
+const PLANS=/*plans*/{"trialDays":15,"annualDiscount":0.15,"appControlPerDevice":0.15,"backupPerDevice":0.1,"freeGraceDays":14,"tiers":{"free":{"label":"Free","flat":0,"perDevice":0,"minDevices":0,"maxDevices":25,"annual":false,"customApps":0,"packageRequests":0,"free":true},"starter":{"label":"Starter","flat":49,"perDevice":0,"minDevices":26,"maxDevices":100,"annual":false,"customApps":2,"packageRequests":2},"pro":{"label":"Pro","flat":49,"perDevice":0.75,"minDevices":101,"maxDevices":300,"annual":true,"customApps":10,"packageRequests":10},"proplus":{"label":"Pro Plus","flat":129,"perDevice":0.6,"minDevices":301,"maxDevices":500,"annual":true,"customApps":40,"packageRequests":40}}}/*end*/;
 const money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const money2=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round(n*100)/100;
 function planEstimate(tier,devices,billing,svc){const t=PLANS.tiers[tier];if(!t)return null;const n=Math.max(0,Math.floor(Number(devices)||0)),annual=billing==='annual'&&t.annual;
  const sv=svc&&typeof svc==='object'?svc:{patching:true,packaging:false,appControl:!!svc};
- const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=sv.patching?r2(t.perDevice*n):0,pkg=0,appc=sv.appControl?r2(PLANS.appControlPerDevice*n):0;return{platform,usage,pkg,appc,total:r2(platform+usage+pkg+appc),annual,n,over:n>t.maxDevices,sv}}
-const SVC_LABEL={patching:'Patching',packaging:'App packaging',appControl:'App Control'};
-function svcRead(p){const pk=$('#'+p+'Pkg');return{patching:$('#'+p+'Patch').checked,packaging:!!(pk&&pk.checked),appControl:$('#'+p+'AC').checked}}
-function svcWrite(p,s){s=s||{patching:true};$('#'+p+'Patch').checked=!!s.patching;const pk=$('#'+p+'Pkg');if(pk)pk.checked=!!s.packaging;$('#'+p+'AC').checked=!!s.appControl}
-const svcAny=s=>!!(s&&(s.patching||s.packaging||s.appControl));
+ const platform=r2(t.flat*(annual?1-PLANS.annualDiscount:1)),usage=sv.patching?r2(t.perDevice*n):0,pkg=0,appc=sv.appControl?r2(PLANS.appControlPerDevice*n):0,bk=sv.backup?r2(PLANS.backupPerDevice*n):0;return{platform,usage,pkg,appc,bk,total:r2(platform+usage+pkg+appc+bk),annual,n,over:n>t.maxDevices,sv}}
+const SVC_LABEL={patching:'Patching',packaging:'App packaging',appControl:'App Control',backup:'Configuration backup'};
+function svcRead(p){const pk=$('#'+p+'Pkg'),bk=$('#'+p+'Bk');return{patching:$('#'+p+'Patch').checked,packaging:!!(pk&&pk.checked),appControl:$('#'+p+'AC').checked,backup:!!(bk&&bk.checked)}}
+function svcWrite(p,s){s=s||{patching:true};$('#'+p+'Patch').checked=!!s.patching;const pk=$('#'+p+'Pkg');if(pk)pk.checked=!!s.packaging;$('#'+p+'AC').checked=!!s.appControl;const bk=$('#'+p+'Bk');if(bk)bk.checked=!!s.backup}
+const svcAny=s=>!!(s&&(s.patching||s.packaging||s.appControl||s.backup));
 const svcText=s=>Object.keys(SVC_LABEL).filter(k=>s&&s[k]).map(k=>SVC_LABEL[k]).join(', ')||'no services';
-function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging','Priced on request: we confirm it with you']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
+function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / month'+(e.annual?' (billed '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year)':'')],...(e.sv.patching?[['Patching',t.perDevice?devLabel+' × '+money2(t.perDevice)+' = '+money(e.usage)+' / month':'Included']]:[]),...(e.sv.packaging?[['App packaging','Priced on request: we confirm it with you']]:[]),...(e.sv.appControl?[['App Control',devLabel+' × '+money2(PLANS.appControlPerDevice)+' = '+money(e.appc)+' / month']]:[]),...(e.sv.backup?[['Configuration backup',devLabel+' × '+money2(PLANS.backupPerDevice)+' = '+money(e.bk)+' / month']]:[]),['Estimated total',money(e.total)+' / month']]}
 
 function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;const card=cardOn(),open=REG.mode==='open';
  const range=t=>(t.minDevices?t.minDevices.toLocaleString():'1')+'–'+t.maxDevices.toLocaleString()+' computers';
@@ -4641,18 +4736,18 @@ function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.
  const f=T.free;
  el.innerHTML='<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Free</p><h3 style="font-size:2rem;margin:4px 0">$0</h3><p class="plan-range">Up to '+f.maxDevices+' computers</p><p>Patching for verified apps, no time limit and no credit card.</p><p class="small">No App Control, app packaging, device agent, browser extensions, IT partner access or custom requests.</p><div class="plan-btns"><button class="btn primary" type="button" data-start-free>Start free</button></div></div>'+
   ['starter','pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p class="plan-range">More than '+T.proplus.maxDevices.toLocaleString()+' computers</p><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
- $('#planNotes').textContent='Paid plans: pick Patching, App Control or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' per computer per month. Annual billing discounts the platform license by 15%. If a Free organization grows past '+f.maxDevices+' computers, it has '+PLANS.freeGraceDays+' days to choose a paid plan before publishing pauses.'+(card?'':' Card payment opens soon; until then we arrange paid plans after a quote.');
+ $('#planNotes').textContent='Paid plans: pick Patching, App Control or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' and Configuration backup (nightly Intune backup, change alerts and restore) adds '+money2(PLANS.backupPerDevice)+' per computer per month. Annual billing discounts the platform license by 15%. If a Free organization grows past '+f.maxDevices+' computers, it has '+PLANS.freeGraceDays+' days to choose a paid plan before publishing pauses.'+(card?'':' Card payment opens soon; until then we arrange paid plans after a quote.');
  const keep=$('#estTier').value;$('#estTier').innerHTML=['free','starter','pro','proplus'].map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');if(keep)$('#estTier').value=keep;estUpdate(!keep)}
 const EST_TIERS=['free','starter','pro','proplus'];
 function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=EST_TIERS.find(i=>PLANS.tiers[i].maxDevices>=d);
  if(auto){ $('#estTier').value=fit||'proplus'; }
  const tier=$('#estTier').value,t=PLANS.tiers[tier];const bill=$('#estBilling');bill.querySelector('[value=annual]').disabled=!t.annual;if(!t.annual)bill.value='monthly';
- const ac=$('#estAC');ac.disabled=!!t.free;if(t.free)ac.checked=false;
+ const ac=$('#estAC');ac.disabled=!!t.free;if(t.free)ac.checked=false;const bk=$('#estBk');bk.disabled=!!t.free;if(t.free)bk.checked=false;
  const sv=svcRead('est'),e=planEstimate(tier,d,bill.value,sv);
  orgRows($('#estOut'),t.free?[['Price','Free'],['Includes','Patching for up to '+t.maxDevices+' computers']]:svcRows(e,t,e.n.toLocaleString()+' computers'));
  const go=$('#estTrial');go.disabled=!svcAny(sv)||!fit;go.textContent=t.free?'Start free':cardOn()?'Buy now':REG.mode==='open'?'Start 15-day free trial':'Get a quote';
- $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' computers: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' computers. Pick '+PLANS.tiers[fit].label+' or larger.':t.free?'App Control isn’t included in Free.':''}
-['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
+ $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' computers: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' computers. Pick '+PLANS.tiers[fit].label+' or larger.':t.free?'App Control and Configuration backup aren’t included in Free.':''}
+['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC','estBk'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
 $('#estTrial').addEventListener('click',()=>{const tier=$('#estTier').value;if(PLANS.tiers[tier].free)return startFree();if(cardOn())return openBuy(tier,{devices:$('#estDevices').value,billing:$('#estBilling').value,services:svcRead('est')});if(REG.mode==='open')return startTrial(tier,svcRead('est'));goQuote('invite')});
 /* Buy on the website: Stripe Checkout, then a registration link */
 const BUY_TIERS=['starter','pro','proplus'];
@@ -4662,7 +4757,7 @@ function openBuy(tier,o){o=o||{};const T=PLANS.tiers;$('#buyTier').innerHTML=BUY
 function buyUpdate(){const tier=$('#buyTier').value,t=PLANS.tiers[tier],d=Number($('#buyDevices').value)||0,bill=$('#buyBilling');bill.querySelector('[value=annual]').disabled=!t.annual;if(!t.annual)bill.value='monthly';
  const sv=svcRead('buy'),e=planEstimate(tier,d,bill.value,sv);orgRows($('#buyEst'),svcRows(e,t,e.n.toLocaleString()+' computers'));
  $('#buyGo').disabled=!svcAny(sv)||e.over;$('#buyErr').textContent=e.over?t.label+' covers up to '+t.maxDevices+' computers. Choose a larger plan.':!svcAny(sv)?'Choose at least one service.':''}
-['buyTier','buyBilling','buyPatch','buyAC'].forEach(id=>$('#'+id).addEventListener('change',buyUpdate));$('#buyDevices').addEventListener('input',()=>{const n=Number($('#buyDevices').value)||0,fit=BUY_TIERS.find(i=>PLANS.tiers[i].maxDevices>=n);if(fit&&PLANS.tiers[$('#buyTier').value].maxDevices<n)$('#buyTier').value=fit;buyUpdate()});
+['buyTier','buyBilling','buyPatch','buyAC','buyBk'].forEach(id=>$('#'+id).addEventListener('change',buyUpdate));$('#buyDevices').addEventListener('input',()=>{const n=Number($('#buyDevices').value)||0,fit=BUY_TIERS.find(i=>PLANS.tiers[i].maxDevices>=n);if(fit&&PLANS.tiers[$('#buyTier').value].maxDevices<n)$('#buyTier').value=fit;buyUpdate()});
 $('#buyCancel').addEventListener('click',()=>$('#buyDlg').close());
 $('#buyForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('#buyEmail').value.trim(),company=$('#buyCompany').value.trim(),err=$('#buyErr'),btn=$('#buyGo');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter your work email. The registration link is sent there.';$('#buyEmail').focus();return}
@@ -4694,7 +4789,7 @@ $('#orgChangePlan').addEventListener('click',()=>{const d=ORG_D||{},s=d.subscrip
  $('#planReqNow').textContent='Now: '+(s.plan==='active'?(en.tierLabel||'Active subscription'):s.plan==='trial'?'Free trial':'No active plan')+'.';
  $('#planReqTier').innerHTML=['starter','pro','proplus'].map(i=>'<option value="'+i+'">'+PLANS.tiers[i].label+' — up to '+PLANS.tiers[i].maxDevices.toLocaleString()+' devices</option>').join('')+'<option value="enterprise">Enterprise — custom</option>';
  $('#planReqTier').value=(d.planRequest&&d.planRequest.tier)||en.tier||en.interestTier||'pro';$('#planReqBilling').value=(d.planRequest&&d.planRequest.billing)||en.billing||'monthly';svcWrite('planReq',d.planRequest?d.planRequest.services:(en.services||{patching:true,appControl:!!en.appControl}));$('#planReqNote').value='';$('#planReqMsg').textContent='';planReqSync();$('#planReqDlg').showModal()});
-['planReqTier','planReqBilling','planReqPatch','planReqPkg','planReqAC'].forEach(id=>$('#'+id).addEventListener('change',planReqSync));$('#planReqClose').addEventListener('click',()=>$('#planReqDlg').close());
+['planReqTier','planReqBilling','planReqPatch','planReqPkg','planReqAC','planReqBk'].forEach(id=>$('#'+id).addEventListener('change',planReqSync));$('#planReqClose').addEventListener('click',()=>$('#planReqDlg').close());
 $('#planReqSend').addEventListener('click',async()=>{$('#planReqMsg').textContent='';try{await api('/org/plan-request','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,services:svcRead('planReq'),note:$('#planReqNote').value});$('#planReqDlg').close();toast('Request sent');loadOrg()}catch(err){$('#planReqMsg').textContent=err.message}});
 
 $('#planReqPay').addEventListener('click',async()=>{const b=$('#planReqPay');$('#planReqMsg').textContent='';b.disabled=true;try{const r=await api('/billing/checkout','POST',{tier:$('#planReqTier').value,billing:$('#planReqBilling').value,services:svcRead('planReq')});if(r&&r.url)location.href=r.url;else throw new Error('Payment page did not open. Try again.')}catch(err){$('#planReqMsg').textContent=err.message;b.disabled=false}});
@@ -4933,6 +5028,98 @@ $('#orgLogoFile').addEventListener('change',async e=>{const f=e.target.files[0];
   const r=await api('/org/logo','PUT',{data:c.toDataURL('image/png').split(',')[1]});orgShowLogo(r.logo);$('#orgStatus').textContent='Logo updated.'}catch(err){$('#orgStatus').textContent=err.message||'That file couldn\u2019t be used as a logo.'}});
 $('#orgLogoRemove').addEventListener('click',async()=>{if(!confirm('Remove the company logo?'))return;try{await api('/org/logo','DELETE');orgShowLogo(null);$('#orgStatus').textContent='Logo removed.'}catch(err){$('#orgStatus').textContent=err.message}});
 $('#orgSyncNow').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('#orgSyncMsg').textContent='Syncing with Intune\u2026';try{const r=await api('/inventory/sync','POST');$('#orgSyncMsg').textContent='Synced '+r.count+' app versions.';SERVER.me=await api('/me');await loadOrg()}catch(err){$('#orgSyncMsg').textContent=err.message}finally{b.disabled=false}});
+/* ---------- Configuration backup: nightly Intune snapshots, change alerts and restore ---------- */
+const CB={data:null,changes:[],snap:null,cur:null,tab:'changes'};
+const CB_KIND={added:'Added',changed:'Changed',deleted:'Deleted'};
+const cbWhen=d=>d?new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const cbAdmin=()=>['admin','owner'].includes(currentRole());
+function cbSample(){const now=Date.now(),h=3600e3,iso=t=>new Date(t).toISOString(),k=t=>String(9999999999999-t).padStart(13,'0');
+ const snaps=[0,1,2,3,4,5,6].map(d=>{const t=now-d*24*h-2*h;return{id:k(t),takenAt:iso(t),trigger:d===0?'nightly':'nightly',items:142-d,counts:{deviceConfigurations:38,settingsCatalog:41,compliance:9,adminTemplates:6,scripts:12,remediations:7,featureUpdates:3,filters:8,iosAppProtection:2,androidAppProtection:2,apps:14},errors:{},partial:false,first:d===6,changes:[3,0,1,2,0,1,0][d],added:[0,0,0,1,0,0,0][d],changed:[2,0,1,1,0,1,0][d],deleted:[1,0,0,0,0,0,0][d]}});
+ const ch=[{kind:'deleted',type:'compliance',typeLabel:'Compliance policies',name:'Windows 11 – BitLocker required',actor:'jordan.lee@contoso.com',at:snaps[0].takenAt,snapshot:snaps[0].id,previous:snaps[1].id,itemId:'c1',fields:[]},
+  {kind:'changed',type:'settingsCatalog',typeLabel:'Settings catalog and endpoint security',name:'Defender Antivirus – Baseline',actor:'sam.patel@contoso.com',at:snaps[0].takenAt,snapshot:snaps[0].id,previous:snaps[1].id,itemId:'s1',fields:[{path:'defender › allowrealtimemonitoring',before:'1',after:'0'},{path:'defender › puaprotection',before:'1',after:'2'}]},
+  {kind:'changed',type:'deviceConfigurations',typeLabel:'Configuration profiles',name:'Wi-Fi – Head office',actor:'sam.patel@contoso.com',at:snaps[0].takenAt,snapshot:snaps[0].id,previous:snaps[1].id,itemId:'d1',assignmentsChanged:true,fields:[{path:'assignments.All devices',before:'',after:'{…}',assignment:true},{path:'assignments.Head office laptops',before:'{…}',after:'',assignment:true}]},
+  {kind:'changed',type:'scripts',typeLabel:'PowerShell scripts',name:'Map network drives',actor:'',at:snaps[2].takenAt,snapshot:snaps[2].id,previous:snaps[3].id,itemId:'p1',fields:[{path:'scriptContent',before:'(hidden)',after:'(hidden)'}]},
+  {kind:'added',type:'filters',typeLabel:'Assignment filters',name:'Windows 11 corporate devices',actor:'jordan.lee@contoso.com',at:snaps[3].takenAt,snapshot:snaps[3].id,previous:snaps[4].id,itemId:'f1',fields:[]}];
+ return{enabled:true,settings:{alert:'all',alertAdmins:true,alertEmails:''},emailConfigured:true,retentionDays:90,last:{at:snaps[0].takenAt,status:'ok',changes:3},snapshots:snaps,changes:ch,
+  types:{deviceConfigurations:'Configuration profiles',settingsCatalog:'Settings catalog and endpoint security',compliance:'Compliance policies',adminTemplates:'Administrative templates',scripts:'PowerShell scripts',remediations:'Remediations',featureUpdates:'Windows feature updates',filters:'Assignment filters',iosAppProtection:'App protection (iOS/iPadOS)',androidAppProtection:'App protection (Android)',apps:'Apps and their assignments'}}}
+async function loadConfigBackup(){const note=$('#cbNote'),body=$('#cbBody');note.innerHTML='';
+ const live=liveMode();if(live)permNotice('configbackup','#cbPerm');else $('#cbPerm').innerHTML='';
+ try{CB.data=live?await api('/config-backup'):cbSample()}catch(e){body.hidden=true;note.innerHTML='<div class="note">'+esc(e.message)+'</div>';return}
+ const d=CB.data;
+ if(!d.enabled){body.hidden=true;note.innerHTML='<div class="panel"><h2 style="margin-top:0">Add Configuration backup</h2><p>Keep a nightly copy of your Intune configuration, get an email when someone changes or deletes a policy, and put it back in one click. Nobody wants to find out that a policy was deleted and there is no copy.</p><p class="small">'+money2(PLANS.backupPerDevice)+' per computer per month, added to any paid plan. Included in the free trial.</p><div class="row"><a class="btn primary" href="#organization">Add it to your plan</a></div></div>';return}
+ body.hidden=false;
+ const last=d.snapshots[0];$('#cbLast').textContent=last?cbWhen(last.takenAt):'Not yet';$('#cbItems').textContent=last?last.items.toLocaleString():'–';$('#cbKept').textContent=d.snapshots.length+' / '+d.retentionDays+' days';
+ $('#cbRun').hidden=!cbAdmin();
+ if(d.last&&d.last.status==='failed') note.innerHTML='<div class="note">The last backup didn’t finish: '+esc(d.last.error||'Intune couldn’t be read')+'.</div>';
+ else if(last&&last.partial) note.innerHTML='<div class="note">The last backup skipped some items: '+esc(Object.entries(last.errors).map(([k,v])=>(d.types[k]||k)+' ('+v+')').join('; '))+'.</div>';
+ else if(!last) note.innerHTML='<div class="note info">The first backup runs tonight. '+(cbAdmin()?'You can also start it now.':'')+'</div>';
+ const s=d.settings;$('#cbAlert').value=s.alert;$('#cbAlertAdmins').checked=s.alertAdmins!==false;$('#cbAlertEmails').value=(s.alertEmails||'').split(',').filter(Boolean).join(', ');
+ $('#cbEmailNote').textContent=d.emailConfigured?'Alerts go out after each nightly backup that finds changes.':'Email sending isn’t set up on NexpatchOnline yet, so alerts can’t be emailed. Changes still show on this page.';
+ $$('#cbAlertForm input,#cbAlertForm select,#cbAlertForm button').forEach(x=>x.disabled=!cbAdmin());
+ renderCbSnaps();await loadCbChanges();cbTab(CB.tab)}
+async function loadCbChanges(){const el=$('#cbChanges');const days=Number($('#cbDays').value)||30;
+ try{CB.changes=liveMode()?(await api('/config-backup/changes?days='+days)).changes:CB.data.changes.filter(c=>Date.now()-Date.parse(c.at)<=days*864e5)}catch(e){el.innerHTML='<div class="note">'+esc(e.message)+'</div>';return}
+ $('#cbWeek').textContent=CB.changes.filter(c=>Date.now()-Date.parse(c.at)<=7*864e5).length;renderCbChanges()}
+function cbFieldsTable(f,more){if(!f||!f.length)return'';return'<table class="cb-fields"><thead><tr><th style="width:44%">Setting</th><th>Before</th><th>After</th></tr></thead><tbody>'+f.map(x=>'<tr><td>'+esc(x.path.replace(/^assignments\./,'Assigned to: '))+'</td><td class="was">'+esc(x.before||'(none)')+'</td><td class="now">'+esc(x.after||'(none)')+'</td></tr>').join('')+'</tbody></table>'+(more?'<p class="small">And '+more+' more.</p>':'')}
+function renderCbChanges(){const el=$('#cbChanges'),k=$('#cbKind').value,q=($('#cbSearch').value||'').trim().toLowerCase();
+ const list=CB.changes.filter(c=>(!k||c.kind===k)&&(!q||(c.name+' '+c.actor+' '+c.typeLabel).toLowerCase().includes(q)));
+ if(!list.length){el.innerHTML='<p class="empty">'+(CB.changes.length?'No changes match.':'No changes in this period. Your Intune configuration is the same as in the backups.')+'</p>';return}
+ el.innerHTML='<div class="cb-list">'+list.map((c,i)=>{const canRestore=c.kind!=='added'&&c.previous;
+  return'<div class="cb-row"><div><span class="cb-kind '+esc(c.kind)+'">'+CB_KIND[c.kind]+'</span></div><div><h3>'+esc(c.name)+(c.renamedFrom?' <span class="small">(was '+esc(c.renamedFrom)+')</span>':'')+'</h3><p class="small">'+esc(c.typeLabel)+' · found '+esc(cbWhen(c.at))+(c.actor?' · by '+esc(c.actor):'')+(c.restoredAt?' · <b>restored</b> by '+esc(c.restoredBy)+' '+esc(cbWhen(c.restoredAt)):'')+'</p>'+
+   (c.kind==='changed'?'<details style="margin-top:6px"><summary class="small" style="cursor:pointer">What changed'+(c.assignmentsChanged?' (including assignments)':'')+'</summary>'+cbFieldsTable(c.fields,c.more)+'</details>':'')+'</div>'+
+   '<div class="cb-acts">'+(canRestore?'<button class="btn small'+(c.kind==='deleted'?' primary':'')+'" type="button" data-cb-open="'+i+'" data-cb-from="previous">'+(c.kind==='deleted'?'Restore':'See and restore previous')+'</button>':'')+(c.kind!=='deleted'?'<button class="btn small" type="button" data-cb-open="'+i+'" data-cb-from="snapshot">View</button>':'')+'</div></div>'}).join('')+'</div>'}
+function renderCbSnaps(){const el=$('#cbSnaps'),d=CB.data;
+ if(!d.snapshots.length){el.innerHTML='<p class="empty">No backups yet.</p>';return}
+ el.innerHTML='<div style="overflow:auto"><table><thead><tr><th>Backup</th><th>Items</th><th>Changes since the one before</th><th></th></tr></thead><tbody>'+d.snapshots.map(s=>'<tr><td><b>'+esc(cbWhen(s.takenAt))+'</b><span class="sub">'+(s.trigger==='nightly'?'Nightly':'Started by '+esc(s.trigger))+(s.partial?' · some items skipped':'')+'</span></td><td>'+s.items.toLocaleString()+'</td><td>'+(s.first?'<span class="small">First backup</span>':s.changes?[['deleted','deleted'],['changed','changed'],['added','added']].filter(([k])=>s[k]).map(([k,l])=>'<span class="cb-kind '+k+'">'+s[k]+' '+l+'</span>').join(' '):'<span class="small">No changes</span>')+'</td><td><div class="cb-acts"><button class="btn small" type="button" data-cb-snap="'+esc(s.id)+'">Browse</button>'+(cbAdmin()?'<button class="btn small" type="button" data-cb-dl="'+esc(s.id)+'">Download</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>'}
+async function openCbSnap(id){const v=$('#cbSnapView');v.hidden=false;v.innerHTML='<p class="empty">Loading…</p>';
+ try{CB.snap=liveMode()?await api('/config-backup/snapshots/'+encodeURIComponent(id)):cbSampleSnap(id)}catch(e){v.innerHTML='<div class="note">'+esc(e.message)+'</div>';return}
+ const s=CB.snap;v.innerHTML='<div class="panel"><div class="panel-head"><h2>Backup of '+esc(cbWhen(s.takenAt))+'</h2><span class="small">'+s.items.length+' items</span></div><div class="cb-filter"><select id="cbSnapType" aria-label="Type"><option value="">All types</option>'+Object.entries(s.types).filter(([,t])=>t.count).map(([k,t])=>'<option value="'+esc(k)+'">'+esc(t.label)+' ('+t.count+')</option>').join('')+'</select><input id="cbSnapQ" type="search" placeholder="Search by name" aria-label="Search this backup"></div>'+
+  (Object.values(s.types).some(t=>t.error)?'<p class="small">Not in this backup: '+esc(Object.values(s.types).filter(t=>t.error).map(t=>t.label+' ('+t.error+')').join('; '))+'</p>':'')+'<div id="cbSnapList"></div></div>';
+ const draw=()=>{const ty=$('#cbSnapType').value,q=($('#cbSnapQ').value||'').toLowerCase();const list=s.items.filter(i=>(!ty||i.type===ty)&&(!q||i.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#cbSnapList').innerHTML=list.length?'<div class="cb-list">'+list.slice(0,300).map(i=>'<div class="cb-row" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>'+esc(i.name)+'</h3><p class="small">'+esc(s.types[i.type].label)+(i.targets.length?' · '+esc(i.targets.slice(0,4).join(', '))+(i.targets.length>4?' and '+(i.targets.length-4)+' more':''):' · not assigned')+'</p></div><div class="cb-acts"><button class="btn small" type="button" data-cb-item="'+esc(i.type)+'|'+esc(i.id)+'">View and restore</button></div></div>').join('')+'</div>'+(list.length>300?'<p class="small">Showing 300 of '+list.length+'. Search to narrow it down.</p>':''):'<p class="empty">Nothing matches.</p>'};
+ $('#cbSnapType').addEventListener('change',draw);$('#cbSnapQ').addEventListener('input',draw);draw();v.scrollIntoView({behavior:'smooth',block:'start'})}
+function cbSampleSnap(id){const d=CB.data,s=d.snapshots.find(x=>x.id===id)||d.snapshots[0];const names={deviceConfigurations:['Wi-Fi – Head office','Windows Hello for Business','Edge – Security baseline','OneDrive Known Folder Move'],settingsCatalog:['Defender Antivirus – Baseline','BitLocker – OS drive','Firewall – Domain profile'],compliance:['Windows 11 – BitLocker required','iOS – Minimum OS 17'],scripts:['Map network drives','Set time zone'],apps:['Google Chrome','Zoom Workplace','7-Zip']};
+ const items=[];for(const[t,l]of Object.entries(names))l.forEach((n,i)=>items.push({type:t,id:t+i,name:n,targets:i%2?['All devices']:['Head office laptops','Excluded: Kiosks'],canRecreate:t!=='apps'||i===0}));
+ return{id:s.id,takenAt:s.takenAt,types:Object.fromEntries(Object.entries(d.types).map(([k,l])=>[k,{label:l,count:items.filter(i=>i.type===k).length,error:''}])),items}}
+async function openCbItem(snapshot,type,id,change){const dlg=$('#cbDlg');CB.cur={snapshot,type,id,change};
+ $('#cbDlgTitle').textContent='Loading…';$('#cbDlgSub').textContent='';$('#cbDlgBody').innerHTML='<p class="empty">Comparing with Intune…</p>';$('#cbRestoreMsg').textContent='';$('#cbRestoreGo').disabled=true;if(!dlg.open)dlg.showModal();
+ let r;try{r=liveMode()?await api('/config-backup/snapshots/'+encodeURIComponent(snapshot)+'/items/'+encodeURIComponent(type)+'/'+encodeURIComponent(id)+'?compare=1'):cbSampleItem(snapshot,type,id,change)}catch(e){$('#cbDlgTitle').textContent='Couldn’t open this item';$('#cbDlgBody').innerHTML='<div class="note">'+esc(e.message)+'</div>';return}
+ const it=r.item,lv=r.live||{};CB.cur.item=r;
+ $('#cbDlgTitle').textContent=it.name;$('#cbDlgSub').textContent=(CB.data.types[it.type]||it.type)+' · from the backup of '+cbWhen(r.takenAt);
+ const state=!lv.exists?'<div class="note">This item isn’t in Intune any more.'+(r.canRecreate?' Restore creates it again.':'')+'</div>':lv.same?'<div class="note info">Intune has exactly this version now.</div>':'<p style="margin:0 0 4px"><b>Differences between this backup and Intune now</b></p>'+cbFieldsTable((lv.fields||[]).map(f=>({...f})),lv.more).replace('<th>Before</th><th>After</th>','<th>In the backup</th><th>In Intune now</th>');
+ $('#cbDlgBody').innerHTML=state+'<p class="small" style="margin:14px 0 4px"><b>Assigned to:</b> '+(it.targets&&it.targets.length?esc(it.targets.join(', ')):'not assigned')+'</p><details style="margin-top:10px"><summary class="small" style="cursor:pointer">Everything in this backup (JSON)</summary><pre class="cb-json">'+esc(JSON.stringify(it.body,null,2))+'</pre></details>';
+ const apps=it.type==='apps',exists=lv.exists!==false;
+ $('#cbAutoLabel').textContent=!exists?'Create it again':apps?'Put its assignments back':'Put it back as it was';
+ $('#cbAutoText').textContent=!exists?'Creates it in Intune again with the same name and settings.':apps?'An app’s installer isn’t part of the backup; this puts back who it was assigned to.':'Intune gets this version again, under the same name.';
+ const copyOk=!apps||r.canRecreate;$$('input[name=cbMode]')[1].closest('label').hidden=!copyOk;$$('input[name=cbMode]')[0].checked=true;
+ $('#cbAsgWrap').hidden=it.type==='filters';$('#cbAsg').checked=true;
+ const blocked=!exists&&!r.canRecreate;$('#cbRestoreWarn').textContent=blocked?'This app’s installer was stored in Intune, so it can’t be created again from a backup. Publish it again from the catalog, then restore its assignments from here.':lv.same&&exists?'Nothing to restore: Intune already matches this backup.':'';
+ $('#cbRestoreBox').hidden=!cbAdmin();$('#cbRestoreGo').disabled=blocked||(lv.same&&exists)}
+function cbSampleItem(snapshot,type,id,change){const c=change!=null?CB.changes[change]:null;const name=c?c.name:(CB.snap&&CB.snap.items.find(i=>i.id===id)||{}).name||'Item';
+ return{takenAt:(CB.data.snapshots.find(x=>x.id===snapshot)||CB.data.snapshots[0]).takenAt,canRecreate:true,item:{type,id,name,targets:['Head office laptops','Excluded: Kiosks'],body:{'@odata.type':'#microsoft.graph.windows10CompliancePolicy',displayName:name,bitLockerEnabled:true,secureBootEnabled:true,osMinimumVersion:'10.0.22631'}},
+  live:c&&c.kind==='deleted'?{exists:false}:c&&c.kind==='changed'?{exists:true,same:false,fields:c.fields.map(f=>({path:f.path,before:f.before,after:f.after}))}:{exists:true,same:true,fields:[]}}}
+async function cbRestore(){const c=CB.cur;if(!c)return;const mode=($$('input[name=cbMode]').find(x=>x.checked)||{}).value||'auto',name=c.item.item.name;
+ const lv=c.item.live||{},what=mode==='copy'?'Create a copy of “'+name+'” from this backup?':lv.exists===false?'Create “'+name+'” in Intune again?':'Put “'+name+'” back to the version in this backup? Changes made since then are overwritten.';
+ if(!confirm(what))return;const b=$('#cbRestoreGo'),m=$('#cbRestoreMsg');b.disabled=true;m.textContent='Restoring…';
+ if(!liveMode()){m.textContent='This is sample data. Connect your organization to restore.';b.disabled=false;return}
+ try{const r=await api('/config-backup/restore','POST',{snapshot:c.snapshot,type:c.type,id:c.id,mode,assignments:$('#cbAsg').checked,change:c.change!=null&&CB.changes[c.change]?CB.changes[c.change].id:''});m.textContent=r.message;toast('Restored '+r.name);loadCbChanges()}
+ catch(e){m.textContent=e.message;b.disabled=false}}
+function cbTab(t){CB.tab=t;$$('[data-cbtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.cbtab===t)));$('#cbPanChanges').hidden=t!=='changes';$('#cbPanBackups').hidden=t!=='backups';$('#cbPanAlerts').hidden=t!=='alerts'}
+$$('[data-cbtab]').forEach(b=>b.addEventListener('click',()=>cbTab(b.dataset.cbtab)));
+$('#cbDays').addEventListener('change',loadCbChanges);$('#cbKind').addEventListener('change',renderCbChanges);$('#cbSearch').addEventListener('input',renderCbChanges);
+$('#cbDlgClose').addEventListener('click',()=>$('#cbDlg').close());$('#cbRestoreGo').addEventListener('click',cbRestore);
+$('#view-config-backup').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cbOpen!=null){const c=CB.changes[Number(b.dataset.cbOpen)];openCbItem(b.dataset.cbFrom==='previous'?c.previous:c.snapshot,c.type,c.itemId,Number(b.dataset.cbOpen));return}
+ if(b.dataset.cbSnap){openCbSnap(b.dataset.cbSnap);return}
+ if(b.dataset.cbItem){const[t,i]=b.dataset.cbItem.split('|');openCbItem(CB.snap.id,t,i,null);return}
+ if(b.dataset.cbDl){if(!liveMode()){toast('Sample data: connect your organization to download backups.');return}b.disabled=true;try{const d=await api('/config-backup/snapshots/'+encodeURIComponent(b.dataset.cbDl)+'/download');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='intune-backup-'+String(d.takenAt).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(x){toast(x.message)}finally{b.disabled=false}}});
+$('#cbRun').addEventListener('click',async()=>{const b=$('#cbRun'),m=$('#cbRunMsg');if(!liveMode()){m.textContent='Sample data.';return}
+ b.disabled=true;m.textContent='Backing up. This can take a few minutes…';
+ try{const r=await api('/config-backup/run','POST');m.textContent=r.first?'First backup saved: '+r.items+' items.':'Saved '+r.items+' items. '+(r.changes?r.changes+' change'+(r.changes===1?'':'s')+' since the last backup.':'No changes since the last backup.');await loadConfigBackup()}
+ catch(e){m.textContent=e.message}finally{b.disabled=false}});
+$('#cbAlertForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#cbAlertMsg');if(!liveMode()){m.textContent='Sample data.';return}
+ try{const r=await api('/config-backup/settings','PUT',{alert:$('#cbAlert').value,alertAdmins:$('#cbAlertAdmins').checked,alertEmails:$('#cbAlertEmails').value});CB.data.settings=r.settings;m.textContent='Saved.'}catch(x){m.textContent=x.message}});
+
 /* ---------- Notifications (outage / maintenance notices) ---------- */
 let NT={templates:[],severities:[],settings:{},applied:null,notices:[],last:0};
 const ntColor=s=>(NT.severities.find(x=>x.id===s)||{color:'#3B4FD8'}).color;

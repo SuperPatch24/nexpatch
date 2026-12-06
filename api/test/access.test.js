@@ -29,7 +29,7 @@ test('wiring: apps are gated on publish, sync and the nightly job; the Admin Cen
   const p = read('../src/functions/platform.js');
   assert.match(p, /platform\/tenants\/\{id\}\/features/); assert.match(p, /serviceFeatureFields\(sv\)/);
   assert.doesNotMatch(p, /fields\['feat_' \+ k\] = b\.features/, 'saving org settings must not re-enable switches it was not sent');
-  assert.match(read('../src/functions/me.js'), /features: t \? featureMap\(t\)/);
+  assert.match(read('../src/functions/me.js'), /features: t \? \{ \.\.\.featureMap\(t\)/);
   const a = read('../../public/admin/index.html');
   assert.match(a, /data-tab="access"/); assert.match(a, /id="tab-access"/);
   assert.match(read('../../public/index.html'), /body\[data-off~=appControl\]/);

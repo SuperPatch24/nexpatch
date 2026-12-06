@@ -19,6 +19,8 @@ export const LIMITS = {
   publicCheckoutIp: { max: 15, windowSec: 3600, what: 'checkout attempts from this network' },
   checkoutLookupIp: { max: 120, windowSec: 3600, what: 'payment checks from this network' },
   regInvite: { max: 60, windowSec: 3600, what: 'registration invitations' },
+  cbRun: { max: 6, windowSec: 3600, what: 'backups started by hand' },
+  cbRestore: { max: 40, windowSec: 3600, what: 'restores' },
   contact: { max: 5, windowSec: 3600, what: 'enquiries from this network' },
   contactAll: { max: 300, windowSec: 86400, what: 'enquiries today' },
   enrollIp: { max: 600, windowSec: 3600, what: 'device enrolments from this network' }

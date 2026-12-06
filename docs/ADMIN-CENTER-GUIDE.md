@@ -78,7 +78,7 @@ Nothing is downloaded or published by the job. Table: `ManualApps`.
 - Nightly snapshots of each company's Intune configuration (profiles, settings catalog and endpoint security, compliance, administrative templates, PowerShell scripts, remediations, feature update profiles, app protection, assignment filters, apps and their assignments), stored gzip JSON in the `configbackup` blob container and kept 90 days (`CONFIG_BACKUP_RETENTION_DAYS`). The change history is kept a year.
 - Who gets it: trials, companies whose plan includes the **Configuration backup** service, or companies you switch on under **Company access → Config backup**. Never the Free plan.
 - A timer runs every 20 minutes and backs up the companies that haven't been backed up for 22 hours, so each company runs about once a day.
-- Changes are emailed to the company's owners and admins (and any extra addresses they add) when email sending is configured. "Who changed it" comes from the Intune audit log, when it has an entry.
+- Changes are emailed to the company's owners and admins, the members of up to 5 Entra groups they pick (nested groups included, people without a mailbox skipped, at most 100 recipients), and any extra addresses, when email sending is configured. **Send a test alert** checks who would get it. "Who changed it" comes from the Intune audit log, when it has an entry.
 - Restore puts an item back (PATCH/PUT), creates a deleted one again, or makes a copy, with its assignments (assignments to deleted groups are skipped). Apps whose installer lives in Intune (Win32, line-of-business) can't be created again from a backup; their assignments can be restored.
 - Needs the Configuration backup permission set (`CLIENT_ID_CONFIGBACKUP`; see docs/PERMISSION-SETS.md).
 

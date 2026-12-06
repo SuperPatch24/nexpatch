@@ -265,14 +265,22 @@ export const snapshotTime = rk => new Date(9999999999999 - Number(rk)).toISOStri
 export const snapshotBlob = (tenantId, rk) => `${tenantId}/${rk}.json.gz`;
 export const isSnapshotKey = rk => /^\d{13}$/.test(String(rk || ''));
 
-export const SETTINGS_DEFAULT = { alert: 'all', alertAdmins: true, alertEmails: '' };
+export const SETTINGS_DEFAULT = { alert: 'all', alertAdmins: true, alertEmails: '', alertGroups: [] };
+export const MAX_ALERT_GROUPS = 5, MAX_ALERT_RECIPIENTS = 100;
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Stored groups: [{ id, name }] as JSON on the organization.
+export const parseGroups = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter(g => GUID.test(g?.id)).map(g => ({ id: g.id, name: String(g.name || '').slice(0, 200) })) : []; } catch { return []; } };
 export function cleanSettings(b = {}) {
   const alert = ['all', 'deletions', 'off'].includes(b.alert) ? b.alert : 'all';
   const emails = String(b.alertEmails || '').split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
   const bad = emails.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   if (bad) return { error: `“${bad}” isn’t an email address.` };
   if (emails.length > 20) return { error: 'Add at most 20 email addresses.' };
-  return { value: { alert, alertAdmins: b.alertAdmins !== false, alertEmails: emails.join(',') } };
+  const raw = Array.isArray(b.alertGroups) ? b.alertGroups : [];
+  if (raw.some(g => !GUID.test(String(g?.id || '')))) return { error: 'Choose the groups from the list.' };
+  const groups = [...new Map(raw.map(g => [String(g.id).toLowerCase(), { id: String(g.id).toLowerCase(), name: String(g.name || '').trim().slice(0, 200) }])).values()];
+  if (groups.length > MAX_ALERT_GROUPS) return { error: `Add at most ${MAX_ALERT_GROUPS} groups.` };
+  return { value: { alert, alertAdmins: b.alertAdmins !== false, alertEmails: emails.join(','), alertGroups: groups } };
 }
 // Which changes are worth an email under this setting.
 export const alertable = (changes, alert) => alert === 'off' ? [] : alert === 'deletions' ? changes.filter(c => c.kind === 'deleted') : changes;

@@ -71,7 +71,7 @@ test('restore bodies: settings catalog, compliance actions, scripts, apps and ad
 test('keys, settings, alerts, audit actors and skipped items', () => {
   const k1 = snapshotKey('2026-12-05T00:00:00Z'), k2 = snapshotKey('2026-12-06T00:00:00Z');
   assert.ok(k2 < k1, 'newer snapshots sort first'); assert.equal(snapshotTime(k1), '2026-12-05T00:00:00.000Z');
-  assert.deepEqual(cleanSettings({ alert: 'deletions', alertEmails: 'A@x.com; b@y.org' }).value, { alert: 'deletions', alertAdmins: true, alertEmails: 'a@x.com,b@y.org' });
+  assert.deepEqual(cleanSettings({ alert: 'deletions', alertEmails: 'A@x.com; b@y.org' }).value, { alert: 'deletions', alertAdmins: true, alertEmails: 'a@x.com,b@y.org', alertGroups: [] });
   assert.ok(cleanSettings({ alertEmails: 'nope' }).error);
   const ch = [{ kind: 'deleted' }, { kind: 'changed' }];
   assert.equal(alertable(ch, 'deletions').length, 1); assert.equal(alertable(ch, 'off').length, 0); assert.equal(alertable(ch, 'all').length, 2);
@@ -138,4 +138,12 @@ test('settings catalog paths and values read in words', async () => {
   assert.equal(r.label, 'defender › allowrealtimemonitoring');
   assert.equal(r.value('device_vendor_msft_policy_config_defender_allowrealtimemonitoring_1'), '1');
   assert.equal(readable('displayName').label, 'displayName');
+});
+
+test('alert settings take up to five Entra groups', () => {
+  const g = (i) => ({ id: `0000000${i}-1111-2222-3333-444444444444`, name: `Group ${i}` });
+  const v = cleanSettings({ alert: 'all', alertGroups: [g(1), { ...g(1), name: 'dup' }, g(2)] }).value;
+  assert.deepEqual(v.alertGroups, [{ id: g(1).id, name: 'dup' }, g(2)]);
+  assert.match(cleanSettings({ alertGroups: [{ id: 'nope' }] }).error, /from the list/);
+  assert.match(cleanSettings({ alertGroups: [1, 2, 3, 4, 5, 6].map(g) }).error, /at most 5/);
 });

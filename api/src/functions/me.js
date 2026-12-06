@@ -1,3 +1,5 @@
+import { isFreePlan, freeOverLimit } from '../lib/plans.js';
+import { registrationInfo } from '../lib/registration.js';
 import { app } from '@azure/functions';
 import { withUser } from '../lib/http.js';
 import { getTenant } from '../lib/store.js';
@@ -26,7 +28,8 @@ app.http('me', {
       accessStatus: user.tenantStatus || 'active', accessMessage: user.tenantMessage || '',
       platformAdmin: isPlatformAdmin(user),
       platformRole: platformRole(user),
-      plan: t && t.status === 'active' ? planStatus(t) : null,
+      plan: t && t.status === 'active' ? { ...planStatus(t), tier: t.tier || '', free: isFreePlan(t), overLimit: freeOverLimit(t) } : null,
+      registration: t ? null : await registrationInfo(),
       features: t ? featureMap(t) : null,
       tenant: t ? { tenantId: t.rowKey, name: t.name || '', status: t.status, activatedAt: t.activatedAt, lastSyncAt: t.lastSyncAt || null, lastSyncCount: t.lastSyncCount || 0, lastSyncError: t.lastSyncError || '',
         // For the Overview's getting-started guide.

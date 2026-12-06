@@ -16,6 +16,9 @@ export const LIMITS = {
   invite: { max: 50, windowSec: 3600, what: 'invitations' },
   partnerInvite: { max: 20, windowSec: 3600, what: 'partner invitations' },
   checkout: { max: 20, windowSec: 3600, what: 'checkout attempts' },
+  publicCheckoutIp: { max: 15, windowSec: 3600, what: 'checkout attempts from this network' },
+  checkoutLookupIp: { max: 120, windowSec: 3600, what: 'payment checks from this network' },
+  regInvite: { max: 60, windowSec: 3600, what: 'registration invitations' },
   contact: { max: 5, windowSec: 3600, what: 'enquiries from this network' },
   contactAll: { max: 300, windowSec: 86400, what: 'enquiries today' },
   enrollIp: { max: 600, windowSec: 3600, what: 'device enrolments from this network' }

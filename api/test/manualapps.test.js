@@ -67,5 +67,5 @@ test('wiring: daily timer, platform roles, starter and device apps are ignored r
   const f = readFileSync(new URL('../src/functions/manualapps.js', import.meta.url), 'utf8');
   assert.match(f, /app\.timer\('manualAppsRefresh', \{ schedule: '0 10 4 \* \* \*'/);
   assert.match(f, /canEdit\(user\)/); assert.match(f, /e\.origin !== 'admin'/);
-  assert.match(readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8'), /'ManualApps'\]/);
+  assert.match(readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8'), /'ManualApps'[,\]]/);
 });

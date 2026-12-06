@@ -1,5 +1,6 @@
 import { app } from '@azure/functions';
 import { readFile } from 'node:fs/promises';
+import { isFreePlan, FREE_NOT_INCLUDED } from '../lib/plans.js';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
 import { getTenant, saveTenant, getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { graph } from '../lib/graph.js';
@@ -225,6 +226,7 @@ app.http('agentPublish', { methods: ['POST'], authLevel: 'anonymous', route: 'ag
     const t = await activeTenant(user.tenantId);
     if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to deploy the agent.');
     if (!anyFeatureOn(t, 'apps', 'appControl')) throw new HttpError(403, featureMessage('apps'));
+    if (isFreePlan(t)) throw new HttpError(403, FREE_NOT_INCLUDED('The device agent'));
     const body = await readJson(req);
     const groups = await resolveGroups(user.tenantId, body.groups);
     const allDevices = body.allDevices === true;

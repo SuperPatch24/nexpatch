@@ -1,6 +1,7 @@
 // Apps > Browser extensions: force-install or allow Chrome and Edge extensions through an Intune Win32 app.
 import { app } from '@azure/functions';
 import { randomBytes } from 'node:crypto';
+import { isFreePlan, FREE_NOT_INCLUDED } from '../lib/plans.js';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getTenant, getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { graph } from '../lib/graph.js';
@@ -23,6 +24,7 @@ async function activeTenant(tid) {
 function canDeploy(t) {
   if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to deploy browser extensions.');
   if (!anyFeatureOn(t, 'apps', 'packaging')) throw new HttpError(403, featureMessage('packaging'));
+  if (isFreePlan(t)) throw new HttpError(403, FREE_NOT_INCLUDED('Browser extensions'));
 }
 const shape = r => ({ id: r.rowKey, name: r.name, mode: r.mode, targets: parse(r.targets, []), revision: Number(r.revision) || 1,
   appId: r.appId || '', appName: appName(r), groups: parse(r.groups, []), allDevices: r.allDevices === true, status: r.status || 'deployed',

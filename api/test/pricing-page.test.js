@@ -11,24 +11,30 @@ const PLANS = JSON.parse(/const PLANS=\/\*plans\*\/(.*?)\/\*end\*\//s.exec(html)
 test('page plan table equals the API plan table', () => {
   assert.equal(PLANS.trialDays, TRIAL_DAYS); assert.equal(PLANS.annualDiscount, ANNUAL_DISCOUNT); assert.equal(PLANS.appControlPerDevice, APP_CONTROL_PER_DEVICE);
   assert.equal(PLANS.packagingPerMonth, undefined, 'App packaging has no list price');
-  for (const k of ['starter', 'pro', 'proplus']) assert.deepEqual(PLANS.tiers[k], TIERS[k], k);
-  assert.deepEqual(Object.keys(PLANS.tiers), ['starter', 'pro', 'proplus']);
+  for (const k of ['free', 'starter', 'pro', 'proplus']) assert.deepEqual(PLANS.tiers[k], TIERS[k], k);
+  assert.deepEqual(Object.keys(PLANS.tiers), ['free', 'starter', 'pro', 'proplus']);
 });
 test('page estimator gives the same totals as the API estimator', () => {
   const src = /function planEstimate[\s\S]*?\n(?=function renderPlanCards)/.exec(html)[0];
   const planEstimate = new Function('PLANS', 'r2', `${src}; return planEstimate;`)(PLANS, n => Math.round(n * 100) / 100);
-  for (const tier of ['starter', 'pro', 'proplus']) for (const devices of [1, 25, 100, 150, 500, 600]) for (const billing of ['monthly', 'annual']) for (const ac of [false, true]) {
+  for (const tier of ['free', 'starter', 'pro', 'proplus']) for (const devices of [1, 25, 100, 150, 300, 500, 600]) for (const billing of ['monthly', 'annual']) for (const ac of [false, true]) {
     const a = estimate({ tier, devices, billing, appControl: ac });
     if (a.error) continue;
     const p = planEstimate(tier, devices, billing, ac);
     assert.equal(p.total, a.monthly, `${tier} ${devices} ${billing} ${ac}`);
     for (const m of [1, 2, 3, 4, 5, 6, 7]) {
       const services = { patching: !!(m & 1), packaging: !!(m & 2), appControl: !!(m & 4) };
-      assert.equal(planEstimate(tier, devices, billing, services).total, estimate({ tier, devices, billing, services }).monthly, `${tier} ${devices} ${billing} ${m}`);
+      const e = estimate({ tier, devices, billing, services }); if (e.error) continue;
+      assert.equal(planEstimate(tier, devices, billing, services).total, e.monthly, `${tier} ${devices} ${billing} ${m}`);
     }
   }
 });
 test('the page offers the 15-day trial and no longer shows the old plans or the 30-day trial', () => {
   assert.ok(html.includes('Try it free for 15 days'));
   assert.ok(!/Starter<\/p><h3[^>]*>\$49/.test(html) && !html.includes('Restart 30-day trial'));
+});
+test('the page offers the Free plan, card checkout and registration links', () => {
+  assert.ok(html.includes('data-start-free') && html.includes('/public/checkout') && html.includes('/public/registration'));
+  assert.ok(/#register=/.test(html) && /#registered=/.test(html), 'registration and payment-return links are handled');
+  assert.ok(html.includes("err.code=out.code"), 'API errors keep their code');
 });

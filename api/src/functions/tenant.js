@@ -1,11 +1,13 @@
 import { app } from '@azure/functions';
 import { withUser, HttpError } from '../lib/http.js';
 import { graph } from '../lib/graph.js';
-import { getTenant, saveTenant, listMemberRows, saveMemberRow, memberKey, audit } from '../lib/store.js';
+import { getTenant, saveTenant, listMemberRows, saveMemberRow, memberKey, audit, getRow, putRow } from '../lib/store.js';
 import { isEntraAdmin } from '../lib/access.js';
 import { trialFields } from '../lib/plan.js';
 import { isTier, normalizeServices, hasAnyService, servicesString } from '../lib/plans.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
+import { REG_TABLE, regHash, looksLikeReg, inviteProblem, registrationDecision, registrationMode, isRegistered } from '../lib/registration.js';
+import { linkCheckoutSubscription } from './billing.js';
 
 // POST /api/tenant/activate – called after an administrator approves NexpatchOnline.
 // Allowed for Entra Global/Intune administrators, existing owners, or the very first activation of an organization.
@@ -28,8 +30,24 @@ app.http('tenantActivate', {
       throw new HttpError(403, 'Only an owner or an Entra administrator can connect this organization.');
     }
 
+    // New organizations need a registration link (from a card payment or a platform admin), or choose Free.
+    let invite = null, inviteError = '';
+    if (!isRegistered(existing) && body?.registration) {
+      if (!looksLikeReg(body.registration)) inviteError = 'That registration link isn’t valid. Ask NexpatchOnline for a new one.';
+      else { invite = await getRow(REG_TABLE, 'inv', regHash(body.registration)); inviteError = inviteProblem(invite, { email: user.email }); }
+    }
+    const decision = registrationDecision({ existing, mode: await registrationMode(), invite, inviteError, wantsFree: body?.plan === 'free' });
+    if (!decision.allowed) throw new HttpError(403, decision.message, decision.code || 'REGISTRATION_INVALID');
+
     await graph(tid, '/beta/deviceManagement/detectedApps?$top=1'); // proves the approval works
-    const t = await saveTenant(tid, { status: 'active', activatedAt: new Date().toISOString(), activatedBy: user.email || user.userId, ...trialFields(existing), ...(existing?.interestTier ? {} : interest) });
+    const planFields = decision.fields || trialFields(existing);
+    const t = await saveTenant(tid, { status: 'active', activatedAt: new Date().toISOString(), activatedBy: user.email || user.userId, ...planFields, ...(existing?.interestTier ? {} : interest),
+      ...(decision.invite ? { registeredWith: decision.invite.kind, registeredAt: new Date().toISOString() } : {}) });
+    if (decision.invite) {
+      await putRow(REG_TABLE, 'inv', decision.invite.rowKey, { usedAt: new Date().toISOString(), usedBy: tid, usedByEmail: user.email || '' });
+      await audit(tid, user.email || user.userId, 'registered', `With an invitation (${decision.invite.kind}${decision.invite.tier ? ', ' + decision.invite.tier : ''})`);
+      if (decision.invite.kind === 'checkout') await linkCheckoutSubscription(tid, decision.invite).catch(e => _ctx.warn?.(`Linking the subscription failed: ${e.message}`));
+    } else if (!isRegistered(existing) && body?.plan === 'free') await audit(tid, user.email || user.userId, 'registered', 'On the Free plan');
 
     // The person who connects the organization becomes its first owner.
     if (!members.some(m => m.kind === 'member' && m.role === 'owner')) {

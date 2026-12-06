@@ -99,7 +99,7 @@ test('nothing is added in one run beyond the cap, and the rest is reported', asy
 test('plan change requests: allowed plans, device fit, annual only where offered', () => {
   assert.ok(validatePlanRequest({ tier: 'nope' }).error);
   assert.match(validatePlanRequest({ tier: 'starter', billing: 'annual' }).error, /monthly only/);
-  assert.match(validatePlanRequest({ tier: 'starter' }, { devices: 80 }).error, /larger plan/);
+  assert.match(validatePlanRequest({ tier: 'starter' }, { devices: 180 }).error, /larger plan/);
   assert.ok(validatePlanRequest({ tier: 'pro', billing: 'annual', appControl: true }, { devices: 80 }).request);
   assert.match(validatePlanRequest({ tier: 'pro' }, { devices: 5, current: { plan: 'active', tier: 'pro', billing: 'monthly' } }).error, /already/);
   assert.ok(validatePlanRequest({ tier: 'enterprise' }, { devices: 9999 }).request);

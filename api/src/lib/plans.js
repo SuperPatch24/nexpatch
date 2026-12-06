@@ -30,12 +30,32 @@ export const hasAnyService = s => SERVICE_KEYS.some(k => s?.[k]);
 // The feature switches a set of services means (the operator can still change them in the Admin Center).
 export const serviceFeatureFields = s => Object.fromEntries(SERVICE_KEYS.map(k => ['feat_' + SERVICES[k].feature, s[k] ? 'on' : 'off']));
 
+// Plans by number of computers. Free: up to 25 computers, Patching only (no packaging, App Control, Automation,
+// browser extensions, custom apps, device agent or IT partner access), open to anyone without an invitation.
 export const TIERS = {
-  starter:    { label: 'Starter',  flat: 19,  perDevice: 0,   maxDevices: 25,   annual: false, customApps: 2,  packageRequests: 2 },
-  pro:        { label: 'Pro',      flat: 49,  perDevice: 1.0, maxDevices: 150,  annual: true,  customApps: 10, packageRequests: 10 },
-  proplus:    { label: 'Pro Plus', flat: 129, perDevice: 1.0, maxDevices: 500, annual: true,  customApps: 40, packageRequests: 40 },
-  enterprise: { label: 'Enterprise', custom: true }
+  free:       { label: 'Free',     flat: 0,   perDevice: 0,    minDevices: 0,   maxDevices: 25,  annual: false, customApps: 0,  packageRequests: 0, free: true },
+  starter:    { label: 'Starter',  flat: 49,  perDevice: 0,    minDevices: 26,  maxDevices: 100, annual: false, customApps: 2,  packageRequests: 2 },
+  pro:        { label: 'Pro',      flat: 49,  perDevice: 0.75, minDevices: 101, maxDevices: 300, annual: true,  customApps: 10, packageRequests: 10 },
+  proplus:    { label: 'Pro Plus', flat: 129, perDevice: 0.60, minDevices: 301, maxDevices: 500, annual: true,  customApps: 40, packageRequests: 40 },
+  enterprise: { label: 'Enterprise', custom: true, minDevices: 501 }
 };
+export const FREE_GRACE_DAYS = 14;
+// The plan for a number of computers.
+export const tierFor = devices => { const n = Math.max(0, Math.floor(Number(devices) || 0)); return ['free', 'starter', 'pro', 'proplus'].find(k => n <= TIERS[k].maxDevices) || 'enterprise'; };
+export const isFreePlan = t => (t?.plan === 'active' || !t?.plan) && t?.tier === 'free';
+export const FREE_NOT_INCLUDED = what => `${what} isn’t included in the Free plan. Choose Starter or a larger plan under Organization → Billing.`;
+// What a company on Free gets: Patching only.
+export const FREE_FIELDS = { plan: 'active', tier: 'free', billing: 'monthly', services: 'patching', appControl: false,
+  feat_apps: 'on', feat_packaging: 'off', feat_appControl: 'off', feat_automation: 'off', feat_deviceReports: 'off' };
+// Free covers 25 computers; over that there is a grace period, then new publishes pause until the company upgrades.
+export function freeOverLimit(t, now = Date.now()) {
+  if (!isFreePlan(t)) return null;
+  const n = Number(t.deviceEstimate) || 0;
+  if (n <= TIERS.free.maxDevices) return null;
+  const since = t.overLimitSince ? Date.parse(t.overLimitSince) : now;
+  const ends = since + FREE_GRACE_DAYS * 864e5;
+  return { devices: n, since: new Date(since).toISOString(), graceEndsAt: new Date(ends).toISOString(), blocked: now >= ends, suggest: tierFor(n) };
+}
 export const isTier = t => Object.prototype.hasOwnProperty.call(TIERS, t);
 
 const r2 = n => Math.round(n * 100) / 100;
@@ -47,6 +67,7 @@ export function estimate({ tier, devices = 0, billing = 'monthly', appControl = 
   const t = TIERS[tier];
   if (t.custom) return { contact: true };
   const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
+  if (t.free && (sv.packaging || sv.appControl)) return { error: 'Free includes Patching only. Choose Starter or a larger plan for App packaging or App Control.' };
   const n = Math.max(0, Math.floor(Number(devices) || 0));
   const annual = billing === 'annual';
   if (annual && !t.annual) return { error: `${t.label} is billed monthly only.` };
@@ -54,7 +75,7 @@ export function estimate({ tier, devices = 0, billing = 'monthly', appControl = 
   const usage = sv.patching ? r2(t.perDevice * n) : 0, appc = sv.appControl ? r2(APP_CONTROL_PER_DEVICE * n) : 0;
   const monthly = r2(platform + usage + appc);   // App packaging is quoted separately
   return { tier, devices: n, billing: annual ? 'annual' : 'monthly', services: sv, platform, usage, packaging: null, packagingQuoted: sv.packaging, appControl: appc, monthly, overLimit: n > t.maxDevices,
-    suggest: n > t.maxDevices ? (['starter', 'pro', 'proplus'].find(k => TIERS[k].maxDevices >= n) || 'enterprise') : null,
+    suggest: n > t.maxDevices ? tierFor(n) : null,
     annualLicenseTotal: annual ? r2(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : null };
 }
 
@@ -101,6 +122,7 @@ export function validatePlanRequest(b = {}, { devices = 0, current = {} } = {}) 
   if (!t.custom && devices > t.maxDevices) return { error: `You have about ${devices.toLocaleString()} devices and ${t.label} covers up to ${t.maxDevices.toLocaleString()}. Choose a larger plan.` };
   const services = b.services && typeof b.services === 'object' ? normalizeServices(b.services) : { patching: true, packaging: false, appControl: b.appControl === true };
   if (!hasAnyService(services)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
+  if (t.free && (services.packaging || services.appControl || !services.patching)) return { error: 'Free includes Patching only.' };
   const now = servicesOf(current);
   const same = current.plan === 'active' && current.tier === tier && (current.billing || 'monthly') === billing && SERVICE_KEYS.every(k => now[k] === services[k]);
   if (same) return { error: 'That is already your plan.' };

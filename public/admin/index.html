@@ -122,7 +122,7 @@ th{white-space:nowrap}
 <label id="rgTrialWrap">Trial length (days)<input id="rgTrialDays" type="number" min="1" max="90" value="15"></label>
 <label class="rg-paid">Plan<select id="rgTier"></select></label>
 <label class="rg-paid">Billing<select id="rgBilling"><option value="monthly">Monthly</option><option value="annual">Annual</option></select></label>
-<fieldset class="rg-paid" style="border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:10px 0"><legend class="muted" style="font-size:13px">Services</legend><div class="checks"><label><input type="checkbox" id="rgPatch" checked>Patching</label><label><input type="checkbox" id="rgAC">App Control</label><label><input type="checkbox" id="rgPkg">App packaging</label></div></fieldset>
+<fieldset class="rg-paid" style="border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:10px 0"><legend class="muted" style="font-size:13px">Services</legend><div class="checks"><label><input type="checkbox" id="rgPatch" checked>Patching</label><label><input type="checkbox" id="rgAC">App Control</label><label><input type="checkbox" id="rgPkg">App packaging</label><label><input type="checkbox" id="rgBk">Configuration backup</label></div></fieldset>
 <label class="rg-paid">Agreed price (for your records)<input id="rgPrice" maxlength="200" placeholder="$310 / month, invoiced yearly"></label>
 <label>Link expires after (days)<input id="rgExpires" type="number" min="1" max="60" value="14"></label>
 <label>Note (optional)<input id="rgNote" maxlength="300" placeholder="Quote Q-1042"></label>
@@ -176,7 +176,7 @@ th{white-space:nowrap}
 <div class="rowbtns" style="margin-top:16px"><button type="button" class="secondary" id="orgCancel">Cancel</button><button type="submit">Save settings</button></div><p class="muted" id="orgDlgMsg"></p></form></dialog></section>
 <section id="tab-access" class="panel hidden"><div class="top"><div><h2>Company access</h2><p class="muted">Grant or revoke what each company can use. Turning a product off takes effect within about 30 seconds: its pages, actions and background jobs stop for that company, and nothing is deleted. Turn it back on to restore everything. To stop a company entirely, use Revoke on the Organizations tab.</p></div><button class="secondary" id="refreshAccess">Refresh</button></div>
 <div class="rowbtns" style="margin:12px 0"><label style="margin:0">Search <input id="accSearch" placeholder="Name or tenant ID"></label></div>
-<div class="scroll"><table id="accTable"><thead><tr><th>Organization</th><th>Patching</th><th>App packaging</th><th>App Control</th><th>Automation</th><th>Device reports</th><th>Nightly sync</th><th></th></tr></thead><tbody id="accBody"><tr><td colspan="8">Open this tab to load organizations.</td></tr></tbody></table></div>
+<div class="scroll"><table id="accTable"><thead><tr><th>Organization</th><th>Patching</th><th>App packaging</th><th>App Control</th><th>Automation</th><th>Device reports</th><th>Config backup</th><th>Nightly sync</th><th></th></tr></thead><tbody id="accBody"><tr><td colspan="9">Open this tab to load organizations.</td></tr></tbody></table></div>
 <p class="muted" id="accMsg" role="status" style="margin-top:10px"></p>
 <p class="muted">Granting here controls what NexpatchOnline lets the company do. The company must still approve the matching Microsoft permissions itself (Patching, App Control and Automation are approved separately on its Connect page). <b>Check permissions</b> shows what Microsoft has actually approved for that company. <b>Plan services</b> are what the company pays for (Patching, App packaging, App Control). Activating or buying a plan switches those three on or off to match; you can still change any of them here afterwards, and a renewal leaves your changes alone. Browser extensions work with Patching or App packaging; the device agent with Patching or App Control.</p></section>
 <section id="tab-backups" class="panel hidden"><div class="top"><div><h2>Backups</h2><p class="muted">Every table is exported to blob storage once a day (from about 00:10 UTC), kept for a set number of days. Restore with <code>api/scripts/restore-tables.mjs</code>; see <code>docs/BACKUPS.md</code>.</p></div><div><button type="button" id="bkRun">Back up now</button></div></div>
@@ -395,8 +395,8 @@ $('#refreshCommunications').onclick=loadCommunications;
 $('#refreshRequests').onclick=loadRequests;$('#refreshCatalog').onclick=loadCatalog;$('#refreshReports').onclick=loadReports;
 
 /* ---------- Organizations: subscriptions, revoking access, per-organization settings ---------- */
-let ORGS=[];const FEATURE_NAMES={apps:'Patching',packaging:'App packaging',appControl:'App Control',automation:'Automation',deviceReports:'Device reports',nightlySync:'Nightly inventory sync'};
-const SERVICE_NAMES={patching:'Patching',packaging:'App packaging',appControl:'App Control'};
+let ORGS=[];const FEATURE_NAMES={apps:'Patching',packaging:'App packaging',appControl:'App Control',automation:'Automation',deviceReports:'Device reports',nightlySync:'Nightly inventory sync',configBackup:'Configuration backup'};
+const SERVICE_NAMES={patching:'Patching',packaging:'App packaging',appControl:'App Control',backup:'Configuration backup'};
 const servicesText=s=>s?Object.keys(SERVICE_NAMES).filter(k=>s[k]).map(k=>SERVICE_NAMES[k]).join(', ')||'none':'';
 const orgName=o=>o.label||o.tenantId;
 function planText(o){const p=o.plan||{};const bits=[];if(p.plan==='active')bits.push('Paid'+(o.tier?' · '+o.tier:'')+(o.billing?' · '+o.billing:''));else if(p.plan==='trial')bits.push(p.active?'Trial · '+(p.daysLeft??'?')+' days left':'Trial ended');else if(p.plan==='expired')bits.push('Expired');else bits.push(p.plan||'Unknown');return bits.join('')+(o.paidUntil?'<span class="sub">Paid until '+esc(o.paidUntil)+'</span>':'');}
@@ -433,12 +433,12 @@ function openOrgDlg(id){const o=ORGS.find(x=>x.tenantId===id);if(!o)return;ORG_E
   $('#orgFeatures').innerHTML=Object.keys(FEATURE_NAMES).map(k=>'<label><input type="checkbox" data-feat="'+k+'"'+((o.features||{})[k]!==false?' checked':'')+'>'+FEATURE_NAMES[k]+'</label>').join('');
   $('#orgDlg').showModal();}
 $('#orgCancel').onclick=()=>$('#orgDlg').close();
-$('#orgForm').addEventListener('submit',async e=>{e.preventDefault();const features={};$$('#orgFeatures [data-feat]').forEach(c=>features[c.dataset.feat]=c.checked);
+$('#orgForm').addEventListener('submit',async e=>{e.preventDefault();const features={};const was=(ORGS.find(x=>x.tenantId===ORG_EDIT)||{}).features||{};$$('#orgFeatures [data-feat]').forEach(c=>{if((was[c.dataset.feat]!==false)!==c.checked)features[c.dataset.feat]=c.checked});
   try{await api('/platform/tenants/'+encodeURIComponent(ORG_EDIT)+'/settings','PUT',{label:$('#orgLabel').value,billingContact:$('#orgBilling').value,paidUntil:$('#orgPaidUntil').value,allowedDomains:$('#orgDomains').value,limitDevices:$('#orgLimDevices').value,limitCustomApps:$('#orgLimApps').value,limitPackageRequests:$('#orgLimReqs').value,features,sessionMaxHours:$('#orgSessHours').value,sessionIdleMinutes:$('#orgSessIdle').value,mfaMode:$('#orgMfa').value});
     $('#orgDlg').close();$('#orgMsg').textContent='Settings saved.';await loadOrgs();}catch(err){$('#orgDlgMsg').textContent=err.message;}});
 
 /* ---------- Company access: grant or revoke products per organization ---------- */
-const ACC_COLS=['apps','packaging','appControl','automation','deviceReports','nightlySync'];
+const ACC_COLS=['apps','packaging','appControl','automation','deviceReports','configBackup','nightlySync'];
 async function loadAccess(){$('#accMsg').textContent='Loading\u2026';try{await loadOrgs();renderAccess();$('#accMsg').textContent=''}catch(e){$('#accMsg').textContent=e.message}}
 function renderAccess(){const q=($('#accSearch').value||'').trim().toLowerCase();
   const rows=ORGS.filter(o=>!q||(orgName(o)+' '+o.tenantId).toLowerCase().includes(q));
@@ -516,7 +516,7 @@ function rgShow(r,what){ const o=$('#rgOut'); o.hidden=false;
 $('#rgForm').addEventListener('submit',async e=>{ e.preventDefault(); const btn=$('#rgCreate'); btn.disabled=true; $('#rgMsg').textContent='';
   const k=$('#rgKind').value, body={company:$('#rgCompany').value.trim(),email:$('#rgEmail').value.trim(),kind:k,expiresDays:+$('#rgExpires').value||14,lockDomain:$('#rgLock').checked,note:$('#rgNote').value.trim()};
   if(k==='trial') body.trialDays=+$('#rgTrialDays').value||15;
-  if(k==='paid') Object.assign(body,{tier:$('#rgTier').value,billing:$('#rgBilling').value,priceNote:$('#rgPrice').value.trim(),services:{patching:$('#rgPatch').checked,appControl:$('#rgAC').checked,packaging:$('#rgPkg').checked}});
+  if(k==='paid') Object.assign(body,{tier:$('#rgTier').value,billing:$('#rgBilling').value,priceNote:$('#rgPrice').value.trim(),services:{patching:$('#rgPatch').checked,appControl:$('#rgAC').checked,packaging:$('#rgPkg').checked,backup:$('#rgBk').checked}});
   try{ const r=await api('/platform/registrations','POST',body); rgShow(r,'Invitation created'); e.target.reset(); rgSync(); await loadInvitations(); }
   catch(x){ $('#rgMsg').textContent=x.message; } finally{ btn.disabled=false; } });
 $('#rgBody').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;

@@ -11,6 +11,7 @@ Platform license (monthly or annual) + the services the company picks, in any co
 - **Patching**: the per-device price below.
 - **App packaging** and a **dedicated packaging engineer**: priced on request (contact us for a quote).
 - **App Control**: $0.15 per device per month (not on Free).
+- **Configuration backup**: $0.10 per device per month (proposed; not on Free, included in the trial). Nightly Intune backup, change alerts and one-click restore.
 
 | Plan | Platform license | Per device / month | Computers | Custom app builds / month | App package requests / month | Annual license |
 |---|---:|---:|---:|---:|---:|---:|

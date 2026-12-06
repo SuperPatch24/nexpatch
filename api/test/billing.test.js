@@ -136,15 +136,15 @@ test('wiring: the organization page reports billing, and the company page and Ad
 });
 
 test('services: any mix of Patching, App packaging and App Control, at least one', () => {
-  assert.deepEqual(normalizeServices('packaging,appControl'), { patching: false, packaging: true, appControl: true });
-  assert.deepEqual(normalizeServices({ patching: true, packaging: 'yes' }), { patching: true, packaging: false, appControl: false });
-  assert.deepEqual(servicesOf({ appControl: true }), { patching: true, packaging: false, appControl: true }, 'older plans: Patching plus App Control if bought');
+  assert.deepEqual(normalizeServices('packaging,appControl'), { patching: false, packaging: true, appControl: true, backup: false });
+  assert.deepEqual(normalizeServices({ patching: true, packaging: 'yes' }), { patching: true, packaging: false, appControl: false, backup: false });
+  assert.deepEqual(servicesOf({ appControl: true }), { patching: true, packaging: false, appControl: true, backup: false }, 'older plans: Patching plus App Control if bought');
   assert.match(validatePlanRequest({ tier: 'pro', services: {} }).error, /at least one service/);
   const r = validatePlanRequest({ tier: 'pro', services: { packaging: true } }).request;
-  assert.deepEqual(r.services, { patching: false, packaging: true, appControl: false });
+  assert.deepEqual(r.services, { patching: false, packaging: true, appControl: false, backup: false });
   assert.match(validatePlanRequest({ tier: 'pro', services: { packaging: true } }, { current: { plan: 'active', tier: 'pro', billing: 'monthly', services: 'packaging' } }).error, /already/);
   assert.ok(validatePlanRequest({ tier: 'pro', services: { packaging: true, patching: true } }, { current: { plan: 'active', tier: 'pro', billing: 'monthly', services: 'packaging' } }).request);
-  assert.deepEqual(serviceFeatureFields({ patching: false, packaging: true, appControl: false }), { feat_apps: 'off', feat_packaging: 'on', feat_appControl: 'off' });
+  assert.deepEqual(serviceFeatureFields({ patching: false, packaging: true, appControl: false }), { feat_apps: 'off', feat_packaging: 'on', feat_appControl: 'off', feat_configBackup: 'off' });
 });
 
 test('services: price lines and estimate follow the chosen services; App packaging is priced on request', () => {
@@ -181,4 +181,14 @@ test('test-mode IDs are ignored once live payments are on, and other-mode events
   assert.equal(planFromSubscription({ id: 'sub_9', livemode: true, status: 'active', metadata: {} }).stripeLivemode, true);
   assert.equal(eventInCurrentMode({ livemode: false }, liveEnv), false); assert.equal(eventInCurrentMode({ livemode: true }, liveEnv), true);
   assert.equal(eventInCurrentMode({ livemode: false }, testEnv), true);
+});
+
+test('Configuration backup is a per-device add-on, not on Free', async () => {
+  const { estimate, CONFIG_BACKUP_PER_DEVICE } = await import('../src/lib/plans.js');
+  const { subscriptionLines } = await import('../src/lib/billing.js');
+  const e = estimate({ tier: 'pro', devices: 200, services: { patching: true, backup: true } });
+  assert.equal(e.backup, 200 * CONFIG_BACKUP_PER_DEVICE); assert.equal(e.monthly, 49 + 150 + 20);
+  assert.match(estimate({ tier: 'free', devices: 10, services: { patching: true, backup: true } }).error, /Configuration backup/);
+  const l = subscriptionLines({ tier: 'starter', devices: 80, services: { backup: true } });
+  assert.deepEqual(l.lines.map(x => [x.price_data.product_data.metadata.kind, x.price_data.unit_amount, x.quantity]), [['license', 4900, 1], ['configbackup', 10, 80]]);
 });

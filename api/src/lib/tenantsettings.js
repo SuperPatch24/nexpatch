@@ -8,11 +8,12 @@ export const FEATURES = {
   appControl: 'App Control',
   nightlySync: 'Nightly inventory sync',
   deviceReports: 'Device reports',
-  automation: 'Automation'
+  automation: 'Automation',
+  configBackup: 'Configuration backup'
 };
 
 // Which keys are whole products a company is granted (the rest are functions inside them), in the order the Admin Center shows them.
-export const PRODUCT_FEATURES = ['apps', 'packaging', 'appControl', 'automation', 'deviceReports'];
+export const PRODUCT_FEATURES = ['apps', 'packaging', 'appControl', 'automation', 'deviceReports', 'configBackup'];
 export const featureMap = t => Object.fromEntries(Object.keys(FEATURES).map(k => [k, featureOn(t, k)]));
 // Turns a { key: true|false } request into stored fields. Only keys that are named change; unknown keys are ignored.
 export function featureFields(requested = {}) {

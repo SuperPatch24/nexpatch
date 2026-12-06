@@ -1,7 +1,7 @@
 // Stripe billing: pure helpers (no network, no storage) so every decision can be tested.
 // The calls to Stripe themselves are in functions/billing.js, using plain HTTPS (no SDK needed).
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, PACKAGING_QUOTE_MESSAGE, estimate, isTier, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from './plans.js';
+import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, CONFIG_BACKUP_PER_DEVICE, PACKAGING_QUOTE_MESSAGE, estimate, isTier, normalizeServices, servicesString, hasAnyService, serviceFeatureFields } from './plans.js';
 
 export const STRIPE_API_VERSION = '2024-06-20';
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -33,8 +33,8 @@ const cents = n => Math.round(n * 100);
 // yearly price on one subscription. Annual: the platform license is discounted (as on the pricing page) and the
 // per-device prices are charged for 12 months at once.
 export function subscriptionLines({ tier, billing = 'monthly', appControl = false, services, devices = 0 } = {}) {
-  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true };
-  if (!hasAnyService(sv)) return { error: 'Choose at least one service: Patching, App packaging or App Control.' };
+  const sv = services ? normalizeServices(services) : { patching: true, packaging: false, appControl: appControl === true, backup: false };
+  if (!hasAnyService(sv)) return { error: 'Choose at least one service: Patching, App packaging, App Control or Configuration backup.' };
   if (!isTier(tier) || TIERS[tier].custom) return { error: 'This plan is by quote. Contact NexpatchOnline sales.' };
   if (TIERS[tier].free) return { error: 'The Free plan needs no payment.' };
   if (sv.packaging) return { error: PACKAGING_QUOTE_MESSAGE };
@@ -48,6 +48,7 @@ export function subscriptionLines({ tier, billing = 'monthly', appControl = fals
   const lines = [line('license', `NexpatchOnline ${t.label} platform license (${annual ? 'annual' : 'monthly'})`, annual ? cents(t.flat * 12 * (1 - ANNUAL_DISCOUNT)) : cents(t.flat), 1)];
   if (sv.patching && t.perDevice > 0) lines.push(line('devices', `NexpatchOnline Patching, per device (${annual ? 'per year' : 'per month'})`, cents(t.perDevice * mult), n));
   if (sv.appControl) lines.push(line('appcontrol', `NexpatchOnline App Control, per device (${annual ? 'per year' : 'per month'})`, cents(APP_CONTROL_PER_DEVICE * mult), n));
+  if (sv.backup) lines.push(line('configbackup', `NexpatchOnline Configuration backup, per device (${annual ? 'per year' : 'per month'})`, cents(CONFIG_BACKUP_PER_DEVICE * mult), n));
   return { lines, interval, devices: n, services: sv };
 }
 

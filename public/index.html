@@ -481,6 +481,11 @@ body[data-free] .nav a[data-view=config-backup]{display:none!important}
 .cb-json{max-height:340px;overflow:auto;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.78rem;white-space:pre-wrap;word-break:break-word}
 .cb-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .cb-filter select,.cb-filter input{width:auto}
+.cb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cb-chips:empty{display:none}
+.cb-chip{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:.86rem}
+.cb-chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1;padding:2px 6px;border-radius:999px}.cb-chip button:hover{background:var(--line)}
+.cb-hits{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.12);max-height:260px;overflow:auto}
+.cb-hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer;font:inherit}.cb-hits button:hover,.cb-hits button:focus{background:var(--sunk)}.cb-hits small{display:block;color:var(--muted)}
 @media (max-width:640px){.cb-row{grid-template-columns:1fr}.cb-acts{justify-content:flex-start}}
 .reg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 16px}
 .reg-choice{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
@@ -1965,9 +1970,14 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <form class="panel" id="cbAlertForm" style="max-width:640px">
             <label class="field"><span>Email me about</span><select id="cbAlert"><option value="all">Every change (added, changed and deleted items)</option><option value="deletions">Deleted items only</option><option value="off">Nothing (I’ll check this page)</option></select></label>
             <label class="check" style="margin:12px 0"><input type="checkbox" id="cbAlertAdmins" checked><span><b>Owners and admins</b><small>Everyone with the Owner or Admin role in NexpatchOnline</small></span></label>
+            <div class="field"><span>Members of these groups</span>
+              <div id="cbGroupChips" class="cb-chips"></div>
+              <div style="position:relative"><input id="cbGroupSearch" style="width:100%" type="search" placeholder="Search Entra groups, for example IT Security" autocomplete="off" aria-label="Search Entra groups" aria-controls="cbGroupHits" aria-autocomplete="list">
+              <div id="cbGroupHits" class="cb-hits" role="listbox" hidden></div></div>
+              <small class="small">Everyone in the group gets the email, including members of nested groups. Up to 5 groups.</small></div>
             <label class="field"><span>Also send to</span><input id="cbAlertEmails" placeholder="security@contoso.com, it-team@contoso.com"></label>
             <p class="small" id="cbEmailNote"></p>
-            <div class="row" style="margin-top:12px"><button class="btn primary" type="submit">Save alerts</button><span class="small" id="cbAlertMsg" role="status"></span></div>
+            <div class="row" style="margin-top:12px"><button class="btn primary" type="submit">Save alerts</button><button class="btn" type="button" id="cbAlertTest">Send a test alert</button><span class="small" id="cbAlertMsg" role="status"></span></div>
           </form>
         </div>
       </div>
@@ -5053,9 +5063,9 @@ async function loadConfigBackup(){const note=$('#cbNote'),body=$('#cbBody');note
  if(d.last&&d.last.status==='failed') note.innerHTML='<div class="note">The last backup didn’t finish: '+esc(d.last.error||'Intune couldn’t be read')+'.</div>';
  else if(last&&last.partial) note.innerHTML='<div class="note">The last backup skipped some items: '+esc(Object.entries(last.errors).map(([k,v])=>(d.types[k]||k)+' ('+v+')').join('; '))+'.</div>';
  else if(!last) note.innerHTML='<div class="note info">The first backup runs tonight. '+(cbAdmin()?'You can also start it now.':'')+'</div>';
- const s=d.settings;$('#cbAlert').value=s.alert;$('#cbAlertAdmins').checked=s.alertAdmins!==false;$('#cbAlertEmails').value=(s.alertEmails||'').split(',').filter(Boolean).join(', ');
- $('#cbEmailNote').textContent=d.emailConfigured?'Alerts go out after each nightly backup that finds changes.':'Email sending isn’t set up on NexpatchOnline yet, so alerts can’t be emailed. Changes still show on this page.';
- $$('#cbAlertForm input,#cbAlertForm select,#cbAlertForm button').forEach(x=>x.disabled=!cbAdmin());
+ const s=d.settings;$('#cbAlert').value=s.alert;$('#cbAlertAdmins').checked=s.alertAdmins!==false;$('#cbAlertEmails').value=(s.alertEmails||'').split(',').filter(Boolean).join(', ');CB.groups=(s.alertGroups||[]).slice();renderCbGroups();
+ $('#cbEmailNote').textContent=(d.emailConfigured?'Alerts go out after each nightly backup that finds changes.':'Email sending isn’t set up on NexpatchOnline yet, so alerts can’t be emailed. Changes still show on this page.')+(d.alertError?' Last time some groups couldn’t be read: '+d.alertError:'');
+ $$('#cbAlertForm input,#cbAlertForm select,#cbAlertForm button').forEach(x=>x.disabled=!cbAdmin());$('#cbAlertTest').disabled=!cbAdmin()||!d.emailConfigured;
  renderCbSnaps();await loadCbChanges();cbTab(CB.tab)}
 async function loadCbChanges(){const el=$('#cbChanges');const days=Number($('#cbDays').value)||30;
  try{CB.changes=liveMode()?(await api('/config-backup/changes?days='+days)).changes:CB.data.changes.filter(c=>Date.now()-Date.parse(c.at)<=days*864e5)}catch(e){el.innerHTML='<div class="note">'+esc(e.message)+'</div>';return}
@@ -5118,7 +5128,20 @@ $('#cbRun').addEventListener('click',async()=>{const b=$('#cbRun'),m=$('#cbRunMs
  try{const r=await api('/config-backup/run','POST');m.textContent=r.first?'First backup saved: '+r.items+' items.':'Saved '+r.items+' items. '+(r.changes?r.changes+' change'+(r.changes===1?'':'s')+' since the last backup.':'No changes since the last backup.');await loadConfigBackup()}
  catch(e){m.textContent=e.message}finally{b.disabled=false}});
 $('#cbAlertForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#cbAlertMsg');if(!liveMode()){m.textContent='Sample data.';return}
- try{const r=await api('/config-backup/settings','PUT',{alert:$('#cbAlert').value,alertAdmins:$('#cbAlertAdmins').checked,alertEmails:$('#cbAlertEmails').value});CB.data.settings=r.settings;m.textContent='Saved.'}catch(x){m.textContent=x.message}});
+ try{const r=await api('/config-backup/settings','PUT',{alert:$('#cbAlert').value,alertAdmins:$('#cbAlertAdmins').checked,alertEmails:$('#cbAlertEmails').value,alertGroups:CB.groups});CB.data.settings=r.settings;m.textContent='Saved.'}catch(x){m.textContent=x.message}});
+function renderCbGroups(){const el=$('#cbGroupChips');el.innerHTML=(CB.groups||[]).map((g,i)=>'<span class="cb-chip">'+esc(g.name||g.id)+(cbAdmin()?'<button type="button" data-cb-ungroup="'+i+'" aria-label="Remove '+esc(g.name||'group')+'">×</button>':'')+'</span>').join('');$('#cbGroupSearch').disabled=!cbAdmin()||(CB.groups||[]).length>=5;$('#cbGroupSearch').placeholder=(CB.groups||[]).length>=5?'5 groups is the most':'Search Entra groups, for example IT Security'}
+let cbGT=0;$('#cbGroupSearch').addEventListener('input',()=>{clearTimeout(cbGT);const q=$('#cbGroupSearch').value.trim(),hits=$('#cbGroupHits');if(q.length<2){hits.hidden=true;return}
+ cbGT=setTimeout(async()=>{let list=[];try{list=liveMode()?(await api('/groups?search='+encodeURIComponent(q))).groups:[{id:'a1b2c3d4-0000-4000-8000-000000000001',name:'IT Security',kind:'Security'},{id:'a1b2c3d4-0000-4000-8000-000000000002',name:'IT Service Desk',kind:'Microsoft 365'}].filter(g=>g.name.toLowerCase().startsWith(q.toLowerCase()))}catch(e){hits.innerHTML='<p class="small" style="padding:10px 12px;margin:0">'+esc(e.message)+'</p>';hits.hidden=false;return}
+  const have=new Set(CB.groups.map(g=>g.id.toLowerCase()));list=list.filter(g=>!have.has(String(g.id).toLowerCase()));
+  hits.innerHTML=list.length?list.map(g=>'<button type="button" role="option" data-cb-addgroup="'+esc(g.id)+'" data-name="'+esc(g.name)+'">'+esc(g.name)+'<small>'+esc(g.kind||'')+'</small></button>').join(''):'<p class="small" style="padding:10px 12px;margin:0">No groups start with “'+esc(q)+'”.</p>';hits.hidden=false},250)});
+$('#cbAlertForm').addEventListener('click',e=>{const a=e.target.closest('[data-cb-addgroup]'),r=e.target.closest('[data-cb-ungroup]');
+ if(a){if(CB.groups.length<5)CB.groups.push({id:a.dataset.cbAddgroup,name:a.dataset.name});$('#cbGroupSearch').value='';$('#cbGroupHits').hidden=true;renderCbGroups();$('#cbAlertMsg').textContent='Save alerts to keep this change.';$('#cbGroupSearch').focus()}
+ if(r){CB.groups.splice(Number(r.dataset.cbUngroup),1);renderCbGroups();$('#cbAlertMsg').textContent='Save alerts to keep this change.'}});
+document.addEventListener('click',e=>{if(!e.target.closest('#cbGroupHits')&&e.target.id!=='cbGroupSearch'){const h=$('#cbGroupHits');if(h)h.hidden=true}});
+$('#cbGroupSearch').addEventListener('keydown',e=>{if(e.key==='Escape')$('#cbGroupHits').hidden=true;if(e.key==='ArrowDown'){const f=$('#cbGroupHits button');if(f){e.preventDefault();f.focus()}}});
+$('#cbAlertTest').addEventListener('click',async()=>{const m=$('#cbAlertMsg'),b=$('#cbAlertTest');if(!liveMode()){m.textContent='Sample data.';return}
+ const saved=JSON.stringify((CB.data.settings.alertGroups||[]).map(g=>g.id))===JSON.stringify(CB.groups.map(g=>g.id));if(!saved){m.textContent='Save alerts first, then send the test.';return}
+ b.disabled=true;m.textContent='Sending…';try{const r=await api('/config-backup/settings/test','POST');m.textContent='Test sent to '+r.sent+' '+(r.sent===1?'person':'people')+(r.capped?' (the first 100)':'')+'.'+(r.problems&&r.problems.length?' Couldn’t read: '+r.problems.join('; '):'')}catch(x){m.textContent=x.message}finally{b.disabled=false}});
 
 /* ---------- Notifications (outage / maintenance notices) ---------- */
 let NT={templates:[],severities:[],settings:{},applied:null,notices:[],last:0};

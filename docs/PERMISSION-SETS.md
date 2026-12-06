@@ -7,7 +7,7 @@ only some of them. So NexpatchOnline uses one app registration per permission se
 |---|---|---|---|
 | Apps and patching | Yes | `CLIENT_ID` (the existing app) | DeviceManagementApps.ReadWrite.All, DeviceManagementManagedDevices.Read.All, DeviceManagementConfiguration.Read.All, Group.Read.All |
 | App Control | Only with the App Control add-on | `CLIENT_ID_APPCONTROL` | DeviceManagementConfiguration.ReadWrite.All, ThreatHunting.Read.All, Group.Read.All |
-| Configuration backup | Only with the Configuration backup add-on (and in the trial) | `CLIENT_ID_CONFIGBACKUP` | DeviceManagementConfiguration.ReadWrite.All, DeviceManagementApps.ReadWrite.All, DeviceManagementScripts.ReadWrite.All, Group.Read.All |
+| Configuration backup | Only with the Configuration backup add-on (and in the trial) | `CLIENT_ID_CONFIGBACKUP` | DeviceManagementConfiguration.ReadWrite.All, DeviceManagementApps.ReadWrite.All, DeviceManagementScripts.ReadWrite.All, Group.Read.All, GroupMember.Read.All, User.ReadBasic.All (to email the members of alert groups) |
 | Automation | Only if they use Automation | `CLIENT_ID_AUTOMATION` | Device.Read.All, GroupMember.ReadWrite.All, DeviceManagementManagedDevices.Read.All, Group.Read.All (and Group.Create to let NexpatchOnline create groups) |
 
 A customer that does not add App Control never sees or approves the App Control permissions. The Connect page shows

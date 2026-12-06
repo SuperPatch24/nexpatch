@@ -10,7 +10,7 @@ import { sendEmail, emailIsConfigured, escapeHtml } from '../lib/email.js';
 import { accessOf } from '../lib/tenantsettings.js';
 import { planStatus } from '../lib/plan.js';
 import { TYPES, TYPE_KEYS, isType, CB_BUNDLE, CB_CONTAINER, CB_RETENTION_DAYS, CB_CHANGE_DAYS, compareSnapshots, actorsFrom, snapshotKey, snapshotBlob,
-  isSnapshotKey, summarize, cleanSettings, alertable, SETTINGS_DEFAULT, targetLabel, canRecreate, diffItems, configBackupOn, CB_NOT_ON } from '../lib/configbackup.js';
+  isSnapshotKey, summarize, cleanSettings, alertable, SETTINGS_DEFAULT, parseGroups, MAX_ALERT_RECIPIENTS, targetLabel, canRecreate, diffItems, configBackupOn, CB_NOT_ON } from '../lib/configbackup.js';
 import { takeSnapshot, auditSince, restoreItem, readItem } from '../lib/configbackup-run.js';
 
 const SNAPS = 'ConfigSnapshots', CHANGES = 'ConfigChanges';
@@ -33,18 +33,29 @@ async function loadSnapshot(tenantId, rk) {
   try { return JSON.parse(gunzipSync(await (await container(CB_CONTAINER)).getBlockBlobClient(snapshotBlob(tenantId, rk)).downloadToBuffer()).toString('utf8')); }
   catch (e) { if (e.statusCode === 404) return null; throw e; }
 }
-const settingsOf = t => ({ alert: t?.cbAlert || SETTINGS_DEFAULT.alert, alertAdmins: t?.cbAlertAdmins !== false, alertEmails: t?.cbAlertEmails || '' });
+const settingsOf = t => ({ alert: t?.cbAlert || SETTINGS_DEFAULT.alert, alertAdmins: t?.cbAlertAdmins !== false, alertEmails: t?.cbAlertEmails || '', alertGroups: parseGroups(t?.cbAlertGroups) });
 
-async function alertRecipients(tenantId, s) {
-  const out = new Set(String(s.alertEmails || '').split(',').filter(Boolean));
+// Who gets the alert: owners and admins, extra addresses, and the members of the chosen Entra groups (nested groups
+// included; people without a mailbox are left out). A group that can't be read is reported, not fatal.
+export async function alertRecipients(tenantId, s, g = graphFor(tenantId)) {
+  const out = new Set(String(s.alertEmails || '').split(',').filter(Boolean)), problems = [];
   if (s.alertAdmins) for (const m of await listMemberRows(tenantId)) if (m.kind === 'member' && ['owner', 'admin'].includes(m.role) && m.email) out.add(String(m.email).toLowerCase());
-  return [...out].slice(0, 30);
+  for (const grp of s.alertGroups || []) {
+    try {
+      for (const u of await g.all(`/v1.0/groups/${grp.id}/transitiveMembers/microsoft.graph.user?$select=mail,userPrincipalName&$top=999`)) {
+        const e = String(u.mail || '').trim().toLowerCase();
+        if (u.accountEnabled !== false && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) out.add(e);
+      }
+    } catch (e) { problems.push(`${grp.name || grp.id}: ${String(e.message || e).slice(0, 160)}`); }
+  }
+  return { to: [...out].slice(0, MAX_ALERT_RECIPIENTS), total: out.size, problems };
 }
 const KIND = { added: 'Added', changed: 'Changed', deleted: 'Deleted' };
 async function sendAlert(t, changes, context) {
   const s = settingsOf(t), list = alertable(changes, s.alert);
   if (!list.length || !emailIsConfigured()) return 0;
-  const to = await alertRecipients(t.rowKey, s);
+  const { to, problems } = await alertRecipients(t.rowKey, s);
+  if (problems.length) await saveTenant(t.rowKey, { cbAlertError: problems.join('; ').slice(0, 500) }).catch(() => {});
   if (!to.length) return 0;
   const deleted = list.filter(c => c.kind === 'deleted').length;
   const org = t.displayName || t.name || 'your organization';
@@ -122,7 +133,7 @@ app.http('configBackupOverview', { methods: ['GET'], authLevel: 'anonymous', rou
   const on = configBackupOn(t);
   const snaps = on ? (await listRows(SNAPS, user.tenantId, 120)).map(snapView) : [];
   return { enabled: on, message: on ? '' : CB_NOT_ON, settings: settingsOf(t), emailConfigured: emailIsConfigured(), retentionDays: CB_RETENTION_DAYS,
-    last: t?.cbLastAt || t?.cbFailAt ? { at: t.cbLastAt || null, failedAt: t.cbLastStatus === 'failed' ? t.cbFailAt || null : null, status: t.cbLastStatus || '', error: t.cbLastError || '', changes: t.cbLastChanges || 0 } : null,
+    alertError: t?.cbAlertError || '', last: t?.cbLastAt || t?.cbFailAt ? { at: t.cbLastAt || null, failedAt: t.cbLastStatus === 'failed' ? t.cbFailAt || null : null, status: t.cbLastStatus || '', error: t.cbLastError || '', changes: t.cbLastChanges || 0 } : null,
     types: Object.fromEntries(TYPE_KEYS.map(k => [k, TYPES[k].label])), snapshots: snaps };
 }) });
 
@@ -144,9 +155,25 @@ app.http('configBackupRun', { methods: ['POST'], authLevel: 'anonymous', route: 
 app.http('configBackupSettings', { methods: ['PUT'], authLevel: 'anonymous', route: 'config-backup/settings', handler: withUser(async (req, _c, user) => {
   await requireOn(user);
   const c = cleanSettings(await readJson(req)); if (c.error) throw new HttpError(400, c.error);
-  await saveTenant(user.tenantId, { cbAlert: c.value.alert, cbAlertAdmins: c.value.alertAdmins, cbAlertEmails: c.value.alertEmails });
-  await audit(user.tenantId, by(user), 'configbackup.settings', `Alerts: ${c.value.alert}`);
+  await saveTenant(user.tenantId, { cbAlert: c.value.alert, cbAlertAdmins: c.value.alertAdmins, cbAlertEmails: c.value.alertEmails, cbAlertGroups: JSON.stringify(c.value.alertGroups), cbAlertError: '' });
+  await audit(user.tenantId, by(user), 'configbackup.settings', `Alerts: ${c.value.alert}` + (c.value.alertGroups.length ? `; groups: ${c.value.alertGroups.map(g => g.name || g.id).join(', ')}` : ''));
   return { settings: c.value };
+}, 'admin') });
+
+// Sends a test alert to everyone who would get one, so admins can check the groups and addresses.
+app.http('configBackupTestAlert', { methods: ['POST'], authLevel: 'anonymous', route: 'config-backup/settings/test', handler: withUser(async (_r, context, user) => {
+  const t = await requireOn(user);
+  await rateLimit('cbRun', user.tenantId);
+  if (!emailIsConfigured()) throw new HttpError(503, 'Email sending isn’t set up on NexpatchOnline yet.');
+  const { to, total, problems } = await alertRecipients(user.tenantId, settingsOf(t));
+  if (!to.length) throw new HttpError(400, 'Nobody would get the alert. Add owners and admins, a group or an email address.' + (problems.length ? ' ' + problems.join('; ') : ''));
+  const org = t.displayName || t.name || 'your organization';
+  const r = await sendEmail({ to: to.map(email => ({ email })), subject: `${org}: test of Intune change alerts`, tags: ['nexpatchonline', 'config-backup'],
+    htmlContent: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto"><h2>Intune change alerts work</h2><p>${escapeHtml(by(user))} sent this test from NexpatchOnline. You will get an email like this when the nightly backup of ${escapeHtml(org)} finds changes in Intune.</p></div>`,
+    textContent: `${by(user)} sent this test from NexpatchOnline. You will get an email when the nightly backup of ${org} finds changes in Intune.` }, context).catch(() => ({ sent: false }));
+  if (r?.sent === false) throw new HttpError(502, 'The test email couldn’t be sent. Try again in a minute.');
+  await audit(user.tenantId, by(user), 'configbackup.testalert', `${to.length} recipient(s)`);
+  return { sent: to.length, capped: total > to.length, problems };
 }, 'admin') });
 
 // What a backup holds, without the full settings.

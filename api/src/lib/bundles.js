@@ -21,8 +21,8 @@ export const BUNDLES = {
   },
   configbackup: {
     label: 'Configuration backup', env: 'CLIENT_ID_CONFIGBACKUP', optional: true,
-    uses: 'Read your Intune policies, apps, scripts and compliance settings every night, read the Intune audit log to see who changed them, and put them back when you restore.',
-    roles: ['DeviceManagementConfiguration.ReadWrite.All', 'DeviceManagementApps.ReadWrite.All', 'DeviceManagementScripts.ReadWrite.All', 'Group.Read.All']
+    uses: 'Read your Intune policies, apps, scripts and compliance settings every night, read the Intune audit log to see who changed them, put them back when you restore, and email change alerts to the members of the groups you choose.',
+    roles: ['DeviceManagementConfiguration.ReadWrite.All', 'DeviceManagementApps.ReadWrite.All', 'DeviceManagementScripts.ReadWrite.All', 'Group.Read.All', 'GroupMember.Read.All', 'User.ReadBasic.All']
   }
 };
 export const BUNDLE_IDS = Object.keys(BUNDLES);

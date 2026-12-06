@@ -71,6 +71,12 @@
   --green:#4CFF8F; --green-soft:#00300F; --code-bg:#000000; --code-ink:#FFFFFF; --code-dim:#CCCCCC;
   color-scheme: dark;
 }
+/* The public website is designed light only: keep its colours light whatever the device or portal theme is. */
+#public, #public ~ dialog, dialog#buyDlg, dialog#paidDlg, dialog#legalDlg{
+  --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#F7F8FC; --ink:#161B2E; --muted:#555E78; --line:#D5DAE8;
+  --teal:#3B4FD8; --teal-soft:#E4E8FC; --amber:#8A5A06; --amber-soft:#F6EBD3; --red:#B13A30; --red-soft:#F5DEDB;
+  --green:#256B41; --green-soft:#DCEFE3; color-scheme:light; color:var(--ink);
+}
 :root[data-theme="contrast"] a{text-decoration:underline}
 :root[data-theme="contrast"] .nav a[aria-current="page"]{color:#000;background:var(--teal)}
 *,*::before,*::after{box-sizing:inherit}
@@ -724,6 +730,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 #public .sec{padding-top:112px}
 #public .sec h2.big{font-size:clamp(1.9rem,3.4vw,2.8rem);font-weight:700;line-height:1.06;letter-spacing:-.035em}
 #public .cta-band{background:var(--lp-ink)}
+#public .cta-band h2{color:#fff}#public .cta-band p{color:#C9D1F2}#public .cta-band .btn{color:#fff;border-color:#ffffff66;background:transparent}#public .cta-band .btn.primary{background:#fff;color:var(--lp-ink);border-color:#fff}#public .cta-band .btn:hover{background:#ffffff1a}#public .cta-band .btn.primary:hover{background:#E8ECFF}
 #public .pub-foot{border-top:1px solid var(--lp-line);margin-top:104px}
 #public input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),#public select,#public textarea{width:100%;border:1px solid var(--lp-line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--lp-ink)}
 #public input:focus,#public select:focus,#public textarea:focus{border-color:var(--lp-cobalt);outline:none;box-shadow:0 0 0 3px rgba(51,70,224,.16)}

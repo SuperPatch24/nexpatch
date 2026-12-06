@@ -71,11 +71,14 @@
   --green:#4CFF8F; --green-soft:#00300F; --code-bg:#000000; --code-ink:#FFFFFF; --code-dim:#CCCCCC;
   color-scheme: dark;
 }
+/* The logo is drawn for light backgrounds; lighten it on the portal's dark theme. */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #app .brand img{filter:brightness(1.75) saturate(.85)} }
+:root[data-theme="dark"] #app .brand img{filter:brightness(1.75) saturate(.85)}
 /* The public website is designed light only: keep its colours light whatever the device or portal theme is. */
 #public, #public ~ dialog, dialog#buyDlg, dialog#paidDlg, dialog#legalDlg{
-  --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#F7F8FC; --ink:#161B2E; --muted:#555E78; --line:#D5DAE8;
-  --teal:#3B4FD8; --teal-soft:#E4E8FC; --amber:#8A5A06; --amber-soft:#F6EBD3; --red:#B13A30; --red-soft:#F5DEDB;
-  --green:#256B41; --green-soft:#DCEFE3; color-scheme:light; color:var(--ink);
+  --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#F7F8FC; --ink:#161B2E; --muted:#3F4865; --line:#D5DAE8;
+  --teal:#2F42C8; --teal-soft:#E4E8FC; --amber:#734A04; --amber-soft:#F6EBD3; --red:#972B22; --red-soft:#F5DEDB;
+  --green:#1D5A35; --green-soft:#DCEFE3; color-scheme:light; color:var(--ink);
 }
 :root[data-theme="contrast"] a{text-decoration:underline}
 :root[data-theme="contrast"] .nav a[aria-current="page"]{color:#000;background:var(--teal)}
@@ -700,9 +703,15 @@ td,th,.sub,code{overflow-wrap:break-word}
 .table-wrap{max-width:100%}
 
 /* ===== Landing (light, December 2026). One showpiece: the real portal in the hero. The rest stays calm. ===== */
-#public{--lp-paper:#FFFFFF;--lp-mist:#F4F6FC;--lp-ink:#0F1530;--lp-slate:#566080;--lp-line:#E2E6F2;--lp-cobalt:#3346E0;--lp-patched:#12A66F;
+#public{--lp-paper:#FFFFFF;--lp-mist:#F4F6FC;--lp-ink:#0F1530;--lp-slate:#3B4462;--lp-line:#E2E6F2;--lp-cobalt:#2A39C4;--lp-patched:#12A66F;
   --font-head:"Sora","IBM Plex Sans","Segoe UI",system-ui,sans-serif;background:var(--lp-paper);color:var(--lp-ink);overflow-x:clip;color-scheme:light}
 #public h1,#public h2,#public h3{font-family:var(--font-head);letter-spacing:-.025em;color:var(--lp-ink)}
+/* Readability: body text dark enough on white and on the tinted bands, and nothing smaller than about 14px. */
+#public p,#public li,#public dd,#public td{color:inherit}
+#public .lede{color:#2A3150;font-size:max(1.05rem,1em)}
+#public .small,#public small,#public .hero-note{color:var(--lp-slate);font-size:max(.9rem,1em)}
+#public .eyebrow{color:#2F42C8}
+#public a:not(.btn){color:#2F42C8}
 #public .pub-header{background:rgba(255,255,255,.86);border-bottom:1px solid var(--lp-line);box-shadow:none}
 #public .btn.primary{background:var(--lp-cobalt);border-color:var(--lp-cobalt);color:#fff}
 #public .btn{border-radius:10px}
@@ -743,10 +752,10 @@ td,th,.sub,code{overflow-wrap:break-word}
 #pub-home{position:relative}
 .lp-aurora{position:absolute;inset:0 0 auto 0;height:min(980px,120vh);z-index:0;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-.lp-aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.lp-aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32;will-change:transform}
 .lp-aurora i:nth-child(1){width:46vw;height:46vw;left:48%;top:-12%;background:#8C9BFF;animation:lpA 18s ease-in-out infinite alternate}
-.lp-aurora i:nth-child(2){width:36vw;height:36vw;left:70%;top:22%;background:#6EE7D8;opacity:.42;animation:lpB 22s ease-in-out infinite alternate}
-.lp-aurora i:nth-child(3){width:30vw;height:30vw;left:-6%;top:30%;background:#C4B5FD;opacity:.35;animation:lpC 26s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(2){width:36vw;height:36vw;left:70%;top:22%;background:#6EE7D8;opacity:.24;animation:lpB 22s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(3){width:30vw;height:30vw;left:-6%;top:30%;background:#C4B5FD;opacity:.22;animation:lpC 26s ease-in-out infinite alternate}
 @keyframes lpA{to{transform:translate(-14vw,10vh) scale(1.15)}}
 @keyframes lpB{to{transform:translate(-22vw,-8vh) scale(.85)}}
 @keyframes lpC{to{transform:translate(18vw,-14vh) scale(1.2)}}
@@ -758,7 +767,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 @keyframes lpWord{to{opacity:1;transform:none;filter:none}}
 .lp-rot{display:inline-grid;vertical-align:bottom;overflow:hidden;height:1.1em;line-height:1.06;transition:width .6s cubic-bezier(.7,0,.2,1)}
 .lp-rot>span{white-space:nowrap;justify-self:start}
-.lp-rot>span{grid-area:1/1;background:linear-gradient(92deg,#3346E0,#7C5CFF 55%,#13B5A8);-webkit-background-clip:text;background-clip:text;color:transparent;
+.lp-rot>span{grid-area:1/1;background:linear-gradient(92deg,#2B3BC9,#5B3FD9 55%,#0A7A72);-webkit-background-clip:text;background-clip:text;color:transparent;
   transform:translateY(110%);transition:transform .7s cubic-bezier(.7,0,.2,1)}
 .lp-rot>span.on{transform:none}.lp-rot>span.out{transform:translateY(-110%)}
 .lp-up{opacity:0;transform:translateY(16px);animation:lpWord .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0ms)}
@@ -778,7 +787,7 @@ td,th,.sub,code{overflow-wrap:break-word}
 .lp-marquee:hover .lp-mq-track{animation-play-state:paused}
 .lp-mq-track span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid var(--lp-line,#E2E6F2);border-radius:999px;padding:7px 8px 7px 14px;font-size:.88rem;color:var(--lp-slate,#566080);background:#fff}
 .lp-mq-track b{color:var(--lp-ink,#0F1530);font-weight:600}.lp-mq-track em{font-style:normal;color:#3346E0}
-.lp-mq-track i{font-style:normal;font-size:.74rem;font-weight:600;color:#0B7A55;background:#DDF5EA;border-radius:999px;padding:2px 9px}
+.lp-mq-track i{font-style:normal;font-size:.74rem;font-weight:600;color:#08623F;background:#DDF5EA;border-radius:999px;padding:2px 9px}
 @keyframes lpMq{to{transform:translateX(-50%)}}
 /* Section reveals and card light */
 html.lp-rv #public .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -830,15 +839,15 @@ html.lp-rv #public .rv.in{opacity:1;transform:none}
 #public .lp-chart figcaption b{display:block;font-family:var(--font-head);font-size:1.05rem}
 #public .lp-chart figcaption span{font-size:.84rem;color:var(--lp-slate,#566080)}
 #public .lp-big{font-family:var(--font-head);font-weight:700;font-size:2.4rem;letter-spacing:-.04em;line-height:1}
-#public .lp-big small{font-family:"IBM Plex Sans",sans-serif;font-size:.8rem;font-weight:600;color:#0B7A55;letter-spacing:0;margin-left:8px;vertical-align:middle}
+#public .lp-big small{font-family:"IBM Plex Sans",sans-serif;font-size:.8rem;font-weight:600;color:#08623F;letter-spacing:0;margin-left:8px;vertical-align:middle}
 #public .lp-line{width:100%;height:auto;overflow:visible}
 #public .lp-line .grid line{stroke:#E8EBF5;stroke-width:1}
-#public .lp-line .ln{fill:none;stroke:#3346E0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1) .2s}
+#public .lp-line .ln{fill:none;stroke:#2A39C4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1) .2s}
 #public .lp-line .area{opacity:0;transition:opacity .8s ease 1.2s}
-#public .lp-line .pt{fill:#fff;stroke:#3346E0;stroke-width:3;opacity:0;transition:opacity .3s ease 1.7s}
+#public .lp-line .pt{fill:#fff;stroke:#2A39C4;stroke-width:3;opacity:0;transition:opacity .3s ease 1.7s}
 #public .lp-chart.in .lp-line .ln{stroke-dashoffset:0}#public .lp-chart.in .lp-line .area,#public .lp-chart.in .lp-line .pt{opacity:1}
 #public .lp-kv{list-style:none;margin:auto 0 0;padding:12px 0 0;border-top:1px solid var(--lp-line,#E2E6F2);display:grid;gap:6px;font-size:.88rem}
-#public .lp-kv li{display:flex;justify-content:space-between}#public .lp-kv span{color:var(--lp-slate,#566080)}#public .lp-kv b.good{color:#0B7A55}
+#public .lp-kv li{display:flex;justify-content:space-between}#public .lp-kv span{color:var(--lp-slate,#566080)}#public .lp-kv b.good{color:#08623F}
 #public .lp-donut-row{display:flex;align-items:center;gap:18px}
 #public .lp-donut{width:132px;height:132px;flex:none;transform:rotate(-90deg)}
 #public .lp-donut circle{fill:none;stroke-width:14}

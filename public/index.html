@@ -463,7 +463,7 @@ body[data-role=none] .view, body[data-role=none] .nav a{display:none!important}
 .nav-h{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px}
 .plan-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:.92rem}
 .plan-banner.trial{background:var(--teal-soft)} .plan-banner.ended{background:var(--red-soft)}
-body[data-free] .nav a[data-view=agent],body[data-free] .nav a[data-view=browser-extensions],body[data-free] a.btn[data-view=browser-extensions],body[data-free] #orgPartnerForm{display:none!important}
+body:not([data-platform]) .nav a[data-view=notifications],body[data-free] .nav a[data-view=agent],body[data-free] .nav a[data-view=browser-extensions],body[data-free] a.btn[data-view=browser-extensions],body[data-free] #orgPartnerForm{display:none!important}
 .free-only{display:none}body[data-free] .free-only{display:block}
 .reg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 16px}
 .reg-choice{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
@@ -1784,7 +1784,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <p class="lede">Choose who in your organization can use NexpatchOnline, and what they can do. Everyone signs in with their own Microsoft work account.</p>
       <div id="usersNote"></div>
       <div class="roles3">
-        <div class="role-card"><b>Admin</b><span>Manages everything on the console: publishing apps, syncing inventory, App Control, notifications, settings, and who has access.</span></div>
+        <div class="role-card"><b>Admin</b><span>Manages everything on the console: publishing apps, syncing inventory, App Control, settings, and who has access.</span></div>
         <div class="role-card"><b>Viewer</b><span>Can see settings, reports and activity, but can’t take any action or change anything.</span></div>
       </div>
       <div class="panel" id="invitePanel">
@@ -3209,7 +3209,7 @@ async function loadFromServer(){
     if(SERVER.me.legal && (SERVER.me.legal.needsTerms||SERVER.me.legal.needsDpa)){ await legalGate(SERVER.me.legal); SERVER.me=await api('/me'); }
     if(CTX && !SERVER.me.partner){ setContext(''); return; }
     drawCtxBanner();
-    $('#adminCenterLink').hidden=!SERVER.me.platformAdmin;
+    $('#adminCenterLink').hidden=!SERVER.me.platformAdmin; document.body.toggleAttribute('data-platform', !!SERVER.me.platformAdmin);
     const t=SERVER.me.tenant;
     if(t && t.status==='active') await pullShared(true);
     await mergeSharedCatalog();
@@ -4942,7 +4942,7 @@ function ntApplyTemplate(force){const t=NT.templates.find(x=>x.id===$('#ntTempla
 function ntAudience(){const t=$('#ntAudType').value;$('#ntGroupWrap').hidden=t!=='group';$('#ntEmailsWrap').hidden=t!=='emails';}
 async function loadNotices(){const note=$('#ntNote'),body=$('#ntBody');note.innerHTML='';
  if(!liveMode()){body.hidden=true;note.innerHTML='<div class="panel"><p>Notifications are available once your organization is connected to NexpatchOnline.</p></div>';return}
- if(!['admin','owner'].includes(currentRole())){body.hidden=true;note.innerHTML='<div class="panel"><p>Only admins and owners can send notifications. Active notices appear as a banner at the top of every page.</p></div>';return}
+ if(!(SERVER.me&&SERVER.me.platformAdmin)){body.hidden=true;note.innerHTML='<div class="panel"><p>Notifications are sent by NexpatchOnline platform administrators. Active notices appear as a banner at the top of every page.</p></div>';return}
  body.hidden=false;
  try{const d=await api('/notifications/templates');NT.templates=d.templates;NT.severities=d.severities;NT.settings=d.settings;
   $('#ntTemplate').innerHTML=d.templates.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.label)+'</option>').join('');$('#ntSeverity').innerHTML=d.severities.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join('');

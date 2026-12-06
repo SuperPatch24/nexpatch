@@ -5,11 +5,17 @@ import { getRow, putRow, listRows, getTenant, listMemberRows, audit } from '../l
 import { graphAll } from '../lib/graph.js';
 import { emailIsConfigured, sendBrevoEmail } from '../lib/email.js';
 import { renderEmail } from '../lib/email-templates.js';
+import { isPlatformAdmin } from '../lib/platform.js';
 import { SEVERITIES, NOTICE_TEMPLATES, cleanNotice, cleanSettings, buildToastScript } from '../lib/notifications.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SEND_CAP = 100;
 const table = 'Notices';
+// Sending notices is for NexpatchOnline platform administrators only. Everyone signed in still sees active notices as a banner.
+const platformOnly = fn => async (req, ctx, user) => {
+  if (!isPlatformAdmin(user)) throw new HttpError(403, 'Only NexpatchOnline platform administrators can manage notifications.');
+  return fn(req, ctx, user);
+};
 const shape = r => ({ id: r.rowKey, title: r.title, message: r.message, severity: r.severity, template: r.template, status: r.status, audience: r.audienceLabel || '', channels: (r.channels || '').split(',').filter(Boolean),
   recipients: r.recipients || 0, emailsSent: r.emailsSent || 0, emailsFailed: r.emailsFailed || 0, expiresAt: r.expiresAt, createdAt: r.createdAt, createdBy: r.createdBy, resolvedAt: r.resolvedAt || null });
 const isLive = r => r.status === 'active' && Date.parse(r.expiresAt) > Date.now();
@@ -29,17 +35,17 @@ async function resolveRecipients(tid, a = {}) {
 }
 const label = a => ({ emails: 'Listed email addresses', admins: 'Organization admins', members: 'Everyone with portal access', group: 'Entra group' }[a?.type] || '');
 
-app.http('noticeTemplates', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications/templates', handler: withUser(async (_r, _c, user) => ({
-  templates: Object.entries(NOTICE_TEMPLATES).map(([id, t]) => ({ id, ...t })), severities: Object.entries(SEVERITIES).map(([id, s]) => ({ id, ...s })), settings: await getSettings(user.tenantId), sendCap: SEND_CAP, emailReady: emailIsConfigured() }), 'admin') });
+app.http('noticeTemplates', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications/templates', handler: withUser(platformOnly(async (_r, _c, user) => ({
+  templates: Object.entries(NOTICE_TEMPLATES).map(([id, t]) => ({ id, ...t })), severities: Object.entries(SEVERITIES).map(([id, s]) => ({ id, ...s })), settings: await getSettings(user.tenantId), sendCap: SEND_CAP, emailReady: emailIsConfigured() })), 'any') });
 
-app.http('noticeSettingsSave', { methods: ['PUT'], authLevel: 'anonymous', route: 'notifications/settings', handler: withUser(async (req, _c, user) => {
+app.http('noticeSettingsSave', { methods: ['PUT'], authLevel: 'anonymous', route: 'notifications/settings', handler: withUser(platformOnly(async (req, _c, user) => {
   const c = cleanSettings(await readJson(req)); if (c.error) throw new HttpError(400, c.error);
   await putRow(table, user.tenantId, 'settings', { ...c.value, updatedAt: new Date().toISOString(), updatedBy: user.email || user.userId }, 'Replace');
   await audit(user.tenantId, user.email || user.userId, 'notifications.settings', ''); return { settings: c.value };
-}, 'admin') });
+}), 'any') });
 
-app.http('noticeList', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications', handler: withUser(async (_r, _c, user) => ({
-  notices: (await listRows(table, user.tenantId, 500)).filter(r => r.rowKey !== 'settings').sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 50).map(shape) }), 'admin') });
+app.http('noticeList', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications', handler: withUser(platformOnly(async (_r, _c, user) => ({
+  notices: (await listRows(table, user.tenantId, 500)).filter(r => r.rowKey !== 'settings').sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 50).map(shape) })), 'any') });
 
 // Everyone signed in sees active notices as a banner in the portal.
 app.http('noticeActive', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications/active', handler: withUser(async (_r, _c, user) => ({
@@ -57,7 +63,7 @@ async function sendEmails(ctx, user, n, recipients, settings, tenantName) {
   return { sent, failed };
 }
 
-app.http('noticeSend', { methods: ['POST'], authLevel: 'anonymous', route: 'notifications', handler: withUser(async (req, ctx, user) => {
+app.http('noticeSend', { methods: ['POST'], authLevel: 'anonymous', route: 'notifications', handler: withUser(platformOnly(async (req, ctx, user) => {
   const b = await readJson(req);
   const c = cleanNotice(b); if (c.error) throw new HttpError(400, c.error);
   const channels = ['email', 'banner'].filter(k => b.channels?.[k]);
@@ -76,10 +82,10 @@ app.http('noticeSend', { methods: ['POST'], authLevel: 'anonymous', route: 'noti
     recipients: recipients.length, emailsSent: result.sent, emailsFailed: result.failed, expiresAt, createdAt: now.toISOString(), createdBy: user.email || user.userId }, 'Replace');
   await audit(user.tenantId, user.email || user.userId, 'notice.sent', `${c.value.severity}: ${c.value.title} (${result.sent} emails)`);
   return { notice: shape(await getRow(table, user.tenantId, id)) };
-}, 'admin') });
+}), 'any') });
 
 // Marks a notice resolved (banner disappears) and can send the "restored" follow-up to the same audience.
-app.http('noticeResolve', { methods: ['POST'], authLevel: 'anonymous', route: 'notifications/{id}/resolve', handler: withUser(async (req, ctx, user) => {
+app.http('noticeResolve', { methods: ['POST'], authLevel: 'anonymous', route: 'notifications/{id}/resolve', handler: withUser(platformOnly(async (req, ctx, user) => {
   const id = String(req.params.id || ''), row = await getRow(table, user.tenantId, id);
   if (!row || id === 'settings') throw new HttpError(404, 'That notice wasn’t found.');
   const b = await readJson(req).catch(() => ({}));
@@ -92,11 +98,11 @@ app.http('noticeResolve', { methods: ['POST'], authLevel: 'anonymous', route: 'n
   await putRow(table, user.tenantId, id, { status: 'resolved', resolvedAt: new Date().toISOString(), resolvedBy: user.email || user.userId }, 'Merge');
   await audit(user.tenantId, user.email || user.userId, 'notice.resolved', row.title);
   return { resolved: true, followUp };
-}, 'admin') });
+}), 'any') });
 
-app.http('noticeToastScript', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications/{id}/toast-script', handler: withUser(async (req, _c, user) => {
+app.http('noticeToastScript', { methods: ['GET'], authLevel: 'anonymous', route: 'notifications/{id}/toast-script', handler: withUser(platformOnly(async (req, _c, user) => {
   const row = await getRow(table, user.tenantId, String(req.params.id || ''));
   if (!row || row.rowKey === 'settings') throw new HttpError(404, 'That notice wasn’t found.');
   const settings = await getSettings(user.tenantId);
   return { filename: `nexpatch-notice-${row.rowKey.slice(0, 8)}.ps1`, script: buildToastScript({ title: row.title, message: row.message, severity: row.severity, ctaText: row.ctaText, ctaUrl: row.ctaUrl, expiresAt: row.expiresAt, orgName: settings.orgName }) };
-}, 'admin') });
+}), 'any') });

@@ -22,7 +22,7 @@ WinGet name search needs a read-only `GITHUB_TOKEN` app setting (GitHub only all
 
 ## Notifications, documentation and email
 
-- **Customer notifications:** client admins get a Notifications page for outage, degraded-service and maintenance notices (email, portal banner, downloadable Windows toast script).
+- **Customer notifications:** only platform administrators see the Notifications page in the portal (outage, degraded-service and maintenance notices by email, portal banner or a downloadable Windows toast script). It sends to the organization the platform admin is working in. Company admins and users only see active notices as a banner.
 - **Guides:** on the Admin documentation tab, use **Add or edit a guide** to write guides for platform admins or for customers. Customer guides appear in the portal's Documentation page.
 - **Communications Center:** templates, audiences, CC/BCC, reply-to, scheduling, preview and email branding.
 

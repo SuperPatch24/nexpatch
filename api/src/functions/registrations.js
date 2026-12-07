@@ -1,7 +1,7 @@
 // Admin Center → Invitations: who may register a new organization (lib/registration.js).
 import { app } from '@azure/functions';
 import { withUser, HttpError, readJson, json } from '../lib/http.js';
-import { billingConfigured, stripeMode } from '../lib/billing.js';
+import { cardPaymentsOn, stripeMode } from '../lib/billing.js';
 import { getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit } from '../lib/ratelimit.js';
@@ -44,7 +44,7 @@ async function create(row, user, context) {
 // The website asks before sign-in: is registration by invitation, and can visitors pay by card?
 app.http('publicRegistration', { methods: ['GET'], authLevel: 'anonymous', route: 'public/registration',
   handler: async () => {
-    try { return json(200, { mode: await registrationMode(), cardCheckout: billingConfigured() && stripeMode() === 'live', cardTest: billingConfigured() && stripeMode() === 'test' }, { headers: { 'Cache-Control': 'public, max-age=60' } }); }
+    try { return json(200, { mode: await registrationMode(), cardCheckout: cardPaymentsOn() && stripeMode() === 'live', cardTest: cardPaymentsOn() && stripeMode() === 'test' }, { headers: { 'Cache-Control': 'public, max-age=60' } }); }
     catch { return json(200, { mode: 'invite', cardCheckout: false, cardTest: false }); }
   } });
 
@@ -71,10 +71,14 @@ app.http('platformRegistrationCreate', { methods: ['POST'], authLevel: 'anonymou
   handler: withUser(async (req, context, user) => {
     allow(user);
     await rateLimit('regInvite', user.userId);
-    const c = cleanInvite(await readJson(req));
+    const body = await readJson(req);
+    const c = cleanInvite(body);
     if (c.error) throw new HttpError(400, c.error);
     const r = await create(c.value, user, context);
     await audit('global', by(user), 'registration.invited', `${c.value.company} <${c.value.email}>: ${planText(c.value)}`);
+    // Approving a free-trial request from the website: mark the enquiry so the list shows it was handled.
+    const leadId = String(body.leadId || '');
+    if (/^[0-9a-f-]{36}$/i.test(leadId)) await putRow('SalesLeads', 'sales', leadId, { status: 'invited', invitedAt: new Date().toISOString(), invitedBy: by(user) }).catch(() => {});
     return r;
   }, 'any') });
 

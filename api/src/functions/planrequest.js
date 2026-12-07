@@ -31,3 +31,24 @@ app.http('orgPlanRequestCancel', { methods: ['DELETE'], authLevel: 'anonymous', 
     await audit(user.tenantId, user.email || user.userId, 'cancelled plan change request', '');
     return { ok: true };
   }, 'admin', { partner: false }) });
+
+// A company asks NexpatchOnline for more trial time (or to talk about a paid plan) once the trial is ending or over.
+// The operator answers it in the Organizations list with Extend trial or Activate plan, which clears the request.
+app.http('orgTrialExtension', { methods: ['POST', 'DELETE'], authLevel: 'anonymous', route: 'org/trial-extension',
+  handler: withUser(async (req, ctx, user) => {
+    const t = await getTenant(user.tenantId);
+    if (!t) throw new HttpError(404, 'Your organization isn’t connected yet.');
+    const who = user.email || user.userId;
+    if (req.method === 'DELETE') { await saveTenant(user.tenantId, { extReqAt: '', extReqBy: '', extReqNote: '' }); await audit(user.tenantId, who, 'cancelled trial extension request', ''); return { ok: true }; }
+    if (t.plan === 'active') throw new HttpError(409, 'Your organization already has a plan.');
+    const note = String((await readJson(req)).note || '').trim().slice(0, 500);
+    const at = new Date().toISOString();
+    await saveTenant(user.tenantId, { extReqAt: at, extReqBy: who, extReqNote: note });
+    await audit(user.tenantId, who, 'asked for a trial extension', note);
+    try {
+      await notifyPlatformAdmins({ subject: `Trial extension request: ${t.displayName || t.name || user.tenantId}`, tags: ['trial-extension'],
+        htmlContent: `<p><b>${escapeHtml(who)}</b> (organization ${escapeHtml(t.displayName || t.name || user.tenantId)}) asked for more trial time or to start a plan.</p>${note ? `<p>${escapeHtml(note)}</p>` : ''}<p>Answer it in NexpatchOnline under Platform → Organizations: Extend trial or Activate plan.</p>`,
+        textContent: `${who} (${t.displayName || t.name || user.tenantId}) asked for more trial time or to start a plan. ${note}` }, ctx);
+    } catch { /* saved either way; it shows in the Organizations list */ }
+    return { extensionRequest: { at, by: who, note } };
+  }, 'admin', { partner: false }) });

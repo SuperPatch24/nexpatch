@@ -147,7 +147,7 @@ app.http('platformTenants', { methods: ['GET'], authLevel: 'anonymous', route: '
         members: members.filter(m => m.kind === 'member').length, invites: members.filter(m => m.kind === 'invite').length,
         appVersions: inventory.length, devicesSeen: inventory.reduce((m, r) => Math.max(m, r.deviceCount || 0), 0),
         publishes30d: recent.length, failed30d: recent.filter(j => j.status === 'failed').length, acApps: acEvents.length,
-        plan: planStatus(t), planNote: t.planNote || '', tier: t.tier || '', billing: t.billing || '', appControl: t.appControl === true, services: servicesOf(t), interestTier: t.interestTier || '', interestServices: t.interestServices ? normalizeServices(t.interestServices) : null, planRequest: planRequestOf(t),
+        plan: planStatus(t), extensionRequest: t.extReqAt ? { at: t.extReqAt, by: t.extReqBy || '', note: t.extReqNote || '' } : null, planNote: t.planNote || '', tier: t.tier || '', billing: t.billing || '', appControl: t.appControl === true, services: servicesOf(t), interestTier: t.interestTier || '', interestServices: t.interestServices ? normalizeServices(t.interestServices) : null, planRequest: planRequestOf(t),
         ...tenantSettings(t) });
     }
     return { tenants: rows.sort((a, b) => String(b.activatedAt).localeCompare(String(a.activatedAt))) };
@@ -161,7 +161,8 @@ app.http('platformTenantPlan', { methods: ['PUT'], authLevel: 'anonymous', route
     const t = await getTenant(tid);
     if (!t) throw new HttpError(404, 'Organization not found.');
     const { action, days, note, tier, billing, appControl, services, paidUntil } = await readJson(req);
-    const fields = { planNote: String(note || t.planNote || '').slice(0, 200), planChangedBy: user.email || user.userId, planChangedAt: new Date().toISOString() };
+    // Any plan change answers a pending trial-extension request.
+    const fields = { planNote: String(note || t.planNote || '').slice(0, 200), planChangedBy: user.email || user.userId, planChangedAt: new Date().toISOString(), extReqAt: '', extReqBy: '', extReqNote: '' };
     if (action === 'activate') {
       if (!isTier(tier)) throw new HttpError(400, 'Choose a plan: Starter, Pro, Pro Plus or Enterprise.');
       if (billing === 'annual' && !TIERS[tier].annual) throw new HttpError(400, `${TIERS[tier].label} is billed monthly only.`);
@@ -288,7 +289,7 @@ app.http('platformJobGet', { methods: ['GET'], authLevel: 'anonymous', route: 'p
 
 // GET /api/platform/sales-leads – public website quote and demo enquiries.
 app.http('platformSalesLeads', { methods: ['GET'], authLevel: 'anonymous', route: 'platform/sales-leads',
-  handler: withUser(async (_r, _c, user) => { requirePlatform(user); const rows = await listRows('SalesLeads', 'sales', 500); return { leads: rows.sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(x => ({ id:x.rowKey, name:x.name, email:x.email, company:x.company, country:x.country, devices:x.devices, message:x.message, topic:x.topic||'enterprise', createdAt:x.createdAt, status:x.status })) }; }, 'any') });
+  handler: withUser(async (_r, _c, user) => { requirePlatform(user); const rows = await listRows('SalesLeads', 'sales', 500); return { leads: rows.sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(x => ({ id:x.rowKey, notifiedAt:x.notifiedAt||null, notifyError:x.notifyError||'', name:x.name, email:x.email, company:x.company, country:x.country, devices:x.devices, message:x.message, topic:x.topic||'enterprise', createdAt:x.createdAt, status:x.status||'', invitedAt:x.invitedAt||null, invitedBy:x.invitedBy||'' })) }; }, 'any') });
 
 
 // Global website settings are editable only by platform administrators.

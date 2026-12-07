@@ -5,7 +5,7 @@ import { getTenant, saveTenant, listRows, listAllTenants, putRow, getRow, audit 
 import { REG_TABLE, newRegCode, regHash, registrationLink, checkoutInvite } from '../lib/registration.js';
 import { sendEmail, notifyPlatformAdmins, escapeHtml } from '../lib/email.js';
 import { validatePlanRequest, CLEAR_PLAN_REQUEST, servicesLabel } from '../lib/plans.js';
-import { billingConfigured, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, publicCheckoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription, stripeIdsCurrent, eventInCurrentMode } from '../lib/billing.js';
+import { billingConfigured, cardPaymentsOn, CARD_OFF, billingSummary, stripeMode, stripeForm, STRIPE_API_VERSION, checkoutParams, publicCheckoutParams, verifySignature, planFromSubscription, itemsByKind, quantityUpdates, invoiceRow, invoiceTenantId, monthlyFromSubscription, stripeIdsCurrent, eventInCurrentMode } from '../lib/billing.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 
@@ -34,6 +34,7 @@ const devicesOf = async tid => (await listRows('Inventory', tid, 20000)).reduce(
 // Pay for a plan: returns a Stripe Checkout address the browser opens.
 app.http('billingCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 'billing/checkout',
   handler: withUser(async (req, _c, user) => {
+    if (!cardPaymentsOn()) throw new HttpError(403, CARD_OFF, 'CARD_PAYMENTS_OFF');
     await rateLimit('checkout', user.tenantId);
     const t = await getTenant(user.tenantId);
     if (!t) throw new HttpError(404, 'Your organization isn’t connected yet.');
@@ -101,6 +102,7 @@ export async function linkCheckoutSubscription(tid, invite) {
 app.http('publicCheckout', { methods: ['POST'], authLevel: 'anonymous', route: 'public/checkout',
   handler: async (req, context) => {
     try {
+      if (!cardPaymentsOn()) return { status: 403, jsonBody: { error: CARD_OFF, code: 'CARD_PAYMENTS_OFF' } };
       await rateLimit('publicCheckoutIp', clientIp(req));
       const b = await readJson(req);
       const c = publicCheckoutParams({ email: b.email, company: b.company, tier: b.tier, billing: b.billing, services: b.services, devices: b.devices, siteUrl: SITE(), automaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true' });

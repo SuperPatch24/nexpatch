@@ -6,6 +6,10 @@ import { TIERS, ANNUAL_DISCOUNT, APP_CONTROL_PER_DEVICE, CONFIG_BACKUP_PER_DEVIC
 export const STRIPE_API_VERSION = '2024-06-20';
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
 
+// Card payments are switched off until the operator sets CARD_PAYMENTS=on (Stripe verification pending): plans are
+// arranged with NexpatchOnline instead.
+export const cardPaymentsOn = (env = process.env) => billingConfigured(env) && String(env.CARD_PAYMENTS || '').toLowerCase() === 'on';
+export const CARD_OFF = 'Card payments aren’t available yet. Contact NexpatchOnline to extend your trial or start a plan.';
 export const billingConfigured = (env = process.env) => !!(String(env.STRIPE_SECRET_KEY || '').startsWith('sk_') || String(env.STRIPE_SECRET_KEY || '').startsWith('rk_')) && !!env.STRIPE_WEBHOOK_SECRET;
 export const stripeMode = (env = process.env) => (String(env.STRIPE_SECRET_KEY || '').includes('_test_') ? 'test' : 'live');
 // Stripe customers and subscriptions exist only in the mode (test or live) that made them. Organizations record the
@@ -176,7 +180,7 @@ export function monthlyFromSubscription(sub) {
 }
 
 export const billingSummary = (t, env = process.env) => ({
-  enabled: billingConfigured(env), mode: billingConfigured(env) ? stripeMode(env) : null,
+  enabled: cardPaymentsOn(env), mode: billingConfigured(env) ? stripeMode(env) : null,
   subscribed: !!t?.stripeSubscriptionId && stripeIdsCurrent(t, env) && ['active', 'trialing', 'past_due'].includes(t?.stripeStatus),
   status: t?.stripeStatus || '', paidUntil: t?.paidUntil || null, billingIssue: t?.billingIssue === true || t?.billingIssue === 'true',
   cancelAtPeriodEnd: t?.cancelAtPeriodEnd === true || t?.cancelAtPeriodEnd === 'true', hasCustomer: !!t?.stripeCustomerId && stripeIdsCurrent(t, env)

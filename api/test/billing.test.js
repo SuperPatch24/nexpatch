@@ -192,3 +192,11 @@ test('Configuration backup is a per-device add-on, not on Free', async () => {
   const l = subscriptionLines({ tier: 'starter', devices: 80, services: { backup: true } });
   assert.deepEqual(l.lines.map(x => [x.price_data.product_data.metadata.kind, x.price_data.unit_amount, x.quantity]), [['license', 4900, 1], ['configbackup', 10, 80]]);
 });
+
+test('card payments stay off until CARD_PAYMENTS=on', async () => {
+  const { cardPaymentsOn, billingSummary } = await import('../src/lib/billing.js');
+  const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' };
+  assert.equal(cardPaymentsOn(env), false); assert.equal(billingSummary({}, env).enabled, false);
+  assert.equal(cardPaymentsOn({ ...env, CARD_PAYMENTS: 'on' }), true);
+  assert.equal(cardPaymentsOn({ CARD_PAYMENTS: 'on' }), false, 'needs Stripe too');
+});

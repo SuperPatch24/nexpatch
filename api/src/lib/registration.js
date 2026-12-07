@@ -7,7 +7,7 @@ import { randomInt, createHash } from 'node:crypto';
 import { TIERS, isTier, normalizeServices, hasAnyService, servicesString, serviceFeatureFields, FREE_FIELDS, TRIAL_DAYS } from './plans.js';
 
 export const REG_TABLE = 'Registrations';
-export const MODES = { invite: 'Invitation only (Free is open to anyone)', open: 'Open: anyone can start the free trial' };
+export const MODES = { invite: 'Invitation only: companies request a free trial and you approve it', open: 'Open: anyone can start the free trial' };
 export const INVITE_DAYS_DEFAULT = 14;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -71,14 +71,14 @@ export function inviteProblem(inv, { email = '', now = Date.now() } = {}) {
 export const isRegistered = t => !!(t && (t.plan || t.trialEndsAt || t.activatedAt));
 
 // What a new organization may do without an invitation.
-export function registrationDecision({ existing, mode = 'invite', invite = null, inviteError = '', wantsFree = false }) {
+export function registrationDecision({ existing, mode = 'invite', invite = null, inviteError = '', wantsFree = false, freeSelfServe = process.env.FREE_SELF_SERVE === 'on' }) {
   if (isRegistered(existing)) return { allowed: true, fields: null };              // reconnecting: nothing changes
   if (invite && !inviteError) return { allowed: true, fields: planFieldsFor(invite), invite };
   if (inviteError) return { allowed: false, message: inviteError };
-  if (wantsFree) return { allowed: true, fields: { ...FREE_FIELDS } };
+  if (wantsFree && freeSelfServe) return { allowed: true, fields: { ...FREE_FIELDS } };   // Free is by invitation unless FREE_SELF_SERVE=on
   if (mode === 'open') return { allowed: true, fields: null };                     // the 15-day trial, as before
   return { allowed: false, code: 'REGISTRATION_REQUIRED',
-    message: 'NexpatchOnline is by invitation. Start on the Free plan (up to 25 computers), buy a plan on nexpatchonline.com, or contact us for a quote and an invitation.' };
+    message: 'NexpatchOnline is by invitation. Request a free trial on nexpatchonline.com and we’ll send you a registration link, or enter the registration code you received.' };
 }
 
 export async function registrationMode() {

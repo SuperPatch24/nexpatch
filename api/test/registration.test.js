@@ -52,8 +52,9 @@ test('who may register: reconnecting always; new ones need a link, choose Free, 
   assert.equal(isRegistered({ activatedAt: 'x' }), true); assert.equal(isRegistered(null), false);
   assert.deepEqual(registrationDecision({ existing: { plan: 'trial' } }), { allowed: true, fields: null });
   const blocked = registrationDecision({ existing: null, mode: 'invite' });
-  assert.equal(blocked.allowed, false); assert.equal(blocked.code, 'REGISTRATION_REQUIRED'); assert.match(blocked.message, /Free plan/);
-  assert.equal(registrationDecision({ existing: null, mode: 'invite', wantsFree: true }).fields.tier, 'free');
+  assert.equal(blocked.allowed, false); assert.equal(blocked.code, 'REGISTRATION_REQUIRED'); assert.match(blocked.message, /free trial/);
+  assert.equal(registrationDecision({ existing: null, mode: 'invite', wantsFree: true, freeSelfServe: false }).allowed, false, 'Free is by invitation');
+  assert.equal(registrationDecision({ existing: null, mode: 'invite', wantsFree: true, freeSelfServe: true }).fields.tier, 'free');
   assert.deepEqual(registrationDecision({ existing: null, mode: 'open' }), { allowed: true, fields: null });
   const inv = { kind: 'trial', trialDays: 15 };
   assert.equal(registrationDecision({ existing: null, invite: inv }).fields.plan, 'trial');

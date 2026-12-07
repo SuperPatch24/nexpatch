@@ -54,7 +54,7 @@ test('wiring: the context header is checked on every request; sensitive routes r
   const http = read('../src/lib/http.js');
   assert.match(http, /x-nexpatch-context/); assert.match(http, /await applyPartnerContext\(request, user, minRole, options\);\n\s+const body = await handler/);
   assert.match(http, /getRow\('PartnerLinks', user\.tenantId, ctx\)/);
-  const blocked = { 'users.js': 5, 'org.js': 3, 'planrequest.js': 2, 'legal.js': 2, 'tenant.js': 1, 'security.js': 2, 'billing.js': 3 };
+  const blocked = { 'users.js': 5, 'org.js': 3, 'planrequest.js': 3, 'legal.js': 2, 'tenant.js': 1, 'security.js': 2, 'billing.js': 3 };
   for (const [f, n] of Object.entries(blocked)) assert.equal((read(`../src/functions/${f}`).match(/partner: false/g) || []).length, n, f);
   const p = read('../src/functions/partners.js');
   assert.equal((p.match(/NO_PARTNER\) \}\);/g) || []).length, 9);

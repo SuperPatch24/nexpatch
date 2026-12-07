@@ -84,6 +84,9 @@ Nothing is downloaded or published by the job. Table: `ManualApps`.
 
 ## Invitations and registration
 
+**Current setup (card payments off):** new companies request a 15-day free trial on the website (Contact form → "Free trial"). In Platform → Enquiries, **Approve 15-day trial** creates a single-use trial invitation for their email domain and shows the link to send them (it's emailed too once email sending is set up). When a trial ends, the company clicks **Ask for more time or a plan**; the request shows in Platform → Organizations, where you **Extend trial** or **Set paid plan** (you invoice them). Card payments stay off until the Function App has `CARD_PAYMENTS=on` (and live Stripe keys). The Free plan is only by invitation unless `FREE_SELF_SERVE=on`.
+
+
 - **Invitations** tab: choose **Invitation only** (default) or **Open**. In invitation-only mode anyone can still start on the **Free plan** (up to 25 computers, Patching only); paid plans need a card payment on the website or an invitation.
 - **Invite a company**: company, contact email, and what they get (trial with N days, a quoted paid plan, or Free). The link (`https://nexpatchonline.com/#register=REG-…`) is shown once and emailed when email is configured. It works once, expires (default 14 days, at most 60), and by default only for the invited email domain. **New link** replaces it; **Cancel** stops it.
 - **Card payments on the website** (Stripe Checkout without an account) create a "Card payment" invitation automatically when Stripe confirms the payment. The buyer sees the link on the confirmation screen and by email; the subscription is linked to their organization when they register.

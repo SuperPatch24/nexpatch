@@ -38,3 +38,11 @@ test('the page offers the Free plan, card checkout and registration links', () =
   assert.ok(/#register=/.test(html) && /#registered=/.test(html), 'registration and payment-return links are handled');
   assert.ok(html.includes("err.code=out.code"), 'API errors keep their code');
 });
+
+test('the website shows no prices: plans are by quote', () => {
+  const sec = html.slice(html.indexOf('id="pub-pricing"'), html.indexOf('id="enterpriseContact"'));
+  assert.ok(!/\$\d/.test(sec), 'no dollar amounts in the plans section');
+  const cards = /function renderPlanCards[\s\S]*?\n(?=const EST_TIERS)/.exec(html)[0];
+  assert.ok(!/money2?\(/.test(cards), 'plan cards show no prices');
+  assert.ok(cards.includes('Request a quote'));
+});

@@ -19,5 +19,5 @@ test('landing: security-first copy, report charts, no App packaging list price',
   assert.match(h, /Security-first patching for Microsoft Intune/);
   for (const t of ['Patching report', 'Installation report', 'Vulnerability report', 'Exposure window']) assert.ok(h.includes('<b>' + t + '</b>'), t);
   assert.ok(!/packagingPerMonth/.test(h), 'no App packaging price on the page');
-  assert.match(h, /App packaging and a dedicated packaging engineer are priced on request/);
+  assert.match(h, /data-quote="packaging">Contact us for a quote/);
 });

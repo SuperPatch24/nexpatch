@@ -910,7 +910,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <button class="linkbtn opt" type="button" data-scroll="pub-reports">Reports</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-how">How it works</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-security">Security</button>
-        <button class="linkbtn opt" type="button" data-scroll="pub-pricing">Pricing</button>
+        <button class="linkbtn opt" type="button" data-scroll="pub-pricing">Plans</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-faq">FAQ</button>
         <button class="linkbtn opt" type="button" data-scroll="pub-contact">Contact</button>
         <a class="linkbtn" href="/admin/" id="pubAdminLink" style="text-decoration:none;margin-left:8px;white-space:nowrap">Platform admin</a>
@@ -1014,7 +1014,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
             <li><b>One-click restore</b><span>Put a policy back as it was, create a deleted one again, or restore it as a copy, with its assignments.</span></li>
             <li><b>90 days of history</b><span>Browse any nightly backup, compare it with Intune now, or download it.</span></li>
           </ul>
-          <p class="small">An add-on for any paid plan, per computer. Included in the free trial.</p>
+          <p class="small">An add-on for any plan. Included in the free trial. Ask for it in your quote.</p>
         </div>
         <div class="mock" aria-hidden="true"><div class="mk-h"><i></i><i></i><i></i><span>Configuration backup</span></div>
           <div class="mk-r"><b>Windows 11 – BitLocker required</b><span>Deleted by jordan.lee</span><span class="pill p-vuln">Restore</span></div>
@@ -1117,8 +1117,8 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     </section>
 
     <section class="wrap sec" id="pub-pricing" aria-labelledby="pricingTitle">
-      <h2 class="big" id="pricingTitle">A platform license, plus a small price per device.</h2>
-      <p class="lede" id="pricingLede">Every plan starts with a 15-day free trial with full features. Request yours and we’ll send you a registration link. When the trial ends, we set up your plan with you. Prices in USD.</p>
+      <h2 class="big" id="pricingTitle">A plan for every fleet size, priced for you.</h2>
+      <p class="lede" id="pricingLede">Tell us how many computers you manage and which services you need, and we’ll send you a quote. Every plan starts with a 15-day free trial with full features.</p>
       <div class="features" id="planCards"></div>
       <p class="small" id="planNotes"></p>
       <div class="lp-pro" id="pub-packaging-service" aria-labelledby="proTitle">
@@ -1138,16 +1138,6 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <button class="btn primary lg" type="button" data-quote="packaging">Contact us for a quote</button>
         </div>
       </div>
-      <div class="panel" id="estimator" style="margin-top:24px"><div class="panel-head"><div><h2>Estimate your monthly cost</h2><p class="small" style="margin:0">Choose Patching, App Control or both. Each plan includes the platform license. App packaging and a dedicated packaging engineer are priced on request: <button class="linkbtn" type="button" data-quote="packaging" style="padding:0;text-decoration:underline">contact us for a quote</button>.</p></div></div>
-        <div class="grid2" style="margin-top:12px">
-          <label class="field"><span>Managed devices</span><input id="estDevices" type="number" min="1" max="100000" value="100"></label>
-          <label class="field"><span>Plan</span><select id="estTier"></select></label>
-          <label class="field"><span>Billing for the platform license</span><select id="estBilling"><option value="monthly">Monthly</option><option value="annual">Annual (save 15%)</option></select></label>
-          </div>
-        <fieldset class="svc-pick" style="margin-top:12px"><legend>Services <span class="small">(choose at least one)</span></legend><label class="check"><input type="checkbox" id="estPatch" data-svc="patching" checked><span><b>Patching</b><small>Verified apps kept up to date, per device</small></span></label><label class="check"><input type="checkbox" id="estAC" data-svc="appControl"><span><b>App Control</b><small>Policy building and deployment, per device</small></span></label><label class="check"><input type="checkbox" id="estBk" data-svc="backup"><span><b>Configuration backup</b><small>Nightly Intune backup, change alerts and restore, per device</small></span></label></fieldset>
-        <dl class="pk-review" id="estOut" aria-live="polite"></dl>
-        <div class="row" style="align-items:center"><button class="btn primary" type="button" id="estTrial">Start 15-day free trial</button><span class="small" id="estMsg"></span></div>
-      </div>
       <div class="panel" id="enterpriseContact" style="margin-top:28px"><div class="panel-head"><div><h2>Talk to sales</h2><p class="small" style="margin:0">Ask for a quote and an invitation to register, an Enterprise quote, a dedicated packaging engineer, or a product demonstration.</p></div></div>
         <form id="salesForm" class="grid2" style="margin-top:12px">
           <label class="field"><span>Your name *</span><input name="name" required maxlength="120" autocomplete="name"></label>
@@ -1155,7 +1145,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <label class="field"><span>Company *</span><input name="company" required maxlength="160" autocomplete="organization"></label>
           <label class="field"><span>Country</span><input name="country" maxlength="80" autocomplete="country-name"></label>
           <label class="field"><span>Managed devices</span><select name="devices"><option value="Not sure">Not sure yet</option><option>1–25</option><option>26–100</option><option>101–300</option><option>301–500</option><option>501–1,000</option><option>1,000+</option></select></label>
-          <label class="field"><span>What is it about?</span><select name="topic" id="salesTopic"><option value="trial">Free trial (15 days)</option><option value="invite">Quote and invitation</option><option value="enterprise">Enterprise plan</option><option value="packaging">Dedicated packaging engineer</option><option value="demo">Product demo</option><option value="other">Something else</option></select></label>
+          <label class="field"><span>What is it about?</span><select name="topic" id="salesTopic"><option value="trial">Free trial (15 days)</option><option value="invite">Request a quote</option><option value="enterprise">Enterprise plan</option><option value="packaging">Dedicated packaging engineer</option><option value="demo">Product demo</option><option value="other">Something else</option></select></label>
           <label class="field" style="grid-column:1/-1"><span>What would you like to discuss?</span><textarea name="message" rows="3" maxlength="3000" placeholder="Tenants, requirements, demo request…"></textarea></label>
           <label class="check" style="grid-column:1/-1"><input type="checkbox" name="consent" required><span>It’s okay for NexpatchOnline to contact me about this enquiry.</span></label>
           <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -4764,13 +4754,13 @@ function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / 
 
 function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;const card=cardOn(),open=REG.mode==='open';
  const range=t=>(t.minDevices?t.minDevices.toLocaleString():'1')+'–'+t.maxDevices.toLocaleString()+' computers';
- const paid=(id)=>{const t=T[id];return '<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:2rem;margin:4px 0">'+money(t.flat)+' <small>/ month</small></h3>'+
-  '<p class="plan-range">'+range(t)+'</p><p>Platform license. Patching '+(t.perDevice?'<b>'+money2(t.perDevice)+'</b> per computer per month':'included, no per-computer charge')+'.</p>'+
-  '<p class="small">'+(t.annual?'Annual license: '+money(r2(t.flat*12*(1-PLANS.annualDiscount)))+' per year (save 15%).':'Monthly billing only.')+'</p>'+
-  '<div class="plan-btns">'+(open?'<button class="btn primary" type="button" data-trial="'+id+'">Start 15-day free trial</button>':'<button class="btn primary" type="button" data-quote="trial">Request a free trial</button>')+(card?'<button class="btn" type="button" data-buy="'+id+'">Buy now</button>':'')+'</div></div>'};
- el.innerHTML=['starter','pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:2rem;margin:4px 0">Custom</h3><p class="plan-range">More than '+T.proplus.maxDevices.toLocaleString()+' computers</p><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
- $('#planNotes').textContent='Paid plans: pick Patching, App Control or both. App Control (policy building and deployment) adds '+money2(PLANS.appControlPerDevice)+' and Configuration backup (nightly Intune backup, change alerts and restore) adds '+money2(PLANS.backupPerDevice)+' per computer per month. Annual billing discounts the platform license by 15%. After your trial, contact us to extend it or start a plan; we invoice you.';
- const keep=$('#estTier').value;$('#estTier').innerHTML=EST_TIERS.map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');if(keep)$('#estTier').value=keep;estUpdate(!keep)}
+ const what={starter:'Patching for verified apps, update rings and reports for a smaller fleet.',pro:'Everything in Starter, with more custom app builds and package requests, and annual billing.',proplus:'Everything in Pro for larger fleets, with the highest monthly limits.'};
+ const paid=(id)=>{const t=T[id];return '<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:1.6rem;margin:4px 0">'+range(t)+'</h3>'+
+  '<p>'+what[id]+'</p><p class="small">'+t.customApps+' custom app builds and '+t.packageRequests+' package requests a month.'+(t.annual?' Monthly or annual billing.':' Monthly billing.')+'</p>'+
+  '<div class="plan-btns"><button class="btn primary" type="button" data-quote="invite">Request a quote</button>'+(open?'<button class="btn" type="button" data-trial="'+id+'">Start 15-day free trial</button>':'<button class="btn" type="button" data-quote="trial">Request a free trial</button>')+(card?'<button class="btn" type="button" data-buy="'+id+'">Buy now</button>':'')+'</div></div>'};
+ el.innerHTML=['starter','pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:1.6rem;margin:4px 0">More than '+T.proplus.maxDevices.toLocaleString()+' computers</h3><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
+ $('#planNotes').textContent='Add App Control and Configuration backup to any plan. Your quote covers the platform license and the services you choose; annual billing is available on Pro and above.';
+ if($('#estTier')){const keep=$('#estTier').value;$('#estTier').innerHTML=EST_TIERS.map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');if(keep)$('#estTier').value=keep;estUpdate(!keep)}}
 const EST_TIERS=['starter','pro','proplus'];
 function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=EST_TIERS.find(i=>PLANS.tiers[i].maxDevices>=d);
  if(auto){ $('#estTier').value=fit||'proplus'; }
@@ -4780,8 +4770,8 @@ function estUpdate(auto){const d=Number($('#estDevices').value)||0;const fit=EST
  orgRows($('#estOut'),t.free?[['Price','Free'],['Includes','Patching for up to '+t.maxDevices+' computers']]:svcRows(e,t,e.n.toLocaleString()+' computers'));
  const go=$('#estTrial');go.disabled=!svcAny(sv)||!fit;go.textContent=REG.mode==='open'?'Start 15-day free trial':'Request a free trial';
  $('#estMsg').textContent=!svcAny(sv)?'Choose at least one service.':!fit?'Over '+PLANS.tiers.proplus.maxDevices.toLocaleString()+' computers: contact sales for an Enterprise quote.':e.over?'This plan covers up to '+t.maxDevices.toLocaleString()+' computers. Pick '+PLANS.tiers[fit].label+' or larger.':t.free?'App Control and Configuration backup aren’t included in Free.':''}
-['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC','estBk'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
-$('#estTrial').addEventListener('click',()=>{const tier=$('#estTier').value;if(REG.mode==='open')return startTrial(tier,svcRead('est'));goQuote('trial')});
+if($('#estimator')){['estDevices'].forEach(id=>$('#'+id).addEventListener('input',()=>estUpdate(true)));['estTier','estBilling','estPatch','estAC','estBk'].forEach(id=>$('#'+id).addEventListener('change',()=>estUpdate(false)));
+$('#estTrial').addEventListener('click',()=>{const tier=$('#estTier').value;if(REG.mode==='open')return startTrial(tier,svcRead('est'));goQuote('trial')});}
 /* Buy on the website: Stripe Checkout, then a registration link */
 const BUY_TIERS=['starter','pro','proplus'];
 function openBuy(tier,o){o=o||{};const T=PLANS.tiers;$('#buyTier').innerHTML=BUY_TIERS.map(i=>'<option value="'+i+'">'+T[i].label+' ('+(T[i].minDevices)+'–'+T[i].maxDevices+' computers)</option>').join('');

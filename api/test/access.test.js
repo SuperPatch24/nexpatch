@@ -43,7 +43,7 @@ test('portal: App packaging has its own page and menu item, hidden when the serv
   assert.match(h, /body\[data-off~=apps\]\[data-off~=appControl\] \.nav a\[data-view=agent\]/);
   assert.ok(!/<details class="panel" id="catalogPackaging"/.test(h), 'packaging is no longer folded into the catalog');
   for (const p of ['planReq', 'planDlg']) for (const k of ['Patch', 'Pkg', 'AC']) assert.ok(h.includes(`id="${p}${k}"`), p + k);
-  assert.ok(h.includes('id="estPatch"') && h.includes('id="estAC"') && !h.includes('id="estPkg"'), 'App packaging is quoted, not on the public estimator');
+  assert.ok(!h.includes('id="estimator"') && !h.includes('id="estPkg"'), 'no public cost estimator: prices are by quote');
 });
 test('landing: one closing call to action; browser extension internals are not shown', () => {
   const h = read('../../public/index.html');

@@ -1118,7 +1118,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
 
     <section class="wrap sec" id="pub-pricing" aria-labelledby="pricingTitle">
       <h2 class="big" id="pricingTitle">A plan for every fleet size, priced for you.</h2>
-      <p class="lede" id="pricingLede">Tell us how many computers you manage and which services you need, and we’ll send you a quote. Every plan starts with a 15-day free trial with full features.</p>
+      <p class="lede" id="pricingLede">Up to 50 computers? Start on Starter, free for your first year. For larger fleets, tell us how many computers you manage and which services you need, and we’ll send you a quote and a 15-day free trial.</p>
       <div class="features" id="planCards"></div>
       <p class="small" id="planNotes"></p>
       <div class="lp-pro" id="pub-packaging-service" aria-labelledby="proTitle">
@@ -3095,11 +3095,16 @@ function renderPlanBanner(){
   const b=$('#planBanner'); const pl=liveMode() && SERVER.me && SERVER.me.plan;
   const acc=liveMode()&&SERVER.me&&SERVER.me.accessStatus;
   if(acc==='suspended'){ b.hidden=false; b.className='plan-banner ended'; b.innerHTML='<span>'+esc(SERVER.me.accessMessage||'Your organization is suspended, so changes are turned off.')+'</span>'; return; }
-  if(pl && pl.free && pl.overLimit){ const o=pl.overLimit, sug=o.suggest&&PLANS.tiers[o.suggest]?PLANS.tiers[o.suggest].label:'a paid plan'; b.hidden=false; b.className='plan-banner '+(o.blocked?'ended':'trial');
-    b.innerHTML='<span><b>'+Number(o.devices).toLocaleString()+' computers</b> is more than the Free plan’s 25. '+(o.blocked?'Publishing is paused until you choose '+esc(sug)+'.':'Choose '+esc(sug)+' by '+new Date(o.graceEndsAt).toLocaleDateString()+' to keep publishing.')+'</span><span><a href="#organization">Choose a plan</a></span>'; return; }
-  if(!pl || pl.plan==='active'){ b.hidden=true; return; }
-  const asked=pl.extensionRequestedAt, admin=['admin','owner'].includes(currentRole());
+  const asked=pl&&pl.extensionRequestedAt, admin=['admin','owner'].includes(currentRole());
   const contact = asked ? '<span class="small">You asked us on '+new Date(asked).toLocaleDateString()+'. We’ll be in touch.</span>' : admin ? '<button class="btn small primary" type="button" data-ext-ask>Ask for more time or a plan</button>' : '<span class="small">Ask an owner or admin to contact NexpatchOnline.</span>';
+  if(pl && pl.overLimit){ const o=pl.overLimit, sug=o.suggest&&PLANS.tiers[o.suggest]?PLANS.tiers[o.suggest].label:'a paid plan', name=o.planName||'the Free plan'; b.hidden=false; b.className='plan-banner '+(o.blocked?'ended':'trial');
+    b.innerHTML='<span><b>'+Number(o.devices).toLocaleString()+' computers</b> is more than '+esc(name)+' covers ('+(o.cap||25)+'). '+(o.blocked?'Publishing is paused until you move to '+esc(sug)+'.':'Move to '+esc(sug)+' by '+new Date(o.graceEndsAt).toLocaleDateString()+' to keep publishing.')+'</span><span>'+contact+'</span>'; return; }
+  if(pl && pl.offer==='starter-free'){ const end=new Date(pl.offerEndsAt).toLocaleDateString();
+    if(pl.active && pl.daysLeft>30){ b.hidden=true; return; }
+    b.hidden=false; b.className='plan-banner '+(pl.active?'trial':'ended');
+    b.innerHTML=pl.active?'<span><b>Your free Starter year</b> ends on '+end+' ('+pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left). Contact us to keep going on a paid plan.</span><span>'+contact+'</span>'
+      :'<span><b>Your free Starter year ended on '+end+'.</b> Publishing and inventory sync are paused; everything else stays available. Contact NexpatchOnline to continue.</span><span>'+contact+'</span>'; return; }
+  if(!pl || pl.plan==='active'){ b.hidden=true; return; }
   b.hidden=false; b.className='plan-banner '+(pl.active?'trial':'ended');
   b.innerHTML = pl.active ? '<span><b>Free trial:</b> '+pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left'+(pl.trialEndsAt?', until '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'.</span><span>'+contact+'</span>'
     : '<span><b>Your free trial has ended.</b> Publishing and inventory sync are paused; everything else stays available. Contact NexpatchOnline to extend the trial or start a plan.</span><span>'+contact+'</span>';
@@ -3138,26 +3143,29 @@ function friendlyAuthError(e){
 }
 function sessionFromAccount(a){ return {email:a.username, name:a.name || nameFromEmail(a.username), tenantId:a.tenantId, demo:false, at:new Date().toISOString()}; }
 /* ---------- Registration: an invitation code, the Free plan, or (in open mode) the trial ---------- */
-const REG={mode:'invite',card:false,cardTest:false,paidSession:''};
+const REG={mode:'invite',card:false,cardTest:false,paidSession:'',starter:true};
 function regCode(){ try{ return localStorage.getItem('nx-reg')||''; }catch(e){ return ''; } }
 function regFree(){ try{ return localStorage.getItem('nx-plan')==='free'; }catch(e){ return false; } }
-function regPending(){ return !!(regCode()||regFree()); }
+function regStarter(){ try{ return localStorage.getItem('nx-plan')==='starter-free'; }catch(e){ return false; } }
+function regPending(){ return !!(regCode()||regFree()||regStarter()); }
 function regClear(){ try{ localStorage.removeItem('nx-reg'); localStorage.removeItem('nx-plan'); }catch(e){} }
 function regSetCode(c){ try{ localStorage.setItem('nx-reg',c); localStorage.removeItem('nx-plan'); }catch(e){} }
-function regBody(){ const c=regCode(); return c?{registration:c}:regFree()?{plan:'free'}:{}; }
+function regBody(){ const c=regCode(); return c?{registration:c}:regFree()?{plan:'free'}:regStarter()?{plan:'starter-free'}:{}; }
 const REG_RE=/^REG-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/;
 function captureRegHash(){ const h=location.hash;
   let m=/^#register=([A-Za-z0-9%-]{8,60})$/.exec(h);
   if(m){ const c=decodeURIComponent(m[1]).toUpperCase().trim(); if(REG_RE.test(c)){ regSetCode(c); setTimeout(regApplyLabels,0); } history.replaceState(null,'',location.pathname+(SESSION&&!SESSION.demo?'#connect':'#login')); return; }
   m=/^#registered=(cs_(?:test|live)_[A-Za-z0-9]{10,200})$/.exec(h);
   if(m){ REG.paidSession=m[1]; history.replaceState(null,'',location.pathname+'#home'); setTimeout(openPaidDlg,0); } }
+function startStarter(){ try{ localStorage.setItem('nx-plan','starter-free'); localStorage.removeItem('nx-reg'); }catch(e){} regApplyLabels(); location.hash=SESSION&&!SESSION.demo?'#connect':'#login'; }
 function startFree(){ try{ localStorage.setItem('nx-plan','free'); localStorage.removeItem('nx-reg'); }catch(e){} regApplyLabels(); location.hash=SESSION&&!SESSION.demo?'#connect':'#login'; }
 function goQuote(topic){ const go=()=>{ const t=document.getElementById('salesTopic'); if(t) t.value=topic||'trial'; const f=document.getElementById('enterpriseContact'); if(f){ f.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const i=f.querySelector('input[name=name]'); if(i) i.focus({preventScroll:true}); },500); } };
   if($('#public').hidden){ location.hash='#home'; setTimeout(go,60); } else go(); }
-async function loadRegistrationMode(){ if(!CFG.apiBaseUrl) return; try{ const r=await (await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/registration')).json(); REG.mode=r.mode==='open'?'open':'invite'; REG.card=!!r.cardCheckout; REG.cardTest=!!r.cardTest; }catch(e){} regApplyLabels(); }
+async function loadRegistrationMode(){ if(!CFG.apiBaseUrl) return; try{ const r=await (await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/registration')).json(); REG.mode=r.mode==='open'?'open':'invite'; REG.card=!!r.cardCheckout; REG.cardTest=!!r.cardTest; REG.starter=r.starterOffer!==false; }catch(e){} regApplyLabels(); }
 function cardOn(){ if(REG.card) return true; try{ return REG.cardTest && localStorage.getItem('nexpatch.cardtest')==='1'; }catch(e){ return false; } }
-function regApplyLabels(){ $$('[data-trial]').forEach(b=>{ if(!b.closest('#planCards')) b.textContent=REG.mode==='open'?'Try it free for 15 days':'Request a free trial'; });
+function regApplyLabels(){ $$('[data-trial]').forEach(b=>{ if(!b.closest('#planCards')) b.textContent=REG.mode==='open'?'Try it free for 15 days':REG.starter?'Start free for 1 year':'Request a free trial'; });
   const n=$('#trialNote'); if(n) n.innerHTML=regCode()?'<b>You’re invited.</b> Sign in with a Global Administrator of your Microsoft 365 tenant, then approve NexpatchOnline. Your plan starts when you connect.'
+    : regStarter()?'<b>Starter, free for 1 year.</b> Sign in with a Global Administrator of your Microsoft 365 tenant, then approve NexpatchOnline. Covers up to 50 computers with Patching.'
     : regFree()?'<b>Free plan.</b> Sign in with a Global Administrator of your Microsoft 365 tenant, then approve NexpatchOnline. Free covers up to 25 computers with Patching.'
     : REG.mode==='open'?'<b>New here?</b> Signing in starts your 15-day free trial. No credit card needed.'
     : '<b>New here?</b> <a href="#home" data-reg-quote>Request a free trial</a> and we’ll send you a registration link. Already have one? Open it, then sign in.';
@@ -3169,15 +3177,18 @@ function renderRegBox(){ const box=$('#regBox'); if(!box) return; box.innerHTML=
   const connectNow=approved?' <button class="btn small primary" type="button" data-reg-connect>Connect now</button>':'';
   if(code){ box.innerHTML='<div class="note info"><b>Registering with your invitation</b> '+esc(code)+'. Your plan starts when you approve and connect.'+connectNow+' <button class="linkbtn" type="button" data-reg-clear>Use a different option</button></div>'; return; }
   if(free){ box.innerHTML='<div class="note info"><b>Free plan:</b> up to 25 computers, Patching only.'+connectNow+' <button class="linkbtn" type="button" data-reg-clear>Change</button></div>'; return; }
+  if(regStarter()){ box.innerHTML='<div class="note info"><b>Starter, free for 1 year:</b> up to 50 computers with Patching. No credit card.'+connectNow+' <button class="linkbtn" type="button" data-reg-clear>Change</button></div>'; return; }
   const codeCard='<div class="reg-choice"><h3>I have a registration code</h3><p>From the invitation NexpatchOnline sent you.</p><input id="regCodeIn" placeholder="REG-XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Registration code"><div class="row"><button class="btn small primary" type="button" data-reg-code>Use code</button></div></div>';
   if(mode==='open'){ box.innerHTML='<div class="reg-choices">'+codeCard+'<div class="reg-choice"><h3>Start the free trial</h3><p>15 days with full features. Approve below to start.</p></div></div><p class="small" id="regMsg" role="status"></p>'; return; }
   if(btn) btn.disabled=true;
-  box.innerHTML='<p style="margin:0 0 4px"><b>Enter your registration code to continue.</b> NexpatchOnline is by invitation.</p><div class="reg-choices">'+codeCard+
-    '<div class="reg-choice"><h3>Request a free trial</h3><p>15 days with full features. We’ll send you a registration code.</p><div class="row"><button class="btn small primary" type="button" data-reg-quote="trial">Request a trial</button></div></div>'+
+  box.innerHTML='<p style="margin:0 0 4px"><b>Choose how to register your organization.</b></p><div class="reg-choices">'+
+    (REG.starter?'<div class="reg-choice"><h3>Starter, free for 1 year</h3><p>Up to 50 computers with Patching. No credit card.</p><div class="row"><button class="btn small primary" type="button" data-reg-starter>Start free</button></div></div>':'')+codeCard+
+    '<div class="reg-choice"><h3>Request a free trial</h3><p>15 days with every feature, for larger fleets. We’ll send you a registration code.</p><div class="row"><button class="btn small" type="button" data-reg-quote="trial">Request a trial</button></div></div>'+
     (cardOn()?'<div class="reg-choice"><h3>Buy a plan</h3><p>Pay by card, then register with the link we email you.</p><div class="row"><button class="btn small" type="button" data-buy="">See plans</button></div></div>':'')+
     '<div class="reg-choice"><h3>Get a quote</h3><p>Tell us about your fleet. We send a quote and an invitation.</p><div class="row"><button class="btn small" type="button" data-reg-quote="invite">Contact us</button></div></div></div><p class="small" id="regMsg" role="status"></p>'; }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-reg-code],[data-reg-free],[data-reg-clear],[data-reg-quote],[data-reg-connect],[data-start-free]'); if(!b) return;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-reg-starter],[data-reg-code],[data-reg-free],[data-reg-clear],[data-reg-quote],[data-reg-connect],[data-start-free]'); if(!b) return;
   if(b.hasAttribute('data-start-free')){ startFree(); return; }
+  if(b.hasAttribute('data-reg-starter')){ try{ localStorage.setItem('nx-plan','starter-free'); localStorage.removeItem('nx-reg'); }catch(_){} renderConnect(); return; }
   if(b.hasAttribute('data-reg-quote')){ e.preventDefault(); goQuote(b.getAttribute('data-reg-quote')||'trial'); return; }
   if(b.hasAttribute('data-reg-clear')){ regClear(); renderConnect(); return; }
   if(b.hasAttribute('data-reg-free')){ try{ localStorage.setItem('nx-plan','free'); localStorage.removeItem('nx-reg'); }catch(_){} renderConnect(); return; }
@@ -4755,10 +4766,13 @@ function svcRows(e,t,devLabel){return[['Platform license',money(e.platform)+' / 
 function renderPlanCards(){const el=$('#planCards');if(!el)return;const T=PLANS.tiers;const card=cardOn(),open=REG.mode==='open';
  const range=t=>(t.minDevices?t.minDevices.toLocaleString():'1')+'–'+t.maxDevices.toLocaleString()+' computers';
  const what={starter:'Patching for verified apps, update rings and reports for a smaller fleet.',pro:'Everything in Starter, with more custom app builds and package requests, and annual billing.',proplus:'Everything in Pro for larger fleets, with the highest monthly limits.'};
+ const starterOffer=()=>'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Starter · free for 1 year</p><h3 style="font-size:1.6rem;margin:4px 0">Up to 50 computers</h3>'+
+  '<p>Patching for verified apps, update rings and reports, free for your first year. No credit card.</p><p class="small">Sign up and connect Intune in minutes. After the first year, contact us to continue on a paid plan.</p>'+
+  '<div class="plan-btns"><button class="btn primary" type="button" data-start-starter>Start free</button><button class="btn" type="button" data-quote="invite">Request a quote</button></div></div>';
  const paid=(id)=>{const t=T[id];return '<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">'+t.label+(id==='pro'?' · most popular':'')+'</p><h3 style="font-size:1.6rem;margin:4px 0">'+range(t)+'</h3>'+
   '<p>'+what[id]+'</p><p class="small">'+t.customApps+' custom app builds and '+t.packageRequests+' package requests a month.'+(t.annual?' Monthly or annual billing.':' Monthly billing.')+'</p>'+
   '<div class="plan-btns"><button class="btn primary" type="button" data-quote="invite">Request a quote</button>'+(open?'<button class="btn" type="button" data-trial="'+id+'">Start 15-day free trial</button>':'<button class="btn" type="button" data-quote="trial">Request a free trial</button>')+(card?'<button class="btn" type="button" data-buy="'+id+'">Buy now</button>':'')+'</div></div>'};
- el.innerHTML=['starter','pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:1.6rem;margin:4px 0">More than '+T.proplus.maxDevices.toLocaleString()+' computers</h3><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
+ el.innerHTML=(REG.starter?starterOffer():paid('starter'))+['pro','proplus'].map(paid).join('')+'<div class="feature" style="display:flex;flex-direction:column"><p class="eyebrow">Enterprise</p><h3 style="font-size:1.6rem;margin:4px 0">More than '+T.proplus.maxDevices.toLocaleString()+' computers</h3><p>Custom limits, multi-tenant environments, onboarding, security reviews and priority support.</p><div class="plan-btns"><button class="btn primary" type="button" data-quote="enterprise">Contact sales</button></div></div>';
  $('#planNotes').textContent='Add App Control and Configuration backup to any plan. Your quote covers the platform license and the services you choose; annual billing is available on Pro and above.';
  if($('#estTier')){const keep=$('#estTier').value;$('#estTier').innerHTML=EST_TIERS.map(i=>'<option value="'+i+'">'+T[i].label+'</option>').join('');if(keep)$('#estTier').value=keep;estUpdate(!keep)}}
 const EST_TIERS=['starter','pro','proplus'];
@@ -4789,10 +4803,11 @@ $('#buyForm').addEventListener('submit',async e=>{e.preventDefault();const email
  try{const res=await fetch(CFG.apiBaseUrl.replace(/[/]+$/,'')+'/public/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,company,tier:$('#buyTier').value,billing:$('#buyBilling').value,devices:Number($('#buyDevices').value)||0,services:svcRead('buy')})});
   const out=await res.json().catch(()=>({}));if(!res.ok||!out.url)throw new Error(out.error||'Payment couldn’t start. Try again in a minute.');location.href=out.url}
  catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Continue to payment'}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-start-starter]')){startStarter();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;if(!cardOn()){goQuote('invite');return}openBuy(b.dataset.buy||'pro')});
 /* "Try it free": remember which plan the visitor looked at, then send them to sign in. Nothing is charged; the trial starts when they connect. */
 function startTrial(tier,sv){sv=sv&&typeof sv==='object'?sv:null;try{localStorage.setItem('nexpatch.interest',JSON.stringify({tier:PLANS.tiers[tier]?tier:'pro',appControl:!!(sv&&sv.appControl),services:sv}))}catch(e){}location.hash='#login'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');if(!b)return;if(REG.mode!=='open'){e.preventDefault();goQuote('trial')}else startTrial(b.dataset.trial,false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-trial]');if(!b)return;if(REG.mode!=='open'){e.preventDefault();if(REG.starter&&!b.closest('#planCards'))startStarter();else goQuote('trial')}else startTrial(b.dataset.trial,false)});
 let _interest=null;function takeInterestOnce(){if(_interest===null)_interest=takeInterest();return _interest}
 function takeInterest(){try{const v=JSON.parse(localStorage.getItem('nexpatch.interest')||'null');localStorage.removeItem('nexpatch.interest');return v&&PLANS.tiers[v.tier]?{interestTier:v.tier,interestAppControl:!!v.appControl,...(svcAny(v.services)?{interestServices:v.services}:{})}:{}}catch(e){return{}}}
 regApplyLabels();loadRegistrationMode();

@@ -8,6 +8,7 @@ import { isTier, normalizeServices, hasAnyService, servicesString } from '../lib
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 import { REG_TABLE, regHash, looksLikeReg, inviteProblem, registrationDecision, registrationMode, isRegistered } from '../lib/registration.js';
 import { linkCheckoutSubscription } from './billing.js';
+import { notifyPlatformAdmins } from '../lib/email.js';
 
 // POST /api/tenant/activate – called after an administrator approves NexpatchOnline.
 // Allowed for Entra Global/Intune administrators, existing owners, or the very first activation of an organization.
@@ -15,7 +16,7 @@ app.http('tenantActivate', {
   methods: ['POST'],
   authLevel: 'anonymous',
   route: 'tenant/activate',
-  handler: withUser(async (req, _ctx, user) => {
+  handler: withUser(async (req, context, user) => {
     const tid = user.tenantId;
     await rateLimit('signupIp', clientIp(req));
     await rateLimit('signup', tid);
@@ -36,7 +37,7 @@ app.http('tenantActivate', {
       if (!looksLikeReg(body.registration)) inviteError = 'That registration link isn’t valid. Ask NexpatchOnline for a new one.';
       else { invite = await getRow(REG_TABLE, 'inv', regHash(body.registration)); inviteError = inviteProblem(invite, { email: user.email }); }
     }
-    const decision = registrationDecision({ existing, mode: await registrationMode(), invite, inviteError, wantsFree: body?.plan === 'free' });
+    const decision = registrationDecision({ existing, mode: await registrationMode(), invite, inviteError, wantsFree: body?.plan === 'free', wantsStarter: body?.plan === 'starter-free' });
     if (!decision.allowed) throw new HttpError(403, decision.message, decision.code || 'REGISTRATION_INVALID');
 
     await graph(tid, '/beta/deviceManagement/detectedApps?$top=1'); // proves the approval works
@@ -46,8 +47,12 @@ app.http('tenantActivate', {
     if (decision.invite) {
       await putRow(REG_TABLE, 'inv', decision.invite.rowKey, { usedAt: new Date().toISOString(), usedBy: tid, usedByEmail: user.email || '' });
       await audit(tid, user.email || user.userId, 'registered', `With an invitation (${decision.invite.kind}${decision.invite.tier ? ', ' + decision.invite.tier : ''})`);
-      if (decision.invite.kind === 'checkout') await linkCheckoutSubscription(tid, decision.invite).catch(e => _ctx.warn?.(`Linking the subscription failed: ${e.message}`));
+      if (decision.invite.kind === 'checkout') await linkCheckoutSubscription(tid, decision.invite).catch(e => context.warn?.(`Linking the subscription failed: ${e.message}`));
     } else if (!isRegistered(existing) && body?.plan === 'free') await audit(tid, user.email || user.userId, 'registered', 'On the Free plan');
+    else if (!isRegistered(existing) && body?.plan === 'starter-free' && decision.fields?.offer) {
+      await audit(tid, user.email || user.userId, 'registered', 'Starter free for 1 year (website offer)');
+      await notifyPlatformAdmins({ subject: `New sign-up: Starter free year`, tags: ['registration'], htmlContent: `<p>${user.email || user.userId} registered their organization on the free Starter year (up to 50 computers).</p>`, textContent: `${user.email || user.userId} registered on the free Starter year.` }, context).catch(() => {});
+    }
 
     // The person who connects the organization becomes its first owner.
     if (!members.some(m => m.kind === 'member' && m.role === 'owner')) {

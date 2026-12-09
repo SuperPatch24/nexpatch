@@ -40,7 +40,7 @@ app.http('orgTrialExtension', { methods: ['POST', 'DELETE'], authLevel: 'anonymo
     if (!t) throw new HttpError(404, 'Your organization isn’t connected yet.');
     const who = user.email || user.userId;
     if (req.method === 'DELETE') { await saveTenant(user.tenantId, { extReqAt: '', extReqBy: '', extReqNote: '' }); await audit(user.tenantId, who, 'cancelled trial extension request', ''); return { ok: true }; }
-    if (t.plan === 'active') throw new HttpError(409, 'Your organization already has a plan.');
+    if (t.plan === 'active' && t.offer !== 'starter-free') throw new HttpError(409, 'Your organization already has a plan.');
     const note = String((await readJson(req)).note || '').trim().slice(0, 500);
     const at = new Date().toISOString();
     await saveTenant(user.tenantId, { extReqAt: at, extReqBy: who, extReqNote: note });

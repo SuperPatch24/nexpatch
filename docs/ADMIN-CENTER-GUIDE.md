@@ -82,6 +82,10 @@ Nothing is downloaded or published by the job. Table: `ManualApps`.
 - Restore puts an item back (PATCH/PUT), creates a deleted one again, or makes a copy, with its assignments (assignments to deleted groups are skipped). Apps whose installer lives in Intune (Win32, line-of-business) can't be created again from a backup; their assignments can be restored.
 - Needs the Configuration backup permission set (`CLIENT_ID_CONFIGBACKUP`; see docs/PERMISSION-SETS.md).
 
+## Starter free for 1 year (website offer)
+
+Anyone can register from the website on **Starter, free for 1 year**: up to 50 computers, Patching only, no card and no approval. You get an email (when email is set up) and the organization shows as Starter with the note "Starter free for 1 year". Over 50 computers they get 14 days, then publishing pauses. From 30 days before the year ends they see a banner and can **Ask for more time or a plan**; when the year ends, publishing and inventory sync pause like an ended trial. Set their paid plan (or extend) in Platform → Organizations. Turn the offer off with `STARTER_OFFER=off` on the Function App.
+
 ## Invitations and registration
 
 **Current setup (card payments off):** new companies request a 15-day free trial on the website (Contact form → "Free trial"). In Platform → Enquiries, **Approve 15-day trial** creates a single-use trial invitation for their email domain and shows the link to send them (it's emailed too once email sending is set up). When a trial ends, the company clicks **Ask for more time or a plan**; the request shows in Platform → Organizations, where you **Extend trial** or **Set paid plan** (you invoice them). Card payments stay off until the Function App has `CARD_PAYMENTS=on` (and live Stripe keys). The Free plan is only by invitation unless `FREE_SELF_SERVE=on`.

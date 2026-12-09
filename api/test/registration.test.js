@@ -76,10 +76,28 @@ test('buying on the website without an account', () => {
 
 test('wiring: activation checks registration; webhook and confirmation page make the link; Admin Center routes', () => {
   const t = readFileSync(new URL('../src/functions/tenant.js', import.meta.url), 'utf8');
-  assert.match(t, /registrationDecision\(\{ existing, mode: await registrationMode\(\), invite, inviteError, wantsFree: body\?\.plan === 'free' \}\)/);
+  assert.match(t, /registrationDecision\(\{ existing, mode: await registrationMode\(\), invite, inviteError, wantsFree: body\?\.plan === 'free', wantsStarter: body\?\.plan === 'starter-free' \}\)/);
   assert.ok(t.indexOf('registrationDecision(') < t.indexOf("graph(tid, '/beta/deviceManagement/detectedApps?$top=1')"), 'checked before anything is saved');
   const b = readFileSync(new URL('../src/functions/billing.js', import.meta.url), 'utf8');
   assert.match(b, /sub\?\.metadata\?\.registration === 'pending'/); assert.match(b, /route: 'public\/checkout\/\{session\}'/);
   const r = readFileSync(new URL('../src/functions/registrations.js', import.meta.url), 'utf8');
   for (const route of ["'platform/registrations'", "'platform/registrations/mode'", "'platform/registrations/{id}/resend'"]) assert.ok(r.includes(route), route);
+});
+
+test('Starter free for one year: anyone can register, up to 50 computers, ends after a year', async () => {
+  const { starterOfferFields, freeOverLimit, deviceCapOf, STARTER_OFFER } = await import('../src/lib/plans.js');
+  const { planStatus } = await import('../src/lib/plan.js');
+  const d = registrationDecision({ existing: null, mode: 'invite', wantsStarter: true, starterOffer: true });
+  assert.equal(d.allowed, true); assert.equal(d.fields.tier, 'starter'); assert.equal(d.fields.offer, 'starter-free');
+  assert.equal(registrationDecision({ existing: null, mode: 'invite', wantsStarter: true, starterOffer: false }).allowed, false);
+  const now = Date.parse('2026-12-09T00:00:00Z'), f = starterOfferFields(now);
+  assert.equal(f.offerEndsAt, '2027-12-09T00:00:00.000Z'); assert.equal(STARTER_OFFER.maxDevices, 50);
+  assert.equal(deviceCapOf(f), 50);
+  assert.equal(freeOverLimit({ ...f, deviceEstimate: 50 }), null);
+  const o = freeOverLimit({ ...f, deviceEstimate: 64, overLimitSince: '2026-12-01T00:00:00Z' }, now);
+  assert.equal(o.cap, 50); assert.equal(o.blocked, false); assert.equal(o.planName, 'the free Starter year');
+  assert.equal(planStatus({ ...f, offerEndsAt: new Date(Date.now() + 10 * 864e5).toISOString() }).active, true);
+  const ended = planStatus({ ...f, offerEndsAt: new Date(Date.now() - 864e5).toISOString() });
+  assert.equal(ended.active, false); assert.equal(ended.offerEnded, true);
+  assert.equal(deviceCapOf({ plan: 'active', tier: 'starter' }), null, 'a paid Starter has no 50-computer cap');
 });

@@ -50,13 +50,28 @@ export const FREE_NOT_INCLUDED = what => `${what} isn’t included in the Free p
 export const FREE_FIELDS = { plan: 'active', tier: 'free', billing: 'monthly', services: 'patching', appControl: false,
   feat_apps: 'on', feat_packaging: 'off', feat_appControl: 'off', feat_automation: 'off', feat_deviceReports: 'off', feat_configBackup: 'off' };
 // Free covers 25 computers; over that there is a grace period, then new publishes pause until the company upgrades.
+// Website offer: Starter free for one year, up to 50 computers, anyone can sign up (STARTER_OFFER=off turns it off).
+export const STARTER_OFFER = { tier: 'starter', days: 365, maxDevices: 50 };
+export const isStarterOffer = t => t?.offer === 'starter-free';
+export const starterOfferOn = (env = process.env) => String(env.STARTER_OFFER || 'on').toLowerCase() !== 'off';
+export function starterOfferFields(now = Date.now()) {
+  return { plan: 'active', tier: 'starter', billing: 'monthly', services: 'patching', appControl: false, offer: 'starter-free',
+    offerStartedAt: new Date(now).toISOString(), offerEndsAt: new Date(now + STARTER_OFFER.days * 864e5).toISOString(),
+    planNote: `Starter free for 1 year, up to ${STARTER_OFFER.maxDevices} computers (website offer)`, activatedPlanAt: new Date(now).toISOString(),
+    feat_apps: 'on', feat_packaging: 'off', feat_appControl: 'off', feat_configBackup: 'off' };
+}
+// The most computers a plan covers before the grace period starts (null: no cap).
+export const deviceCapOf = t => isFreePlan(t) ? TIERS.free.maxDevices : isStarterOffer(t) && t.plan === 'active' ? STARTER_OFFER.maxDevices : null;
+export const capPlanName = t => isFreePlan(t) ? 'the Free plan' : 'the free Starter year';
+
 export function freeOverLimit(t, now = Date.now()) {
-  if (!isFreePlan(t)) return null;
+  const cap = deviceCapOf(t);
+  if (!cap) return null;
   const n = Number(t.deviceEstimate) || 0;
-  if (n <= TIERS.free.maxDevices) return null;
+  if (n <= cap) return null;
   const since = t.overLimitSince ? Date.parse(t.overLimitSince) : now;
   const ends = since + FREE_GRACE_DAYS * 864e5;
-  return { devices: n, since: new Date(since).toISOString(), graceEndsAt: new Date(ends).toISOString(), blocked: now >= ends, suggest: tierFor(n) };
+  return { devices: n, since: new Date(since).toISOString(), graceEndsAt: new Date(ends).toISOString(), blocked: now >= ends, suggest: tierFor(Math.max(n, TIERS.free.maxDevices + 1)), cap, planName: capPlanName(t) };
 }
 export const isTier = t => Object.prototype.hasOwnProperty.call(TIERS, t);
 

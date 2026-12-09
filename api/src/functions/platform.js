@@ -162,7 +162,7 @@ app.http('platformTenantPlan', { methods: ['PUT'], authLevel: 'anonymous', route
     if (!t) throw new HttpError(404, 'Organization not found.');
     const { action, days, note, tier, billing, appControl, services, paidUntil } = await readJson(req);
     // Any plan change answers a pending trial-extension request.
-    const fields = { planNote: String(note || t.planNote || '').slice(0, 200), planChangedBy: user.email || user.userId, planChangedAt: new Date().toISOString(), extReqAt: '', extReqBy: '', extReqNote: '' };
+    const fields = { planNote: String(note || t.planNote || '').slice(0, 200), planChangedBy: user.email || user.userId, planChangedAt: new Date().toISOString(), extReqAt: '', extReqBy: '', extReqNote: '', offer: '', offerEndsAt: '' };
     if (action === 'activate') {
       if (!isTier(tier)) throw new HttpError(400, 'Choose a plan: Starter, Pro, Pro Plus or Enterprise.');
       if (billing === 'annual' && !TIERS[tier].annual) throw new HttpError(400, `${TIERS[tier].label} is billed monthly only.`);

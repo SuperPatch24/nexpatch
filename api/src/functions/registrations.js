@@ -6,7 +6,7 @@ import { getRow, putRow, deleteRow, listRows, audit } from '../lib/store.js';
 import { platformRole } from '../lib/platform.js';
 import { rateLimit } from '../lib/ratelimit.js';
 import { sendEmail, emailIsConfigured, escapeHtml } from '../lib/email.js';
-import { TIERS, servicesLabel, normalizeServices } from '../lib/plans.js';
+import { TIERS, servicesLabel, normalizeServices, starterOfferOn } from '../lib/plans.js';
 import { REG_TABLE, MODES, newRegCode, regHash, registrationLink, cleanInvite, registrationMode } from '../lib/registration.js';
 
 const SITE = () => String(process.env.PUBLIC_APP_URL || process.env.WEBSITE_URL || 'https://nexpatchonline.com').replace(/\/$/, '');
@@ -44,7 +44,7 @@ async function create(row, user, context) {
 // The website asks before sign-in: is registration by invitation, and can visitors pay by card?
 app.http('publicRegistration', { methods: ['GET'], authLevel: 'anonymous', route: 'public/registration',
   handler: async () => {
-    try { return json(200, { mode: await registrationMode(), cardCheckout: cardPaymentsOn() && stripeMode() === 'live', cardTest: cardPaymentsOn() && stripeMode() === 'test' }, { headers: { 'Cache-Control': 'public, max-age=60' } }); }
+    try { return json(200, { mode: await registrationMode(), cardCheckout: cardPaymentsOn() && stripeMode() === 'live', cardTest: cardPaymentsOn() && stripeMode() === 'test', starterOffer: starterOfferOn() }, { headers: { 'Cache-Control': 'public, max-age=60' } }); }
     catch { return json(200, { mode: 'invite', cardCheckout: false, cardTest: false }); }
   } });
 

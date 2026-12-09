@@ -39,7 +39,7 @@ app.http('publishStart', {
     const t = await getTenant(user.tenantId);
     if (!t || t.status !== 'active') throw new HttpError(409, 'Connect your organization on the Connect page before publishing.');
     if (!planStatus(t).active) throw new HttpError(402, 'Your free trial has ended. Subscribe to keep publishing apps.');
-    { const over = freeOverLimit(t); if (over?.blocked) throw new HttpError(402, `Your organization has about ${over.devices} computers and the Free plan covers 25. Choose ${TIERS[over.suggest]?.label || 'a larger plan'} under Organization → Billing to keep publishing.`); }
+    { const over = freeOverLimit(t); if (over?.blocked) throw new HttpError(402, `Your organization has about ${over.devices} computers and ${over.planName} covers ${over.cap}. Contact NexpatchOnline to move to ${TIERS[over.suggest]?.label || 'a larger plan'} and keep publishing.`); }
     const { app: a, options } = await readJson(req);
     const source = a?.source === 'msstore' ? 'msstore' : a?.source === 'package' ? 'package' : 'winget';
     // Packaged apps are the App packaging service; catalog apps are Patching.

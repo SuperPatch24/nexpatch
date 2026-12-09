@@ -4,7 +4,7 @@
 // (anyone may start the 15-day trial) in the Admin Center.
 // Invitations are single-use, expire, and by default only work for someone signing in with the invited email domain.
 import { randomInt, createHash } from 'node:crypto';
-import { TIERS, isTier, normalizeServices, hasAnyService, servicesString, serviceFeatureFields, FREE_FIELDS, TRIAL_DAYS } from './plans.js';
+import { TIERS, isTier, normalizeServices, hasAnyService, servicesString, serviceFeatureFields, FREE_FIELDS, TRIAL_DAYS, starterOfferFields, starterOfferOn } from './plans.js';
 
 export const REG_TABLE = 'Registrations';
 export const MODES = { invite: 'Invitation only: companies request a free trial and you approve it', open: 'Open: anyone can start the free trial' };
@@ -71,14 +71,15 @@ export function inviteProblem(inv, { email = '', now = Date.now() } = {}) {
 export const isRegistered = t => !!(t && (t.plan || t.trialEndsAt || t.activatedAt));
 
 // What a new organization may do without an invitation.
-export function registrationDecision({ existing, mode = 'invite', invite = null, inviteError = '', wantsFree = false, freeSelfServe = process.env.FREE_SELF_SERVE === 'on' }) {
+export function registrationDecision({ existing, mode = 'invite', invite = null, inviteError = '', wantsFree = false, wantsStarter = false, freeSelfServe = process.env.FREE_SELF_SERVE === 'on', starterOffer = starterOfferOn() }) {
   if (isRegistered(existing)) return { allowed: true, fields: null };              // reconnecting: nothing changes
   if (invite && !inviteError) return { allowed: true, fields: planFieldsFor(invite), invite };
   if (inviteError) return { allowed: false, message: inviteError };
+  if (wantsStarter && starterOffer) return { allowed: true, fields: starterOfferFields() };   // Starter free for 1 year, anyone
   if (wantsFree && freeSelfServe) return { allowed: true, fields: { ...FREE_FIELDS } };   // Free is by invitation unless FREE_SELF_SERVE=on
   if (mode === 'open') return { allowed: true, fields: null };                     // the 15-day trial, as before
   return { allowed: false, code: 'REGISTRATION_REQUIRED',
-    message: 'NexpatchOnline is by invitation. Request a free trial on nexpatchonline.com and we’ll send you a registration link, or enter the registration code you received.' };
+    message: 'NexpatchOnline is by invitation. Start the free Starter year (up to 50 computers), request a free trial on nexpatchonline.com, or enter the registration code you received.' };
 }
 
 export async function registrationMode() {

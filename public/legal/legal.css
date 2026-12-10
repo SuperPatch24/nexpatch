@@ -19,3 +19,10 @@ th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-ali
 th{background:var(--bg)}
 a{color:var(--brand)}
 footer{color:var(--muted);font-size:.85rem;padding-bottom:40px}
+.toc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 8px;font-size:.92rem}
+.toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px}
+.toc li{margin:2px 0;break-inside:avoid}
+@media (max-width:640px){.toc ol{columns:1}}
+h2[id]{scroll-margin-top:16px}
+footer a{color:var(--brand)}
+.toc a{color:var(--brand);margin-left:0;font-weight:600;font-size:inherit}.toc a:hover{text-decoration:underline}.toc li:first-child{margin-top:0}

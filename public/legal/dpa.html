@@ -1,74 +1,80 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data Processing Agreement - NexpatchOnline</title><link rel="canonical" href="https://nexpatchonline.com/legal/dpa.html"><meta name="robots" content="index,follow">
+<title>Data Processing Agreement - NexpatchOnline</title><meta name="description" content="The data processing terms between NexpatchOnline and its customers."><link rel="canonical" href="https://nexpatchonline.com/legal/dpa.html"><meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/legal/legal.css"></head>
 <body><header><a href="/"><img src="/nexpatch-logo.svg" alt="NexpatchOnline"></a><nav><a href="/legal/terms.html">Terms</a><a href="/legal/privacy.html">Privacy</a><a href="/legal/dpa.html" aria-current="page">Data processing</a></nav></header>
-<main><h1>Data Processing Agreement</h1><p class="meta">Version 2026-11-15 · Last updated November 15, 2026</p>
-<div class="plain"><b>In short:</b> This agreement applies when your organization uses NexpatchOnline to process personal data from its Microsoft tenant. Your organization is the controller, <span data-l="company">NexpatchOnline</span> is the processor, and we use the data only to run the service for you.</div>
+<main><h1>Data Processing Agreement</h1><p class="meta">Version 2026-12-10 · Last updated December 10, 2026</p>
+<div class="plain"><b>In short:</b> This agreement applies when your organization uses NexpatchOnline to process personal data from its Microsoft tenant. Your organization is the controller, NexpatchOnline is the processor, and we use the data only to provide the Service to you.</div>
+<nav class="toc" aria-label="Contents"></nav>
 
-<h2>1. Scope and parties</h2>
-<p>This Data Processing Agreement ("DPA") is between the organization that accepts it ("Customer") and <span data-l="company">NexpatchOnline</span><span data-l="address"></span> ("Processor"). It applies to personal data in Customer Data that Processor processes for Customer under the <a href="/legal/terms.html">Terms of Service</a>, and forms part of them. Terms like "controller", "processor", "personal data" and "sub-processor" have the meaning given in the GDPR and similar data protection laws ("Data Protection Law").</p>
+<h2 id="d1">1. Scope and parties</h2>
+<p>This Data Processing Agreement (“DPA”) is between the organization that accepts it (“Customer”) and <span data-l="company">NexpatchOnline</span><span data-l="address"></span> (“Processor”). It applies to personal data in Customer Data that Processor processes for Customer under the <a href="/legal/terms.html">Terms of Service</a>, and forms part of them. Terms such as “controller”, “processor”, “personal data”, “processing”, “personal data breach” and “sub-processor” have the meanings given in the GDPR and similar data protection laws (“Data Protection Law”), including the UK GDPR, Canada’s PIPEDA and U.S. state privacy laws.</p>
 
-<h2>2. Roles and instructions</h2>
-<p>Customer is the controller and Processor is the processor. Processor will process personal data only on Customer's documented instructions, which are these terms, the Customer's use and configuration of the Service, and other written instructions that are consistent with the Service. Processor will tell Customer if it believes an instruction breaks Data Protection Law. Customer is responsible for having a lawful basis and giving any notices needed for its data.</p>
+<h2 id="d2">2. Roles and instructions</h2>
+<p>Customer is the controller (or a processor acting for its own controllers) and Processor is the processor. Processor processes personal data only on Customer’s documented instructions: this DPA, the Terms, Customer’s use and configuration of the Service, and other written instructions consistent with the Service. Processor will tell Customer if it believes an instruction breaks Data Protection Law. Customer is responsible for the lawfulness of its instructions, for having a lawful basis, and for giving any notices its users need.</p>
 
-<h2>3. Details of the processing</h2>
-<table>
-<tr><th>Subject and purpose</th><td>Providing the NexpatchOnline service: app inventory and updates, package preparation and publishing, App Control reporting and device reporting for Microsoft Intune.</td></tr>
-<tr><th>Duration</th><td>While Customer uses the Service, plus the deletion period in section 9.</td></tr>
-<tr><th>People</th><td>Customer's employees, contractors and administrators, and users of its devices.</td></tr>
-<tr><th>Data</th><td>Names, work emails, user and device identifiers, device details, installed apps, App Control event details (file names, paths, hashes, publisher, user name), audit records, IP addresses.</td></tr>
-<tr><th>Sensitive data</th><td>None is intended. Customer will not send special categories of data to the Service.</td></tr>
-</table>
+<h2 id="d3">3. Details of the processing</h2>
+<table><tbody>
+<tr><th>Subject and purpose</th><td>Providing the NexpatchOnline service for Microsoft Intune: app inventory and updates, package preparation and publishing, App Control reporting, device reporting, configuration backup, change alerts and restore, and related support.</td></tr>
+<tr><th>Nature</th><td>Collecting through Microsoft Graph and the optional device agent, storing, organizing, comparing, displaying, exporting, emailing alerts and deleting.</td></tr>
+<tr><th>Duration</th><td>While Customer uses the Service, plus the deletion period in section 10.</td></tr>
+<tr><th>Data subjects</th><td>Customer’s employees, contractors and administrators, users of its managed devices, and people whose details appear in its Intune configuration.</td></tr>
+<tr><th>Personal data</th><td>Names, work emails, user, device and tenant identifiers, device details, installed apps, App Control event details (file names, paths, hashes, publisher, user name), Intune configuration and assignment details including group names, the account that made a change where Intune records it, alert recipients’ email addresses, audit records and IP addresses.</td></tr>
+<tr><th>Special categories</th><td>None intended. Customer will not send special categories of data to the Service.</td></tr>
+</tbody></table>
 
-<h2>4. Confidentiality</h2>
-<p>Processor will make sure the people who can access personal data are bound by confidentiality and have access only as needed to provide the Service.</p>
+<h2 id="d4">4. Confidentiality</h2>
+<p>Processor ensures that people authorized to process personal data are bound by confidentiality and access it only as needed to provide, secure and support the Service.</p>
 
-<h2>5. Security</h2>
-<p>Processor will keep reasonable technical and organizational measures suited to the risk, including: encryption in transit and at rest; separation of each customer's data; role-based access with sign-in through Microsoft Entra; per-device credentials and rate limits for the App Control agent; audit logging; and secrets kept out of source code. Processor may update these measures if the level of protection is not reduced.</p>
+<h2 id="d5">5. Security</h2>
+<p>Processor maintains technical and organizational measures appropriate to the risk, including:</p>
+<ul>
+<li>Encryption in transit (TLS) and at rest (Microsoft Azure storage encryption).</li>
+<li>Logical separation of each customer’s data, keyed by its Microsoft tenant.</li>
+<li>Access to the Service only through Microsoft Entra ID sign-in, with roles (owner, admin, viewer) and the customer’s own conditional access and multi-factor policies.</li>
+<li>Least privilege: separate, optional permission sets for App Control, Automation and Configuration backup, approved only by customers that use them, and application credentials kept outside source code.</li>
+<li>Per-device credentials and rate limits for the device agent; rate limits on sign-up and public forms.</li>
+<li>Audit logging of administrative actions, visible to the customer.</li>
+<li>Access by Processor’s staff restricted to what support and security need; actions by NexpatchOnline platform administrators in a customer’s organization appear in that customer’s audit log.</li>
+<li>Regular review of dependencies and security fixes.</li>
+</ul>
+<p>Processor may update these measures as long as the overall level of protection is not reduced.</p>
 
-<h2 id="subprocessors">6. Sub-processors</h2>
-<p>Customer gives general permission to use sub-processors. Processor has contracts with them that require suitable data protection, and stays responsible for them. Current sub-processors:</p>
-<table>
-<tr><th>Name</th><th>Purpose</th><th>Location</th></tr>
-<tr><td>Microsoft Azure</td><td>Hosting, storage, queues, sign-in</td><td>Azure region chosen for the Service</td></tr>
-<tr><td>Brevo</td><td>Sending email (invitations, alerts, invoices)</td><td>European Union</td></tr>
-<tr><td>Cloudflare</td><td>DNS, email routing, content delivery</td><td>Global</td></tr>
-<tr><td>Payment provider</td><td>Card payments, when billing is turned on</td><td>As stated at checkout</td></tr>
-</table>
-<p>Processor will give at least 14 days' notice of a new sub-processor, for example by email or in the Service. If Customer objects on reasonable data protection grounds, the parties will talk in good faith; if there is no solution, Customer may cancel the affected service.</p>
+<h2 id="d6">6. Sub-processors</h2>
+<p>Customer gives general authorization for Processor to use sub-processors. Processor has written contracts with them that require data protection at least as protective as this DPA, and stays responsible for their performance. Current sub-processors:</p>
+<table><thead><tr><th>Sub-processor</th><th>Purpose</th><th>Location</th></tr></thead><tbody>
+<tr><td>Microsoft Corporation (Azure)</td><td>Hosting, storage, queues, application credentials</td><td><span data-l="region">The Azure region chosen for the Service</span></td></tr>
+<tr><td>Cloudflare, Inc.</td><td>Website delivery, DNS and protection against attacks</td><td>Global network</td></tr>
+<tr><td>Stripe, Inc.</td><td>Card payments, only for customers who pay by card</td><td>United States and other Stripe locations</td></tr>
+</tbody></table>
+<p>Customer’s own Microsoft tenant is not a sub-processor: the Service reads and writes it on Customer’s instruction. Processor will give at least 14 days’ notice before adding or replacing a sub-processor (for example, an email delivery provider), on this page and by email or in the Service. If Customer objects on reasonable data protection grounds, the parties will discuss it in good faith; if they cannot resolve it, Customer may end the affected service and receive a refund of prepaid fees for the unused period.</p>
 
-<h2>7. Help with Customer's duties</h2>
-<p>Taking into account the nature of the processing, Processor will reasonably help Customer to answer requests from individuals, to carry out data protection assessments, and to deal with authorities. Processor may charge reasonable costs for help beyond what the Service already provides. If an individual contacts Processor directly about Customer Data, Processor will refer them to Customer.</p>
+<h2 id="d7">7. Assistance</h2>
+<p>Taking into account the nature of the processing, Processor will reasonably help Customer respond to requests from individuals, carry out data protection impact assessments and prior consultations, and deal with supervisory authorities. Processor may charge reasonable costs for help beyond what the Service already provides. If an individual contacts Processor about Customer Data, Processor will refer them to Customer and will not respond itself unless Customer asks or the law requires it.</p>
 
-<h2>8. Personal data breaches</h2>
-<p>Processor will tell Customer without undue delay after becoming aware of a breach of security affecting Customer's personal data, and will give the information it has to help Customer meet its own duties. A notice is not an admission of fault.</p>
+<h2 id="d8">8. Personal data breaches</h2>
+<p>Processor will notify Customer without undue delay, and where feasible within 72 hours, after becoming aware of a personal data breach affecting Customer’s personal data. The notice will describe, as far as known, the nature of the breach, the data and people affected, likely consequences and the measures taken or proposed, and Processor will update it as more becomes known. Notification is not an admission of fault.</p>
 
-<h2>9. Return and deletion</h2>
-<p>Customer can export reports from the Service at any time. After the subscription ends, or on Customer's written request, Processor will delete Customer Data within 90 days, unless the law requires it to keep some. Backups are deleted on their normal schedule.</p>
+<h2 id="d9">9. U.S. state privacy laws</h2>
+<p>Where U.S. state privacy laws apply, Processor acts as a “service provider” or “processor”. It will not sell or share personal data, retain, use or disclose it outside the direct business relationship with Customer or for any purpose other than providing the Service, or combine it with personal data from other sources except as the law allows. Processor certifies that it understands these restrictions.</p>
 
-<h2>10. Audits</h2>
-<p>Processor will give Customer the information reasonably needed to show it follows this DPA, such as answers to security questions and summaries of its measures. If that is not enough, Customer may carry out an audit, no more than once a year, with 30 days' written notice, during business hours, under confidentiality, at Customer's cost, and without access to other customers' data.</p>
+<h2 id="d10">10. Return and deletion</h2>
+<p>Customer can export reports and configuration backups from the Service at any time. After the subscription ends, or on Customer’s written request, Processor will delete Customer Data within 90 days, unless the law requires it to keep some, in which case that data stays protected by this DPA. Backups of Processor’s own systems are deleted on their normal schedule. Processor will confirm deletion in writing on request.</p>
 
-<h2>11. International transfers</h2>
-<p>Processor may transfer personal data to countries outside Customer's region, including through its sub-processors. Where Data Protection Law requires it, the parties agree that the standard contractual clauses approved by the European Commission (Module 2, controller to processor) and, for the United Kingdom, the UK addendum, are included in this DPA. They apply only to the extent such a transfer needs them.</p>
+<h2 id="d11">11. Audits</h2>
+<p>Processor will provide the information reasonably needed to show compliance with this DPA, such as answers to security questionnaires and summaries of its measures. If that is not enough, or a supervisory authority requires it, Customer may audit, no more than once a year, with 30 days’ written notice, during business hours, under confidentiality, at Customer’s cost, and without access to other customers’ data.</p>
 
-<h2>12. Liability and order of precedence</h2>
-<p>Each party's liability under this DPA is subject to the limits in the Terms of Service. If this DPA conflicts with the Terms of Service about personal data, this DPA wins. Processor's contact for this DPA is <span data-l="email">legal@nexpatchonline.com</span>.</p>
+<h2 id="d12">12. International transfers</h2>
+<p>Processor may transfer personal data outside Customer’s country, including through its sub-processors. Where Data Protection Law requires it, the standard contractual clauses approved by the European Commission (Module 2, controller to processor, or Module 3 where Customer is a processor) are incorporated into this DPA, together with the UK International Data Transfer Addendum and the changes needed for Swiss law. For the clauses: the governing law and courts are those of Ireland; the optional docking clause applies; option 2 (general authorization) applies to sub-processors with the notice period in section 6; and the annexes are completed by sections 3 and 5 of this DPA. They apply only to the extent a transfer needs them.</p>
 
-<h2>13. Acceptance</h2>
-<p>This DPA takes effect when an authorized administrator of Customer accepts it in the Service. The date and person are recorded.</p>
+<h2 id="d13">13. Liability and precedence</h2>
+<p>Each party’s liability under this DPA is subject to the limits in the Terms, except where Data Protection Law does not allow them. If this DPA conflicts with the Terms about personal data, this DPA wins; if the standard contractual clauses conflict with this DPA, the clauses win.</p>
+
+<h2 id="d14">14. Acceptance and contact</h2>
+<p>This DPA takes effect when an authorized administrator of Customer accepts it in the Service; the date and person are recorded. Customers that need a signed copy can request one. For questions about this DPA, use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”).</p>
 
 </main>
-<footer>Questions: <a data-l-mail href="mailto:legal@nexpatchonline.com">legal@nexpatchonline.com</a></footer>
+<footer>Questions about this document? Use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”). · <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a></footer>
 <script src="/legal/legal-config.js"></script>
-<script>
-(function(){var L=window.NP_LEGAL||{};
-function set(k,v){document.querySelectorAll('[data-l="'+k+'"]').forEach(function(e){e.textContent=v})}
-if(L.company)set('company',L.company);
-set('address',L.address?(' ('+L.address+')'):'');
-if(L.contactEmail){set('email',L.contactEmail);document.querySelectorAll('[data-l-mail]').forEach(function(a){a.href='mailto:'+L.contactEmail;a.textContent=L.contactEmail})}
-if(L.governingLaw)set('law',L.governingLaw);
-if(L.courts)set('courts',L.courts);
-})();
-</script></body></html>
+<script src="/legal/legal.js"></script>
+</body></html>

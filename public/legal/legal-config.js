@@ -1,8 +1,9 @@
-// Edit these values once. They fill in every legal page. Leave a value empty to hide it.
+// Edit these values once. They fill in every legal page. Leave a value empty to keep the general wording.
+// Legal questions come in through the website contact form (topic "Privacy, legal or security"); no email address is shown.
 window.NP_LEGAL = {
-  company: 'NexpatchOnline',                 // legal name of the company that runs the service
-  address: '',                               // postal address, e.g. '123 Main St, City, Province/State, Country'
-  contactEmail: 'legal@nexpatchonline.com',  // where legal and privacy requests go (make sure this mailbox exists)
-  governingLaw: '',                          // e.g. 'the laws of Nova Scotia, Canada'. Empty = law of where the company is established
-  courts: ''                                 // e.g. 'the courts of Halifax, Nova Scotia'. Empty = courts where the company is established
+  company: 'NexpatchOnline',   // legal name of the company that runs the service, e.g. 'Nexpatch Technologies Inc.'
+  address: '',                 // registered address, e.g. '123 Main St, Halifax, Nova Scotia, Canada'
+  governingLaw: '',            // e.g. 'the laws of the Province of Nova Scotia and the federal laws of Canada that apply there'
+  courts: '',                  // e.g. 'the courts of Nova Scotia, Canada'
+  dataRegion: ''               // e.g. 'Microsoft Azure Canada Central (Toronto)'
 };

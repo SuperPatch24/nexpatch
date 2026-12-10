@@ -32,7 +32,7 @@ app.http('salesContact', { methods: ['POST'], authLevel: 'anonymous', route: 'sa
     const country = String(body.country || '').trim().slice(0, 80);
     const devices = String(body.devices || '').trim().slice(0, 40);
     const message = String(body.message || '').trim().slice(0, 3000);
-    const TOPICS = { trial: 'Free trial request', invite: 'Quote and invitation', enterprise: 'Enterprise plan', packaging: 'Dedicated packaging engineer', demo: 'Product demo', other: 'Something else' };
+    const TOPICS = { trial: 'Free trial request', invite: 'Quote and invitation', legal: 'Privacy, legal or security', enterprise: 'Enterprise plan', packaging: 'Dedicated packaging engineer', demo: 'Product demo', other: 'Something else' };
     const topic = Object.hasOwn(TOPICS, body.topic) ? body.topic : 'enterprise';
     if (!name || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 400, jsonBody: { error: 'Enter your name, company and a valid business email.' } };
     if (!body.consent) return { status: 400, jsonBody: { error: 'Please confirm that we may contact you about this enquiry.' } };

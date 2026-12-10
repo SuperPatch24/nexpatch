@@ -1,75 +1,95 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Terms of Service - NexpatchOnline</title><link rel="canonical" href="https://nexpatchonline.com/legal/terms.html"><meta name="robots" content="index,follow">
+<title>Terms of Service - NexpatchOnline</title><meta name="description" content="The terms that apply when your organization uses NexpatchOnline."><link rel="canonical" href="https://nexpatchonline.com/legal/terms.html"><meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/legal/legal.css"></head>
 <body><header><a href="/"><img src="/nexpatch-logo.svg" alt="NexpatchOnline"></a><nav><a href="/legal/terms.html" aria-current="page">Terms</a><a href="/legal/privacy.html">Privacy</a><a href="/legal/dpa.html">Data processing</a></nav></header>
-<main><h1>Terms of Service</h1><p class="meta">Version 2026-11-15 · Last updated November 15, 2026</p>
-<div class="plain"><b>In short:</b> <span data-l="company">NexpatchOnline</span> gives you tools to find, package and roll out apps through Microsoft Intune. You decide what gets deployed and to whom, so you test it and you are responsible for it. The service is provided as is, and our liability is limited. You own your data.</div>
+<main><h1>Terms of Service</h1><p class="meta">Version 2026-12-10 · Last updated December 10, 2026</p>
+<div class="plain"><b>In short:</b> NexpatchOnline gives your IT team tools to find, package, roll out and back up apps and settings through Microsoft Intune. You decide what is deployed and you are responsible for testing it. You own your data. The service is provided as is and our liability is limited.</div>
+<nav class="toc" aria-label="Contents"></nav>
 
-<h2>1. Who this agreement is with</h2>
-<p>These terms are between <span data-l="company">NexpatchOnline</span><span data-l="address"></span> ("we", "us") and you, and the organization you represent ("Customer"), if any. By clicking agree, creating an account, starting a trial or using NexpatchOnline (the "Service"), you accept these terms, the <a href="/legal/privacy.html">Privacy Policy</a> and, for organizations, the <a href="/legal/dpa.html">Data Processing Agreement</a>. If you accept for an organization, you confirm you are allowed to bind it. If you can't, don't use the Service.</p>
+<h2 id="t1">1. Who this agreement is with</h2>
+<p>These Terms of Service are between <span data-l="company">NexpatchOnline</span><span data-l="address"></span> (“we”, “us”) and the organization you represent (“Customer”, “you”). By creating an account, starting a trial or free period, accepting these terms in the Service, or using NexpatchOnline (the “Service”), you accept these terms, the <a href="/legal/privacy.html">Privacy Policy</a> and the <a href="/legal/dpa.html">Data Processing Agreement</a> (“DPA”). If you accept for an organization, you confirm that you are authorized to bind it. If you are not, do not use the Service. A separate signed agreement or order form with us takes priority over these terms where they conflict.</p>
 
-<h2>2. The Service</h2>
-<p>The Service helps Microsoft Intune administrators find installed apps, check for new versions, prepare and publish app packages, roll out updates in groups ("rings"), build App Control policies, and see reports. We may add, change or remove features. Some features depend on Microsoft, software publishers and other third parties and may change or stop when they do.</p>
+<h2 id="t2">2. The Service</h2>
+<p>The Service helps Microsoft Intune administrators find installed apps, check for new versions, prepare and publish app packages, roll out updates in groups (“rings”), build and report on App Control for Business policies, back up and restore Intune configuration, and view reports. Optional components include the NexpatchOnline device agent and browser extension management. We may improve, change or remove features. If we remove a feature that is material to a paid plan, we will tell you in advance and you may cancel the affected plan for a pro-rated refund of prepaid fees.</p>
 
-<h2>3. Your responsibilities</h2>
+<h2 id="t3">3. Connecting your Microsoft tenant</h2>
 <ul>
-<li><b>Authority.</b> Only connect a Microsoft tenant you are allowed to administer. Give access only to people who should have it, and keep your sign-in secure.</li>
-<li><b>Testing and approval.</b> Installing software, updates and policies can break devices. You decide what is deployed, to which devices, and when. Pilot first, keep a way to roll back, and review anything the Service prepares before you approve it. The Service's suggestions, catalog entries, version information and reports are aids, not guarantees.</li>
-<li><b>App Control.</b> A policy set to enforce mode can stop apps from running. Use audit mode first.</li>
-<li><b>Software rights.</b> You are responsible for having the licenses and rights for the software you package or deploy, and for following the publisher's terms. Only upload files you are allowed to upload.</li>
-<li><b>Accurate information</b> in your account and billing details.</li>
-<li><b>Backups.</b> Keep your own backups and recovery plans for your devices and tenant.</li>
+<li><b>Permissions.</b> The Service works through Microsoft Graph using permissions that a Global Administrator of your tenant approves. Optional features (such as App Control, Automation and Configuration backup) use separate permission sets that you approve only if you use them. You can remove these permissions at any time in Microsoft Entra ID; parts of the Service will then stop working.</li>
+<li><b>Authority.</b> Only connect a tenant you are authorized to administer, and give access only to people who should have it. You are responsible for activity under your organization’s accounts and for keeping sign-ins secure.</li>
+<li><b>IT partners.</b> If you link an IT partner (managed service provider), you authorize that partner to act in your organization within the access you grant. You can remove the partner at any time. We are not responsible for what your partner does.</li>
 </ul>
 
-<h2>4. Third-party software and services</h2>
-<p>The catalog may list software from the WinGet repository, the Microsoft Store and vendors. We don't own or endorse it and we don't promise it is safe, current, compatible or licensed for your use. The Service works with Microsoft products but is not made by or affiliated with Microsoft. Third-party services have their own terms.</p>
+<h2 id="t4">4. Your responsibilities</h2>
+<ul>
+<li><b>You decide what is deployed.</b> Installing software, updates, policies and scripts can break devices or stop apps from working. You choose what is deployed, to which devices and when. Pilot first, keep a way to roll back, and review anything the Service prepares before you approve it. Catalog entries, version and vulnerability information, suggestions and reports help you decide; they are not guarantees.</li>
+<li><b>App Control.</b> A policy in enforce mode can stop apps from running. Test it in audit mode first.</li>
+<li><b>Configuration restore.</b> Restoring an item from a backup overwrites its current settings and assignments in Intune. Check the comparison the Service shows before you restore. Backups do not include app installer files.</li>
+<li><b>Software rights.</b> You are responsible for having the licenses and rights for software you package or deploy, and for following each publisher’s terms. Only upload files you are allowed to upload.</li>
+<li><b>Your own backups.</b> Keep your own backup and recovery plans for your devices and tenant. Configuration backup in the Service is an aid, not a replacement for them.</li>
+<li><b>Accurate information</b> in your account, contact and billing details.</li>
+</ul>
 
-<h2>5. Acceptable use</h2>
-<p>Don't use the Service to spread malware, get around security controls, break the law or anyone's rights, access systems without permission, or disrupt the Service. Don't resell the Service or copy it to build a competing one. Don't upload secrets or unlawful content.</p>
+<h2 id="t5">5. Acceptable use</h2>
+<p>You must not use the Service to: distribute malware or unwanted software; get around security controls or licensing; access a tenant, device or system without permission; break the law or anyone’s rights; disrupt or overload the Service; scrape it or reverse engineer it, except where the law allows; resell it or use it to build a competing service; or upload unlawful content or secrets you are not allowed to share. We may remove content or suspend access that breaks this section (see section 11).</p>
 
-<h2>6. Your data</h2>
-<p>You own the data you and your tenant provide ("Customer Data"). You give us permission to process it only to provide, secure and support the Service, as described in the Privacy Policy and Data Processing Agreement. We may use de-identified and aggregated information (for example, which apps are popular, or how many updates succeeded) to run and improve the Service. It will not identify you or your organization.</p>
+<h2 id="t6">6. Your data</h2>
+<p>You own the data you and your tenant provide (“Customer Data”). You give us permission to process it only to provide, secure and support the Service, as described in the Privacy Policy and the DPA. We may use de-identified, aggregated information (for example, which apps are commonly installed or how many updates succeeded) to run and improve the Service; it will not identify you, your organization or any person. You can export reports and configuration backups from the Service at any time.</p>
 
-<h2>7. Trial, fees and cancelling</h2>
-<p>New organizations get a free trial of 15 days. After that, fees follow the plan you choose on our <a href="/#pub-pricing">pricing page</a>, billed in advance, plus taxes. We may change prices with at least 30 days' notice, effective at your next billing period. You can cancel at any time; the cancellation takes effect at the end of the paid period. Fees already paid are not refunded except where the law requires it.</p>
+<h2 id="t7">7. Plans, free periods and fees</h2>
+<ul>
+<li><b>Free trial.</b> We may offer a free trial (normally 15 days) after you request one or receive an invitation.</li>
+<li><b>Starter, free for one year.</b> When offered on our website, organizations with up to 50 computers can use the Starter plan free for one year from registration. If you go over 50 computers, you have 14 days to move to a larger plan before publishing pauses.</li>
+<li><b>Other free plans.</b> Any other free plan is offered only by invitation and may have device and feature limits shown in the Service.</li>
+<li><b>Paid plans.</b> Fees, device counts and services are set in your quote, order form or invoice, or, where card payment is available, at checkout. Unless your order says otherwise, fees are billed in advance, invoices are due within 30 days, and amounts are in U.S. dollars plus applicable taxes. Per-device fees may follow the number of devices you actually manage.</li>
+<li><b>End of a free period.</b> When a trial or free year ends without a paid plan, publishing and inventory sync pause. Your data stays available as described in section 12, and you can contact us to extend or start a plan.</li>
+<li><b>Price changes.</b> We may change prices with at least 30 days’ notice; the change applies from your next billing period or renewal.</li>
+<li><b>Cancelling.</b> You can cancel at any time; it takes effect at the end of the current paid period. Fees already paid are not refundable except as stated in these terms or required by law.</li>
+<li><b>Late payment.</b> If fees are more than 30 days overdue, we may suspend the Service after giving you notice.</li>
+</ul>
 
-<h2>8. Suspension and ending</h2>
-<p>We may suspend or end access if fees are overdue, you break these terms, or your use risks harm to the Service, other customers or devices. When we can, we will tell you first. You can stop using the Service at any time. After your subscription ends, we will delete Customer Data as described in the Data Processing Agreement. Sections that by nature should continue (such as 10, 11, 12 and 14) continue after the agreement ends.</p>
+<h2 id="t8">8. Third-party software and services</h2>
+<p>The catalog lists software published by others, including through the Windows Package Manager (WinGet) repository, the Microsoft Store and vendor websites. We do not own, endorse or warrant it, and we do not promise it is safe, current, compatible or licensed for your use. The Service relies on Microsoft products and other third-party services, which have their own terms and may change. NexpatchOnline is not made by, affiliated with or endorsed by Microsoft. Microsoft, Intune, Entra and Windows are trademarks of the Microsoft group of companies; other names belong to their owners.</p>
 
-<h2>9. Availability and support</h2>
-<p>We work to keep the Service running, but we don't promise it will always be available or error free, and there is no uptime guarantee unless we agree one in writing. We may do maintenance. Support is by email on a reasonable-efforts basis.</p>
+<h2 id="t9">9. Confidentiality</h2>
+<p>Each party will keep the other’s non-public information that is marked or reasonably understood as confidential (including Customer Data and our non-public product and security information) confidential, use it only for this agreement, and share it only with people who need it and are bound by similar duties. This does not cover information that is public through no fault of the receiving party, already known to it, independently developed, or lawfully received from someone else. Disclosure required by law is allowed with prompt notice to the other party where the law permits.</p>
 
-<h2>10. No warranty</h2>
-<p>To the fullest extent the law allows, the Service is provided "as is" and "as available". We disclaim all warranties, including merchantability, fitness for a particular purpose, accuracy and non-infringement.</p>
+<h2 id="t10">10. Availability, support and previews</h2>
+<p>We work to keep the Service available and secure, but we do not promise it will be uninterrupted or error free, and there is no uptime commitment unless we agree one in writing. We may carry out maintenance, and we will try to give notice of planned work that affects you. Support is provided through our website and in the Service on a reasonable-efforts basis. Features marked preview or beta are provided as is, may change or stop, and may have no support.</p>
 
-<h2>11. Limit of liability</h2>
-<p>To the fullest extent the law allows: (a) we are not liable for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data, business or goodwill, including from devices that fail, apps that don't install, or downtime; and (b) our total liability for all claims relating to the Service is limited to the fees you paid us in the 3 months before the event that caused the claim (or $100 if you haven't paid any fees). These limits apply however the claim arises. Nothing here limits liability that can't be limited by law.</p>
+<h2 id="t11">11. Suspension</h2>
+<p>We may suspend all or part of the Service if: fees are overdue as described in section 7; you breach section 5; your use creates a security risk or could harm the Service, other customers, devices or third parties; or the law requires it. We will limit a suspension to what is reasonably needed and, unless the situation is urgent, tell you first and give you a chance to fix the problem.</p>
 
-<h2>12. Your indemnity</h2>
-<p>You will defend and cover us against claims, losses and reasonable costs arising from software, files or content you upload or deploy, your breach of these terms or the law, or your use of the Service on devices or tenants you aren't authorized to manage.</p>
+<h2 id="t12">12. Term, ending and your data afterwards</h2>
+<p>These terms apply while you use the Service. You can stop at any time. We may end the agreement with 30 days’ notice if you materially breach it and don’t fix the breach in that time, or immediately if the law requires it. After the agreement or your plan ends, you have 30 days to export your reports and configuration backups; we then delete Customer Data as described in the DPA, normally within 90 days. You should also remove the NexpatchOnline permissions from your tenant. Sections 6, 9, 12 to 16 and any unpaid fees survive the end of the agreement.</p>
 
-<h2>13. Changes to these terms</h2>
-<p>We may update these terms. For material changes we will ask you to accept the new version in the Service, or tell you by email, before it applies to you. If you don't agree, you can stop using the Service and cancel.</p>
+<h2 id="t13">13. Warranties and disclaimer</h2>
+<p>Each party confirms it has the authority to enter into this agreement. We will provide the Service with reasonable skill and care. Apart from that, and to the fullest extent the law allows, the Service is provided “as is” and “as available”, and we disclaim all other warranties, express or implied, including merchantability, fitness for a particular purpose, accuracy and non-infringement.</p>
 
-<h2>14. General</h2>
-<p><b>Law and disputes.</b> These terms are governed by <span data-l="law">the laws of the place where <span>NexpatchOnline</span> is established</span>, without its conflict-of-law rules. Please contact us first and we will try to resolve the issue in good faith. If that fails, disputes go to <span data-l="courts">the courts of the place where the company is established</span>.</p>
-<p><b>Whole agreement.</b> These terms, the Privacy Policy and the Data Processing Agreement are the whole agreement and replace earlier ones about the Service. If they conflict about personal data, the Data Processing Agreement wins; otherwise these terms win.</p>
-<p><b>Other.</b> You can't transfer your rights without our consent; we can transfer ours with a business sale or reorganization. If part of these terms isn't enforceable, the rest still applies. Not enforcing a term isn't giving it up. Neither side is liable for delays caused by events outside its reasonable control. We may give notices by email or in the Service.</p>
+<h2 id="t14">14. Limitation of liability</h2>
+<p>To the fullest extent the law allows: (a) neither party is liable for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data, business or goodwill, including from devices that fail, apps that don’t install or downtime; and (b) each party’s total liability for all claims relating to the Service is limited to the fees you paid us in the 12 months before the event that caused the claim, or US$100 if you paid nothing. These limits do not apply to your payment obligations, to a party’s indemnity obligations, to breach of section 5, or to liability that cannot be limited by law.</p>
 
-<h2>15. Contact</h2>
-<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span><br>Email: <span data-l="email">legal@nexpatchonline.com</span></p>
+<h2 id="t15">15. Indemnities</h2>
+<p><b>By you.</b> You will defend us against third-party claims, and pay resulting losses and reasonable costs, arising from software, files or content you upload or deploy, your breach of section 5 or the law, or your use of the Service on tenants or devices you are not authorized to manage.</p>
+<p><b>By us.</b> We will defend you against third-party claims that the Service itself, as we provide it, infringes their intellectual property rights, and pay resulting damages finally awarded or agreed in settlement. This does not apply to third-party software, your content, or use of the Service in breach of these terms or combined with things we did not provide. If such a claim is made, we may change the Service so it no longer infringes, get you the right to keep using it, or end the affected service and refund prepaid fees for the unused period.</p>
+<p>The party seeking defense must tell the other promptly, let it control the defense and settlement, and give reasonable help.</p>
+
+<h2 id="t16">16. General</h2>
+<ul>
+<li><b>Changes to these terms.</b> We may update these terms. For material changes we will ask you to accept the new version in the Service, or tell you in advance by email or in the Service. If you don’t agree, you can stop using the Service and cancel.</li>
+<li><b>Law and disputes.</b> These terms are governed by <span data-l="law">the laws of the place where NexpatchOnline is established</span>, without regard to its conflict-of-law rules. The UN Convention on Contracts for the International Sale of Goods does not apply. Please contact us first and we will try to resolve any issue in good faith within 30 days. If that fails, disputes go to <span data-l="courts">the courts of the place where the company is established</span>.</li>
+<li><b>Feedback.</b> If you send us suggestions, we may use them without obligation to you.</li>
+<li><b>Publicity.</b> We will not name you as a customer without your permission.</li>
+<li><b>Export and sanctions.</b> You will not use the Service in breach of export control or sanctions laws.</li>
+<li><b>Whole agreement.</b> These terms, the Privacy Policy, the DPA and any order form are the whole agreement about the Service and replace earlier ones. If they conflict about personal data, the DPA wins.</li>
+<li><b>Other.</b> You may not transfer this agreement without our consent; we may transfer it as part of a merger, acquisition or reorganization. If part of these terms is unenforceable, the rest still applies. Not enforcing a term is not a waiver. Neither party is liable for delays caused by events outside its reasonable control. We may give notices by email or in the Service; you can give notices through <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”).</li>
+</ul>
+
+<h2 id="t17">17. Contact</h2>
+<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span>. For questions about these terms, use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”).</p>
 
 </main>
-<footer>Questions: <a data-l-mail href="mailto:legal@nexpatchonline.com">legal@nexpatchonline.com</a></footer>
+<footer>Questions about this document? Use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”). · <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a></footer>
 <script src="/legal/legal-config.js"></script>
-<script>
-(function(){var L=window.NP_LEGAL||{};
-function set(k,v){document.querySelectorAll('[data-l="'+k+'"]').forEach(function(e){e.textContent=v})}
-if(L.company)set('company',L.company);
-set('address',L.address?(' ('+L.address+')'):'');
-if(L.contactEmail){set('email',L.contactEmail);document.querySelectorAll('[data-l-mail]').forEach(function(a){a.href='mailto:'+L.contactEmail;a.textContent=L.contactEmail})}
-if(L.governingLaw)set('law',L.governingLaw);
-if(L.courts)set('courts',L.courts);
-})();
-</script></body></html>
+<script src="/legal/legal.js"></script>
+</body></html>

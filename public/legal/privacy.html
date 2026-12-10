@@ -1,77 +1,82 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy Policy - NexpatchOnline</title><link rel="canonical" href="https://nexpatchonline.com/legal/privacy.html"><meta name="robots" content="index,follow">
+<title>Privacy Policy - NexpatchOnline</title><meta name="description" content="How NexpatchOnline collects, uses and protects personal data."><link rel="canonical" href="https://nexpatchonline.com/legal/privacy.html"><meta name="robots" content="index,follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/legal/legal.css"></head>
 <body><header><a href="/"><img src="/nexpatch-logo.svg" alt="NexpatchOnline"></a><nav><a href="/legal/terms.html">Terms</a><a href="/legal/privacy.html" aria-current="page">Privacy</a><a href="/legal/dpa.html">Data processing</a></nav></header>
-<main><h1>Privacy Policy</h1><p class="meta">Version 2026-11-15 · Last updated November 15, 2026</p>
-<div class="plain"><b>In short:</b> We collect what we need to run the Service: your account details, and the device and app information from your Microsoft tenant. We don't sell your data and we don't run ads or tracking. Your organization is in control of the data from its tenant, and we handle it on its behalf.</div>
+<main><h1>Privacy Policy</h1><p class="meta">Version 2026-12-10 · Last updated December 10, 2026</p>
+<div class="plain"><b>In short:</b> We collect what we need to run the Service: your account details, and device, app and Intune configuration information from your Microsoft tenant. We don’t sell your data, run ads or use trackers. Your organization controls the data from its tenant, and we process it on its behalf.</div>
+<nav class="toc" aria-label="Contents"></nav>
 
-<h2>1. Who we are</h2>
-<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span> runs NexpatchOnline. For privacy questions write to <span data-l="email">legal@nexpatchonline.com</span>.</p>
+<h2 id="p1">1. Who we are and what this covers</h2>
+<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span> runs the NexpatchOnline website and service. This policy explains what personal data we collect, why, who we share it with and your choices. It covers our website (nexpatchonline.com), the Service, the device agent and our communications with you. For privacy questions or requests, use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”).</p>
 
-<h2>2. Two roles</h2>
+<h2 id="p2">2. Our two roles</h2>
 <ul>
-<li><b>Data from your organization's tenant</b> (devices, apps, events). Your organization decides why and how it is used, and we process it on its behalf under the <a href="/legal/dpa.html">Data Processing Agreement</a>. If you are an employee of a customer, your IT department is the first contact for questions about this data.</li>
-<li><b>Account, billing, website and security data.</b> We decide how this is used, so we are the controller.</li>
+<li><b>Data from your organization’s Microsoft tenant</b> (devices, apps, Intune configuration, App Control events). Your organization decides why and how this data is used; we process it on its behalf as a processor under the <a href="/legal/dpa.html">Data Processing Agreement</a>. If you work for one of our customers, your IT department is the first contact for this data, and we will help them respond.</li>
+<li><b>Account, billing, website, sales and security data.</b> We decide how this is used, so we are the controller.</li>
 </ul>
 
-<h2>3. What we collect</h2>
-<table>
-<tr><th>Type</th><th>Examples</th><th>Where it comes from</th></tr>
-<tr><td>Account</td><td>Name, work email, user and tenant IDs, role, which Entra groups grant access</td><td>Microsoft sign-in, your administrators</td></tr>
-<tr><td>Device and app inventory</td><td>Device names, models, serial numbers, operating system and versions, storage and memory, compliance and encryption status, last check-in, primary user's name or email, installed apps and versions</td><td>Microsoft Intune and Graph, through the permissions your administrator approved</td></tr>
-<tr><td>App Control events</td><td>Names, paths, hashes and publishers of apps that were blocked or audited, device name, user name, time</td><td>Microsoft Defender, or the NexpatchOnline agent on your devices</td></tr>
+<h2 id="p3">3. What we collect</h2>
+<table><thead><tr><th>Type</th><th>Examples</th><th>Source</th></tr></thead><tbody>
+<tr><td>Account</td><td>Name, work email, Microsoft user and tenant IDs, role in NexpatchOnline, the Entra groups that grant access, terms you accepted and when</td><td>Microsoft sign-in; your administrators</td></tr>
+<tr><td>Device and app inventory</td><td>Device names, models, serial numbers, operating system and versions, storage and memory, compliance and encryption status, last check-in, primary user’s name or email, installed apps and versions</td><td>Microsoft Intune through Microsoft Graph, using the permissions your administrator approved</td></tr>
+<tr><td>Intune configuration backups</td><td>Copies of your configuration profiles, settings catalog and endpoint security policies, compliance policies, administrative templates, scripts, remediations, update profiles, app protection policies, filters and app assignments, including group names. Custom profiles can contain values your administrators entered as secrets; these are stored so a restore works</td><td>Microsoft Intune, when Configuration backup is used</td></tr>
+<tr><td>Change history</td><td>What changed in Intune between backups and, where Intune’s audit log records it, the account that made the change</td><td>Microsoft Intune</td></tr>
+<tr><td>App Control events</td><td>Names, paths, hashes and publishers of apps that were blocked or audited, device name, user name, time</td><td>Microsoft Defender, or the NexpatchOnline device agent</td></tr>
 <tr><td>Files you upload</td><td>Installers and packages you ask us to prepare, and the results</td><td>You</td></tr>
-<tr><td>Activity and technical data</td><td>Audit log of actions, times, IP address, browser type, errors, and for each sign-in its time, approximate country and whether multi-factor authentication was used</td><td>Your use of the Service</td></tr>
-<tr><td>Billing and support</td><td>Billing contact, plan, invoices; messages you send us. Card details are handled by our payment provider, not stored by us</td><td>You, our payment provider</td></tr>
-</table>
-<p>We don't collect your passwords, the contents of your files or email, keystrokes or screen contents. The agent sends only the App Control event details listed above.</p>
+<tr><td>Alert recipients</td><td>Email addresses your administrators add, and the email addresses of members of the Entra groups they choose, read when an alert is sent</td><td>Your administrators; Microsoft Entra ID</td></tr>
+<tr><td>Activity and technical data</td><td>Audit log of actions in the Service, times, IP address, browser type, errors, and for each sign-in its time, approximate country and whether multi-factor authentication was used</td><td>Your use of the Service</td></tr>
+<tr><td>Enquiries and registration</td><td>Name, work email, company, country, number of computers and your message when you contact us, request a trial or quote, or register</td><td>You, through our website</td></tr>
+<tr><td>Billing</td><td>Billing contact, plan, quotes, invoices and payment status. Card details are entered on our payment provider’s page and never reach or are stored by us</td><td>You; our payment provider</td></tr>
+</tbody></table>
+<p>We do not collect your passwords, the contents of your documents or email, keystrokes or screen contents. The device agent sends only the App Control event details listed above.</p>
 
-<h2>4. How we use it</h2>
-<p>To sign you in and control access; to show your inventory and reports; to prepare and deploy packages when you ask; to run App Control reports; to send service messages (invitations, alerts, invoices); to keep the Service secure, fix problems and prevent abuse; to provide support; to bill; and to meet legal obligations. We don't sell personal data, and we don't use Customer Data for advertising.</p>
+<h2 id="p4">4. Why we use it and our legal bases</h2>
+<table><thead><tr><th>Purpose</th><th>Legal basis (where the law requires one)</th></tr></thead><tbody>
+<tr><td>Providing the Service: sign-in and access control, inventory and reports, packaging and publishing, App Control, configuration backup and restore, alerts, support</td><td>Performing our contract with your organization; for tenant data, your organization’s instructions</td></tr>
+<tr><td>Security, fraud and abuse prevention, troubleshooting, audit logs</td><td>Our legitimate interest in a safe, working service</td></tr>
+<tr><td>Answering enquiries, trial and quote requests, and sending service messages (invitations, alerts, notices about your plan)</td><td>Taking steps at your request before a contract; performing the contract; legitimate interest</td></tr>
+<tr><td>Billing, accounting, tax and legal obligations</td><td>Legal obligation; contract</td></tr>
+<tr><td>Improving the Service using de-identified, aggregated statistics</td><td>Legitimate interest</td></tr>
+</tbody></table>
+<p>We do not sell personal data, “share” it for cross-context behavioral advertising, use Customer Data for advertising, or make decisions with legal or similarly significant effects about people by automated means. We do not use Customer Data to train artificial intelligence models.</p>
 
-<h2>5. Who we share it with</h2>
-<p>Only with service providers that help us run the Service, under contracts that protect the data, and when the law requires it. Today these are Microsoft (Azure hosting and storage, and your own Microsoft tenant), Brevo (email), Cloudflare (DNS, email routing and delivery) and, when billing is switched on, our payment provider. The list is kept in the <a href="/legal/dpa.html#subprocessors">Data Processing Agreement</a>. If we sell or reorganize the business, data may move to the new owner, which must honor this policy.</p>
+<h2 id="p5">5. Who we share it with</h2>
+<p>Only with service providers that help us run the Service, under contracts that protect the data; with your IT partner, if your organization links one; when the law requires it; or to protect rights and safety. The service providers that may handle personal data are listed in the <a href="/legal/dpa.html#d6">Data Processing Agreement</a>. If we sell or reorganize the business, data may move to the new owner, which must honor this policy.</p>
 
-<h2>6. How long we keep it</h2>
+<h2 id="p6">6. How long we keep it</h2>
 <ul>
-<li>Account and audit records: while your organization uses the Service, then up to 90 days.</li>
-<li>Device inventory, App Control events and uploaded files: while your organization uses the Service. We delete them within 90 days after it ends, or sooner on your written request.</li>
-<li>Invoices and tax records: as long as the law requires.</li>
-<li>Backups and logs: they roll off on a regular schedule after the live data is deleted.</li>
+<li><b>Device inventory, App Control events, uploaded files and other tenant data:</b> while your organization uses the Service, then deleted within 90 days after it ends, or sooner on your organization’s request.</li>
+<li><b>Configuration backups:</b> each backup is kept for 90 days, and the change history for one year, while your organization uses the Service; both are deleted with the rest of your organization’s data when it leaves.</li>
+<li><b>Account and audit records:</b> while your organization uses the Service, then up to 90 days.</li>
+<li><b>Enquiries:</b> as long as needed to answer and follow up, and deleted on request.</li>
+<li><b>Invoices and tax records:</b> as long as the law requires.</li>
+<li><b>Backups and logs</b> of our own systems roll off on a regular schedule.</li>
 </ul>
 
-<h2>7. Where it is stored</h2>
-<p>In Microsoft Azure data centers in the region we chose for the Service, and with the providers above, which may process data in other countries. Where required, we use legal safeguards such as standard contractual clauses.</p>
+<h2 id="p7">7. Where it is stored</h2>
+<p>Customer Data is stored in Microsoft Azure data centers in <span data-l="region">the Azure region we chose for the Service</span>. Our service providers may process data in other countries. Where the law requires it, we protect international transfers with safeguards such as the European Commission’s standard contractual clauses and the UK addendum.</p>
 
-<h2>8. Security</h2>
-<p>We use encryption in transit and at rest, separation between customers, role-based access, per-device credentials for the agent, and audit logging. No system is perfectly secure. If a breach affects your data, we will tell the affected customer without undue delay.</p>
+<h2 id="p8">8. Security</h2>
+<p>We protect data with encryption in transit and at rest, separation between customers, sign-in through Microsoft Entra ID, role-based access, separate least-privilege permission sets for optional features, per-device credentials for the device agent, rate limits and audit logging. Details are in the DPA. No system is perfectly secure; if a breach affects your data, we will notify the affected customer without undue delay.</p>
 
-<h2>9. Cookies and local storage</h2>
-<p>We use only what is needed for sign-in and to remember your settings, such as theme and a demo preference. There are no advertising or analytics trackers.</p>
+<h2 id="p9">9. Cookies and local storage</h2>
+<p>We use only what is needed for sign-in and to remember your preferences, such as the theme, a sample-data demo and a registration code while you sign up. We do not use advertising or analytics trackers, and we do not respond differently to “Do Not Track” because we do not track you across sites.</p>
 
-<h2>10. Your choices and rights</h2>
-<p>Depending on where you live, you may have the right to see, correct, delete, export or restrict the use of your personal data, to object to certain uses, and to complain to your data protection authority. For data from your employer's tenant, contact your IT department; we will help them respond. For account and billing data, write to <span data-l="email">legal@nexpatchonline.com</span>. We may need to confirm who you are.</p>
+<h2 id="p10">10. Your rights</h2>
+<p>Depending on where you live (for example under the GDPR, UK GDPR, Canada’s PIPEDA or U.S. state privacy laws), you may have the right to access, correct, delete or export your personal data, to restrict or object to certain uses, to withdraw consent where we rely on it, and not to be treated differently for using these rights. For data from your employer’s tenant, contact your IT department first; we will help them respond. For account, billing and enquiry data, use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”). We answer within 30 days, may need to confirm who you are, and may accept requests from an authorized agent with proof. You can also complain to your data protection authority.</p>
 
-<h2>11. Children</h2>
-<p>The Service is for business use and not for children under 16.</p>
+<h2 id="p11">11. Children</h2>
+<p>The Service is for businesses and is not directed at children. We do not knowingly collect personal data from anyone under 16.</p>
 
-<h2>12. Changes</h2>
-<p>We may update this policy. We will post the new version here, and for material changes we will ask you to accept it in the Service or tell you by email.</p>
+<h2 id="p12">12. Changes</h2>
+<p>We will post any update here with a new version date. For material changes we will ask you to accept the new version in the Service or tell you in advance by email.</p>
 
-<h2>13. Contact</h2>
-<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span><br>Email: <span data-l="email">legal@nexpatchonline.com</span></p>
+<h2 id="p13">13. Contact</h2>
+<p><span data-l="company">NexpatchOnline</span><span data-l="address"></span>. For privacy questions and requests, use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”).</p>
 
 </main>
-<footer>Questions: <a data-l-mail href="mailto:legal@nexpatchonline.com">legal@nexpatchonline.com</a></footer>
+<footer>Questions about this document? Use <a href="/#contact-legal">our contact form</a> (choose “Privacy, legal or security”). · <a href="/legal/terms.html">Terms</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/dpa.html">Data processing</a></footer>
 <script src="/legal/legal-config.js"></script>
-<script>
-(function(){var L=window.NP_LEGAL||{};
-function set(k,v){document.querySelectorAll('[data-l="'+k+'"]').forEach(function(e){e.textContent=v})}
-if(L.company)set('company',L.company);
-set('address',L.address?(' ('+L.address+')'):'');
-if(L.contactEmail){set('email',L.contactEmail);document.querySelectorAll('[data-l-mail]').forEach(function(a){a.href='mailto:'+L.contactEmail;a.textContent=L.contactEmail})}
-if(L.governingLaw)set('law',L.governingLaw);
-if(L.courts)set('courts',L.courts);
-})();
-</script></body></html>
+<script src="/legal/legal.js"></script>
+</body></html>

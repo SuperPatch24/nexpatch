@@ -37,7 +37,15 @@ app.http('platformEmailTest', {
       textContent: 'NexpatchOnline email is connected. This is a test message from your NexpatchOnline platform.',
       tags: ['nexpatchonline', 'email-test']
     }, ctx);
-    if (!result.sent) throw new HttpError(502, 'The email service did not accept the test message. Check that the sender address belongs to a verified domain and that the connection string is correct.');
+    if (!result.sent) {
+      // Say what the provider said, so the cause is visible (it never contains the key).
+      const prov = emailProvider() === 'brevo' ? 'Brevo' : 'Azure Communication Services';
+      const said = result.detail ? ` ${prov} said: “${result.detail}”` + (result.status ? ` (HTTP ${result.status}).` : '.') : result.status ? ` ${prov} answered HTTP ${result.status}.` : result.reason === 'network-error' ? ` ${prov} couldn’t be reached.` : '';
+      const hint = /unrecogni[sz]ed IP|authori[sz]ed IP/i.test(result.detail || '') ? ' In Brevo, add the Function App’s outbound IP addresses under Security → Authorized IPs, or turn IP blocking off.'
+        : result.status === 401 ? ' The API key is wrong or was deleted; create a new one and update the Function App setting.'
+        : ' Check that the sender address is verified with the provider and its domain is authenticated.';
+      throw new HttpError(502, `The email service did not accept the test message.${said}${hint}`);
+    }
     return { sent: true, recipient, messageId: result.messageId };
   }, 'any')
 });

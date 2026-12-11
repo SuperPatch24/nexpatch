@@ -119,7 +119,7 @@ async function sendViaBrevo({ to, subject, htmlContent, textContent, tags = [], 
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       logger.warn?.('Brevo email request failed', { status: response.status, code: result.code || '', message: result.message || '' });
-      return { sent: false, reason: 'provider-error', status: response.status };
+      return { sent: false, reason: 'provider-error', status: response.status, detail: String(result.message || result.code || '').slice(0, 300) };
     }
     return { sent: true, messageId: result.messageId || null };
   } catch (error) {

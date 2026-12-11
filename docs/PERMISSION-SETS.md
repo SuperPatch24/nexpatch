@@ -41,3 +41,9 @@ If an add-on's env var is not set it falls back to `CLIENT_ID`, so a single-regi
 - Configuration backup customers: Connect page > Optional add-ons > Approve Configuration backup.
 
 Until an add-on is approved its pages explain what is missing and nothing is read or changed in Microsoft.
+
+## Organization names in the Admin Center (optional, one-time)
+The Admin Center shows each customer's organization name from Microsoft's public tenant directory. Add the
+**application** permission `CrossTenantInformation.ReadBasic.All` (Microsoft Graph) to the **core** app registration
+and click **Grant admin consent** in the NexpatchOnline tenant only. Customers approve nothing new. Without it, the
+list shows the company name given at registration or the domain of the person who connected the organization.

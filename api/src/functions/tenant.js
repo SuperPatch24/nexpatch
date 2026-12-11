@@ -43,7 +43,7 @@ app.http('tenantActivate', {
     await graph(tid, '/beta/deviceManagement/detectedApps?$top=1'); // proves the approval works
     const planFields = decision.fields || trialFields(existing);
     const t = await saveTenant(tid, { status: 'active', activatedAt: new Date().toISOString(), activatedBy: user.email || user.userId, ...planFields, ...(existing?.interestTier ? {} : interest),
-      ...(decision.invite ? { registeredWith: decision.invite.kind, registeredAt: new Date().toISOString() } : {}) });
+      ...(decision.invite ? { registeredWith: decision.invite.kind, registeredAt: new Date().toISOString(), ...(decision.invite.company && !existing?.company ? { company: String(decision.invite.company).slice(0, 120) } : {}) } : {}) });
     if (decision.invite) {
       await putRow(REG_TABLE, 'inv', decision.invite.rowKey, { usedAt: new Date().toISOString(), usedBy: tid, usedByEmail: user.email || '' });
       await audit(tid, user.email || user.userId, 'registered', `With an invitation (${decision.invite.kind}${decision.invite.tier ? ', ' + decision.invite.tier : ''})`);

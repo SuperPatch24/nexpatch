@@ -10,7 +10,8 @@ import { latestWingetVersion } from '../lib/winget.js';
 import { findApps, verifyStore, verifyWinget } from '../lib/appfinder.js';
 import { cleanVersionSource } from '../lib/versionwatch.js';
 import { ACCESS, FEATURES, accessOf, featureOn, featureFields, overrideNumber, parseDomains } from '../lib/tenantsettings.js';
-import { grantedRoles } from '../lib/graph.js';
+import { grantedRoles, graph } from '../lib/graph.js';
+import { needsLookup, lookupFields, orgView, tenantInfoPath } from '../lib/orgname.js';
 import { BUNDLE_IDS, bundleStatus } from '../lib/bundles.js';
 import { clearAccessCache } from '../lib/access.js';
 import { cleanTenantPolicy } from '../lib/sessionpolicy.js';
@@ -138,11 +139,19 @@ app.http('platformTenants', { methods: ['GET'], authLevel: 'anonymous', route: '
     requirePlatform(user);
     const since = Date.now() - 30 * 864e5;
     const rows = [];
-    for (const t of await listAllTenants()) {
+    const all = await listAllTenants();
+    // Fill in organization names from Microsoft's tenant directory (a few at a time, retried daily on failure).
+    const home = process.env.PLATFORM_TENANT_ID || user.tenantId;
+    for (const t of all.filter(x => needsLookup(x)).slice(0, 15)) {
+      let res = null, err = null;
+      try { res = await graph(home, tenantInfoPath(t.rowKey)); } catch (e) { err = e; }
+      const f = lookupFields(res, err); Object.assign(t, f); await saveTenant(t.rowKey, f).catch(() => {});
+    }
+    for (const t of all) {
       const [members, inventory, jobs, acEvents] = await Promise.all([
         listRows('Members', t.rowKey, 500), listRows('Inventory', t.rowKey, 20000), listRows('PublishJobs', t.rowKey, 2000), listRows('AcEvents', t.rowKey, 5000)]);
       const recent = jobs.filter(j => Date.parse(j.createdAt) > since);
-      rows.push({ tenantId: t.rowKey, status: t.status || '', activatedAt: t.activatedAt || null, activatedBy: t.activatedBy || '', lastSyncAt: t.lastSyncAt || null,
+      rows.push({ tenantId: t.rowKey, ...orgView(t), orgNameError: t.orgName ? '' : (t.orgNameError || ''), status: t.status || '', activatedAt: t.activatedAt || null, activatedBy: t.activatedBy || '', lastSyncAt: t.lastSyncAt || null,
         lastSyncCount: t.lastSyncCount || 0, lastSyncError: t.lastSyncError || '', acSource: t.acSource || '',
         members: members.filter(m => m.kind === 'member').length, invites: members.filter(m => m.kind === 'invite').length,
         appVersions: inventory.length, devicesSeen: inventory.reduce((m, r) => Math.max(m, r.deviceCount || 0), 0),

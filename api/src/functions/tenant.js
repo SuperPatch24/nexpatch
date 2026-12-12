@@ -3,12 +3,12 @@ import { withUser, HttpError } from '../lib/http.js';
 import { graph } from '../lib/graph.js';
 import { getTenant, saveTenant, listMemberRows, saveMemberRow, memberKey, audit, getRow, putRow } from '../lib/store.js';
 import { isEntraAdmin } from '../lib/access.js';
-import { trialFields } from '../lib/plan.js';
+import { trialFields, TRIAL_DAYS } from '../lib/plan.js';
 import { isTier, normalizeServices, hasAnyService, servicesString } from '../lib/plans.js';
 import { rateLimit, clientIp } from '../lib/ratelimit.js';
 import { REG_TABLE, regHash, looksLikeReg, inviteProblem, registrationDecision, registrationMode, isRegistered } from '../lib/registration.js';
 import { linkCheckoutSubscription } from './billing.js';
-import { notifyPlatformAdmins } from '../lib/email.js';
+import { notifyPlatformAdmins, escapeHtml } from '../lib/email.js';
 
 // POST /api/tenant/activate – called after an administrator approves NexpatchOnline.
 // Allowed for Entra Global/Intune administrators, existing owners, or the very first activation of an organization.
@@ -49,9 +49,16 @@ app.http('tenantActivate', {
       await audit(tid, user.email || user.userId, 'registered', `With an invitation (${decision.invite.kind}${decision.invite.tier ? ', ' + decision.invite.tier : ''})`);
       if (decision.invite.kind === 'checkout') await linkCheckoutSubscription(tid, decision.invite).catch(e => context.warn?.(`Linking the subscription failed: ${e.message}`));
     } else if (!isRegistered(existing) && body?.plan === 'free') await audit(tid, user.email || user.userId, 'registered', 'On the Free plan');
-    else if (!isRegistered(existing) && body?.plan === 'starter-free' && decision.fields?.offer) {
-      await audit(tid, user.email || user.userId, 'registered', 'Starter free for 1 year (website offer)');
-      await notifyPlatformAdmins({ subject: `New sign-up: Starter free year`, tags: ['registration'], htmlContent: `<p>${user.email || user.userId} registered their organization on the free Starter year (up to 50 computers).</p>`, textContent: `${user.email || user.userId} registered on the free Starter year.` }, context).catch(() => {});
+    else if (!isRegistered(existing) && body?.plan === 'starter-free' && decision.fields?.offer) await audit(tid, user.email || user.userId, 'registered', 'Starter free for 1 year (website offer)');
+
+    // Tell the platform admins about every new organization (trial, free Starter year, invitation or Free).
+    if (!isRegistered(existing)) {
+      const who = user.email || user.userId, org = t?.displayName || t?.name || tid;
+      const what = decision.invite ? ({ trial: `a ${decision.invite.trialDays || 15}-day trial (invitation)`, paid: `the ${decision.invite.tier || ''} plan you arranged (invitation)`, free: 'the Free plan (invitation)', checkout: 'a plan paid by card' }[decision.invite.kind] || 'an invitation')
+        : planFields.offer === 'starter-free' ? 'Starter, free for 1 year (website)' : planFields.tier === 'free' ? 'the Free plan' : planFields.plan === 'trial' ? `the ${TRIAL_DAYS}-day free trial` : 'NexpatchOnline';
+      await notifyPlatformAdmins({ subject: `New sign-up: ${org}`, tags: ['registration'],
+        htmlContent: `<p><b>${escapeHtml(org)}</b> just registered on ${escapeHtml(what)}.</p><p>Connected by ${escapeHtml(who)} (tenant ${escapeHtml(tid)}).</p><p>See it in NexpatchOnline under Platform → Organizations.</p>`,
+        textContent: `${org} just registered on ${what}. Connected by ${who} (tenant ${tid}).` }, context).catch(() => {});
     }
 
     // The person who connects the organization becomes its first owner.

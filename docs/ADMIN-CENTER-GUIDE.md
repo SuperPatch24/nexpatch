@@ -14,6 +14,20 @@ The Admin Center is hosted at `/admin/` and uses the platform administrator allo
 
 Super Admins manage the entire platform. Catalog Managers manage shared catalog entries. Support Admins review client requests and platform reports. Keep these allowlists limited to named operator accounts.
 
+## Dashboard and Company health
+
+**Dashboard.** Organizations are listed by name (Microsoft's directory name, else the registration company, else the sign-in domain), with the domain and tenant ID underneath. A yellow box lists every subscription, free trial or free Starter year that ends within 7 days, with a live countdown. It disappears when the company renews (the end date moves) or the plan is ended. Card subscriptions that renew by themselves aren't listed; ones whose renewal was cancelled are, marked "renewal cancelled".
+
+**Company health** (Admin Center → Company health) shows one row per company, problems first:
+
+- Intune sync (including the last sync error), publishing results, packaging jobs, device agents (how many reported in 24 hours) and app install results (installed, failed, pending, and the apps that fail most).
+- Permissions per service: which Microsoft Graph permissions each service in use is missing. Choose **Check permissions** to ask Microsoft for every company not checked in 12 hours, or **Check permissions now** inside a company's details for one company. Results are saved, so the page loads without calling Microsoft.
+- App Control event reading, Configuration backup (last backup, failures, alert errors), known exploited and critical flaws in installed apps, the plan and when it ends, and the last sign-in.
+
+Search by name, domain or tenant ID, or filter to problems, missing permissions or subscriptions ending within 7 days.
+
+Customers see the same countdown in their portal banner during the last 7 days of a paid subscription, free trial or free Starter year.
+
 ## Adding apps to the catalog
 
 Open **Catalog** and use **Find and add an app**. Type the app name; NexpatchOnline searches WinGet and the Microsoft Store and verifies every match (the ID exists, the manifest matches, the publisher is present, the installer or Store page is reachable). Only verified matches can be added, and the server verifies again when you add. You can also add, edit or remove entries by hand, and **Remove unverified Store apps** clears any old unverified Store entries.

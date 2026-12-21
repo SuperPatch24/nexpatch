@@ -1,4 +1,6 @@
 // Builds the platform dashboard from raw rows. Pure: no storage access, so it is unit-tested.
+import { orgView } from './orgname.js';
+import { subscriptionEnd } from './plan.js';
 const DAY = 864e5;
 const dayOf = v => { const t = Date.parse(v); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
 const lastDays = (n, now) => Array.from({ length: n }, (_, i) => new Date(now - (n - 1 - i) * DAY).toISOString().slice(0, 10));
@@ -53,7 +55,8 @@ export function buildDashboard({ tenants = [], perTenant = {}, signIns = [], usa
     for (const r of x.appRequests || []) { totals.appRequests++; const d = dayOf(r.createdAt); if (inRange.has(d)) daily.appRequests[d]++; }
     totals.publishes += pub; totals.publishFailed += pubFail; totals.packages += pkg; totals.installs += inst; totals.installFailures += instFail;
     const m = mfaByTenant[t.rowKey];
-    orgRows.push({ tenantId: t.rowKey, name: t.label || t.rowKey, plan, active, members, devices, publishes: pub, packages: pkg, installs: inst,
+    const view = orgView(t), ending = subscriptionEnd(t, now);
+    orgRows.push({ tenantId: t.rowKey, name: t.label || view.orgName || view.orgDomain || t.rowKey, domain: view.orgDomain || '', tier: t.tier || '', ending, plan, active, members, devices, publishes: pub, packages: pkg, installs: inst,
       signIns: tenantSignIns[t.rowKey] || 0, mfaSignIns: m ? m.mfa : 0, lastSyncAt: t.lastSyncAt || null,
       storageBytes: storage?.byTenant?.[t.rowKey] || 0 });
   }
@@ -65,6 +68,8 @@ export function buildDashboard({ tenants = [], perTenant = {}, signIns = [], usa
     totals: { ...totals, signIns: signIns.filter(s => inRange.has(dayOf(s.at))).length, storageBytes: storage?.totalBytes ?? null },
     daily: { signIns: series('signIns'), activeUsers: series('activeUsers'), requests: series('requests'), publishes: series('publishes'), packages: series('packages'), appRequests: series('appRequests') },
     countries: top(countries, 25), plans, topApps: top(appInstalls, 10),
+    endingSoon: orgRows.filter(o => o.ending && o.ending.endingSoon).sort((a, b) => a.ending.msLeft - b.ending.msLeft)
+      .map(o => ({ tenantId: o.tenantId, name: o.name, domain: o.domain, plan: o.plan, tier: o.tier, ending: o.ending })),
     organizations: orgRows.sort((a, b) => b.signIns - a.signIns || b.devices - a.devices),
     storage, warnings: missingAuthTime ? [`${missingAuthTime} recent sign-ins had no auth_time claim, so session length and idle limits can’t be enforced for them. Add the auth_time optional claim to the API app registration.`] : []
   };

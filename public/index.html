@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NexpatchOnline – Intune patching and App Control</title>
+<title>Intune third-party patching and App Control | NexpatchOnline</title>
 <meta name="description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
 <link rel="canonical" href="https://nexpatchonline.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NexpatchOnline">
 <meta property="og:url" content="https://nexpatchonline.com/">
-<meta property="og:title" content="NexpatchOnline – Intune patching and App Control">
+<meta property="og:title" content="Intune third-party patching and App Control | NexpatchOnline">
 <meta property="og:description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
 <meta property="og:image" content="https://nexpatchonline.com/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NexpatchOnline: every device patched and up to date. Proof in one report.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NexpatchOnline – Intune patching and App Control">
+<meta name="twitter:title" content="Intune third-party patching and App Control | NexpatchOnline">
 <meta name="twitter:description" content="Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.">
 <meta name="twitter:image" content="https://nexpatchonline.com/og-image.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":"https://nexpatchonline.com/#org","name":"NexpatchOnline","url":"https://nexpatchonline.com/","logo":"https://nexpatchonline.com/nexpatch-logo.svg","email":"support@nexpatchonline.com","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@nexpatchonline.com","availableLanguage":"en"},{"@type":"ContactPoint","contactType":"sales","url":"https://nexpatchonline.com/#pub-contact","availableLanguage":"en"}]},
  {"@type":"WebSite","@id":"https://nexpatchonline.com/#site","url":"https://nexpatchonline.com/","name":"NexpatchOnline","publisher":{"@id":"https://nexpatchonline.com/#org"}},
- {"@type":"SoftwareApplication","name":"NexpatchOnline","applicationCategory":"BusinessApplication","applicationSubCategory":"Patch management","operatingSystem":"Windows, Web","url":"https://nexpatchonline.com/","description":"Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.","publisher":{"@id":"https://nexpatchonline.com/#org"},"featureList":["Third-party app patching for Microsoft Intune","Automatic app packaging and ring-based rollout","App Control for Business policies","Vulnerability and patch compliance reports","Device agent for inventory and health"]}
+ {"@type":"SoftwareApplication","name":"NexpatchOnline","applicationCategory":"BusinessApplication","applicationSubCategory":"Patch management","operatingSystem":"Windows, Web","url":"https://nexpatchonline.com/","description":"Patch third-party apps in Microsoft Intune automatically. NexpatchOnline finds what is installed, packages new versions, rolls them out in rings, runs App Control for Business and reports who is patched.","publisher":{"@id":"https://nexpatchonline.com/#org"},"featureList":["Third-party app patching for Microsoft Intune","Automatic app packaging and ring-based rollout","App Control for Business policies","Vulnerability and patch compliance reports","Device agent for inventory and health"]},
+ {"@type": "FAQPage", "@id": "https://nexpatchonline.com/#faq", "mainEntity": [{"@type": "Question", "name": "Do I need to install anything on my devices?", "acceptedAnswer": {"@type": "Answer", "text": "Not to patch. NexpatchOnline works through Microsoft Graph and the Intune Management Extension already on your devices. The optional NexpatchOnline device agent, which Intune installs for you, adds the result of every install on every device, winget health and a full app list. App Control activity reporting uses the same kind of small agent, deployed with Intune."}}, {"@type": "Question", "name": "What access does NexpatchOnline need?", "acceptedAnswer": {"@type": "Answer", "text": "You approve permissions in Microsoft Entra before anything runs, and they are split by feature. If you don’t use App Control or Automation, you don’t approve their permissions. You can remove access from Entra at any time."}}, {"@type": "Question", "name": "Can I try it without risk?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The 15-day trial needs no credit card, and you can explore with sample data before connecting a tenant."}}, {"@type": "Question", "name": "How is it priced?", "acceptedAnswer": {"@type": "Answer", "text": "A platform license plus a small price per device, with an optional App Control add-on. The plans and an estimator are further down this page."}}, {"@type": "Question", "name": "Will updates break my users’ devices?", "acceptedAnswer": {"@type": "Answer", "text": "Every update goes to a pilot ring first, and you choose how long each ring waits. Nothing reaches everyone at once unless you set it up that way."}}, {"@type": "Question", "name": "Who controls what my company can use?", "acceptedAnswer": {"@type": "Answer", "text": "Your own administrators manage roles inside your company, with viewer, admin and owner levels. Sign-in session and MFA rules can be tightened by the platform operator."}}]}
 ]}
 </script>
 <script>/* A signed-in visitor goes straight to the console: hide the landing page until the app decides. */try{var s=JSON.parse(localStorage.getItem('nexpatch-session')||'null');if(s&&!s.demo&&!location.hash.match(/^#(home|login)?$/))document.documentElement.setAttribute('data-nx-app','')}catch(e){}</script>
@@ -3088,6 +3089,8 @@ function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='co
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
+function planCountdown(iso){ const ms=Date.parse(iso)-Date.now(); if(!(ms>0)) return 'less than a minute'; const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4); return (d?d+' day'+(d===1?'':'s')+' ':'')+h+' h'+(d?'':' '+m+' min'); }
+setInterval(()=>document.querySelectorAll('#planBanner [data-countdown]').forEach(el=>{ el.textContent=planCountdown(el.dataset.countdown); }),30000);
 function renderPlanBanner(){
   const b=$('#planBanner'); const pl=liveMode() && SERVER.me && SERVER.me.plan;
   const acc=liveMode()&&SERVER.me&&SERVER.me.accessStatus;
@@ -3099,11 +3102,15 @@ function renderPlanBanner(){
   if(pl && pl.offer==='starter-free'){ const end=new Date(pl.offerEndsAt).toLocaleDateString();
     if(pl.active && pl.daysLeft>30){ b.hidden=true; return; }
     b.hidden=false; b.className='plan-banner '+(pl.active?'trial':'ended');
-    b.innerHTML=pl.active?'<span><b>Your free Starter year</b> ends on '+end+' ('+pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left). Contact us to keep going on a paid plan.</span><span>'+contact+'</span>'
+    b.innerHTML=pl.active?'<span><b>Your free Starter year</b> ends on '+end+' ('+(pl.ending&&pl.ending.endingSoon?'<span class="cd" data-countdown="'+esc(pl.ending.endsAt)+'">'+planCountdown(pl.ending.endsAt)+'</span>':pl.daysLeft+' day'+(pl.daysLeft===1?'':'s'))+' left). Contact us to keep going on a paid plan.</span><span>'+contact+'</span>'
       :'<span><b>Your free Starter year ended on '+end+'.</b> Publishing and inventory sync are paused; everything else stays available. Contact NexpatchOnline to continue.</span><span>'+contact+'</span>'; return; }
+  const en=pl&&pl.ending;
+  if(en && en.kind==='paid' && (en.endingSoon || en.ended)){ const day=new Date(en.endsAt).toLocaleDateString(); b.hidden=false; b.className='plan-banner '+(en.ended?'ended':'trial');
+    b.innerHTML=en.ended?'<span><b>Your subscription ended on '+day+'.</b> Contact NexpatchOnline to renew.</span><span>'+contact+'</span>'
+      :'<span><b>'+(en.cancelled?'You turned off renewal. ':'')+'Your subscription ends in <span class="cd" data-countdown="'+esc(en.endsAt)+'">'+planCountdown(en.endsAt)+'</span></b> (on '+day+'). '+(en.cancelled?'Turn renewal back on in Billing to keep publishing.':'Renew to keep publishing and syncing.')+'</span><span>'+contact+'</span>'; return; }
   if(!pl || pl.plan==='active'){ b.hidden=true; return; }
   b.hidden=false; b.className='plan-banner '+(pl.active?'trial':'ended');
-  b.innerHTML = pl.active ? '<span><b>Free trial:</b> '+pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left'+(pl.trialEndsAt?', until '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'.</span><span>'+contact+'</span>'
+  b.innerHTML = pl.active ? '<span><b>Free trial:</b> '+(en&&en.endingSoon?'ends in <span class="cd" data-countdown="'+esc(en.endsAt)+'">'+planCountdown(en.endsAt)+'</span>':pl.daysLeft+' day'+(pl.daysLeft===1?'':'s')+' left')+(pl.trialEndsAt?', until '+new Date(pl.trialEndsAt).toLocaleDateString():'')+'.</span><span>'+contact+'</span>'
     : '<span><b>Your free trial has ended.</b> Publishing and inventory sync are paused; everything else stays available. Contact NexpatchOnline to extend the trial or start a plan.</span><span>'+contact+'</span>';
 }
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-ext-ask]')) return; $('#extMsg').textContent=''; $('#extNote').value=''; $('#extDlg').showModal(); setTimeout(()=>$('#extNote').focus(),30); });
@@ -5578,7 +5585,7 @@ async function loadPartners(){ const panel=$('#orgPartners'); if(!liveMode()||(S
   }catch(e){ $('#orgPartnerTable').innerHTML='<tbody>'+emptyRow(1,esc(e.message))+'</tbody>'; } }
 $('#orgPartnerForm').addEventListener('submit',async e=>{ e.preventDefault(); const m=$('#orgPartnerMsg'); m.textContent='Checking the code…';
   try{ const r=await api('/partner/accept','POST',{code:$('#orgPartnerCode').value,access:$('#orgPartnerAccess').value}); $('#orgPartnerCode').value=''; m.textContent=r.partner.name+' now has '+r.partner.accessName+' access.'; loadPartners(); }catch(err){ m.textContent=err.message; } });
-if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; TEST_HOOK.pullShared = pullShared; TEST_HOOK.save = save; TEST_HOOK.sync = SYNC; }
+if (TEST_HOOK) { TEST_HOOK.state = () => S; TEST_HOOK.openPublish = openPublish; TEST_HOOK.execDocument = execDocument; TEST_HOOK.drawCtxBanner = drawCtxBanner; TEST_HOOK.setSession = setSession; TEST_HOOK.server = SERVER; TEST_HOOK.route = route; TEST_HOOK.renderPlanBanner = renderPlanBanner; TEST_HOOK.pullShared = pullShared; TEST_HOOK.save = save; TEST_HOOK.sync = SYNC; }
 initAuth().catch(()=>{}).finally(()=>{ route(); loadFromServer(); });
 })();
 </script>

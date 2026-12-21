@@ -2,7 +2,11 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), browsing-topics=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  X-Permitted-Cross-Domain-Policies: none
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.azurewebsites.net https://login.microsoftonline.com https://login.microsoftonline.us https://login.chinacloudapi.cn https://graph.microsoft.com https://*.blob.core.windows.net https://cloudflareinsights.com; frame-src https://login.microsoftonline.com https://login.microsoftonline.us https://login.chinacloudapi.cn; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com https://checkout.stripe.com https://billing.stripe.com; upgrade-insecure-requests
 
 /config.js
   Cache-Control: no-cache
@@ -21,3 +25,6 @@
 
 /.well-known/microsoft-identity-association.json
   Content-Type: application/json
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8

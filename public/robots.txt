@@ -5,6 +5,5 @@ Disallow: /admin/
 Disallow: /agent/
 Disallow: /consent
 Disallow: /docs/platform-admin/
-Disallow: /config.js
 
 Sitemap: https://nexpatchonline.com/sitemap.xml

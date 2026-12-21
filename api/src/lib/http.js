@@ -15,6 +15,10 @@ export const json = (status, body, extra = {}) => ({ status, jsonBody: body, ...
 
 const ROLE_NAMES = { viewer: 'Viewer', admin: 'Admin', owner: 'Owner' };
 
+// Signed-in answers hold company data: never cache them (browsers, proxies) and never let a browser guess their type.
+export const SECURE_HEADERS = Object.freeze({ 'Cache-Control': 'no-store', Pragma: 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+const secure = (res) => ({ ...res, headers: { ...SECURE_HEADERS, ...(res.headers || {}) } });
+
 // Wraps a handler so it only runs for a valid user with at least `minRole` in their organization.
 // minRole 'any' = any signed-in user (the handler decides).
 // options.skipSession: don't apply the organization's session and MFA rules (used by the
@@ -41,11 +45,11 @@ export function withUser(handler, minRole = 'viewer', options = {}) {
       }
       await applyPartnerContext(request, user, minRole, options);
       const body = await handler(request, context, user);
-      return json(200, body ?? {});
+      return secure(json(200, body ?? {}));
     } catch (err) {
-      if (err instanceof HttpError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}), ...(err.claims ? { claims: err.claims } : {}) }, err.retryAfter ? { headers: { 'Retry-After': String(err.retryAfter) } } : {});
+      if (err instanceof HttpError) return secure(json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}), ...(err.claims ? { claims: err.claims } : {}) }, err.retryAfter ? { headers: { 'Retry-After': String(err.retryAfter) } } : {}));
       context.error('Unhandled error', err);
-      return json(500, { error: 'Something went wrong on the server. Please try again.' });
+      return secure(json(500, { error: 'Something went wrong on the server. Please try again.' }));
     }
   };
 }

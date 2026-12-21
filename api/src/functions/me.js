@@ -5,7 +5,7 @@ import { configBackupOn } from '../lib/configbackup.js';
 import { withUser } from '../lib/http.js';
 import { getTenant } from '../lib/store.js';
 import { isPlatformAdmin, platformRole } from '../lib/platform.js';
-import { planStatus } from '../lib/plan.js';
+import { planStatus, subscriptionEnd } from '../lib/plan.js';
 import { featureMap } from '../lib/tenantsettings.js';
 import { legalStatus, DOC_URLS } from '../lib/legal.js';
 
@@ -29,7 +29,7 @@ app.http('me', {
       accessStatus: user.tenantStatus || 'active', accessMessage: user.tenantMessage || '',
       platformAdmin: isPlatformAdmin(user),
       platformRole: platformRole(user),
-      plan: t && t.status === 'active' ? { ...planStatus(t), tier: t.tier || '', free: isFreePlan(t), overLimit: freeOverLimit(t), extensionRequestedAt: t.extReqAt || null } : null,
+      plan: t && t.status === 'active' ? { ...planStatus(t), tier: t.tier || '', free: isFreePlan(t), overLimit: freeOverLimit(t), extensionRequestedAt: t.extReqAt || null, ending: subscriptionEnd(t) } : null,
       registration: t ? null : await registrationInfo(),
       features: t ? { ...featureMap(t), configBackup: configBackupOn(t) } : null,
       tenant: t ? { tenantId: t.rowKey, name: t.name || '', status: t.status, activatedAt: t.activatedAt, lastSyncAt: t.lastSyncAt || null, lastSyncCount: t.lastSyncCount || 0, lastSyncError: t.lastSyncError || '',

@@ -1,0 +1,15 @@
+# NexpatchOnline
+
+> NexpatchOnline keeps third-party apps patched in Microsoft Intune. It finds what is installed, packages new versions from verified apps, rolls them out in rings (pilot first, then everyone), runs App Control for Business, backs up Intune configuration and reports who is patched. Security-first, multi-tenant, for IT teams and MSPs.
+
+## Main pages
+- [Home](https://nexpatchonline.com/): features, how it works, security, plans and FAQ
+- [Company admin guide](https://nexpatchonline.com/docs/company-admin/): step-by-step setup and daily use with screenshots
+- [Terms of Service](https://nexpatchonline.com/legal/terms.html)
+- [Privacy Policy](https://nexpatchonline.com/legal/privacy.html)
+- [Data Processing Agreement](https://nexpatchonline.com/legal/dpa.html)
+
+## Key facts
+- Works through Microsoft Graph and the Intune Management Extension; no device install is needed to patch. An optional device agent adds per-device results.
+- Plans by device count; Starter is free for one year for up to 50 computers. Larger plans and packaging services are quoted on request.
+- Contact: https://nexpatchonline.com/#pub-contact

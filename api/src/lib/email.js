@@ -32,7 +32,7 @@ export function signAcsRequest({ method = 'POST', pathAndQuery, host, body = '',
 
 export async function adminEmailRecipients() {
   let configured = [];
-  try { const { getRow } = await import('./store.js'); const row = await getRow('EmailConfig', 'global', 'recipients'); if (Array.isArray(row?.recipients)) configured = row.recipients; } catch { /* Storage may not be configured in local/test environments. */ }
+  try { const { getRow } = await import('./store.js'); const row = await getRow('EmailConfig', 'global', 'recipients'); const saved = storedRecipients(row); if (saved.length) configured = saved; } catch { /* Storage may not be configured in local/test environments. */ }
   const source = configured.length ? configured.join(';') : String(process.env.EMAIL_ADMIN_EMAILS || process.env.BREVO_ADMIN_EMAILS || '');
   return source.split(/[;,]/).map(value => value.trim().toLowerCase()).filter(value => EMAIL_RE.test(value));
 }
@@ -87,7 +87,13 @@ export const sendBrevoEmail = sendEmail;   // the old name, so nothing that alre
 async function sendViaBrevo({ to, subject, htmlContent, textContent, tags = [], replyTo, cc, bcc, scheduledAt }, logger = console) {
   const recipients = (Array.isArray(to) ? to : [to])
     .map(item => typeof item === 'string' ? { email: item } : item)
-    .filter(item => item && EMAIL_RE.test(String(item.email || '')));
+    .filter(item => item && EMAIL_RE.test(String(item.email || '')))
+    // Brevo rejects a recipient whose name is present but empty ("name is missing in to"),
+    // so send only the address unless there is a real name.
+    .map(item => {
+      const name = String(item.name ?? '').trim();
+      return name ? { email: String(item.email).trim(), name: name.slice(0, 100) } : { email: String(item.email).trim() };
+    });
   if (!recipients.length) return { sent: false, reason: 'no-valid-recipient' };
   if (!emailIsConfigured()) return { sent: false, reason: 'not-configured' };
 
@@ -133,4 +139,11 @@ export async function notifyPlatformAdmins(message, logger = console) {
   const recipients = await adminEmailRecipients();
   if (!recipients.length) return { sent: false, reason: 'no-admin-recipients' };
   return sendEmail({ ...message, to: recipients }, logger);
+}
+
+// Admin recipients are stored as JSON text (Table storage has no array type); older rows may hold an array.
+export function storedRecipients(row) {
+  if (!row) return [];
+  if (Array.isArray(row.recipients)) return row.recipients.map(String);
+  try { const list = JSON.parse(row.recipientsJson || '[]'); return Array.isArray(list) ? list.map(String) : []; } catch { return []; }
 }

@@ -87,7 +87,13 @@ export const sendBrevoEmail = sendEmail;   // the old name, so nothing that alre
 async function sendViaBrevo({ to, subject, htmlContent, textContent, tags = [], replyTo, cc, bcc, scheduledAt }, logger = console) {
   const recipients = (Array.isArray(to) ? to : [to])
     .map(item => typeof item === 'string' ? { email: item } : item)
-    .filter(item => item && EMAIL_RE.test(String(item.email || '')));
+    .filter(item => item && EMAIL_RE.test(String(item.email || '')))
+    // Brevo rejects a recipient whose name is present but empty ("name is missing in to"),
+    // so send only the address unless there is a real name.
+    .map(item => {
+      const name = String(item.name ?? '').trim();
+      return name ? { email: String(item.email).trim(), name: name.slice(0, 100) } : { email: String(item.email).trim() };
+    });
   if (!recipients.length) return { sent: false, reason: 'no-valid-recipient' };
   if (!emailIsConfigured()) return { sent: false, reason: 'not-configured' };
 

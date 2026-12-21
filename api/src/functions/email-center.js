@@ -2,7 +2,7 @@ import { app } from '@azure/functions';
 import { randomUUID } from 'node:crypto';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getRow, putRow, listRows, audit, listActiveTenants, listMemberRows } from '../lib/store.js';
-import { emailIsConfigured, sendEmail as sendBrevoEmail, emailSupportsScheduling, adminEmailRecipients } from '../lib/email.js';
+import { emailIsConfigured, sendEmail as sendBrevoEmail, emailSupportsScheduling, adminEmailRecipients, storedRecipients } from '../lib/email.js';
 import { TEMPLATES, renderEmail, safeColor, safeUrl } from '../lib/email-templates.js';
 import { platformRole } from '../lib/platform.js';
 
@@ -18,7 +18,7 @@ function shapeMessage(row) { return { id: row.rowKey, to: row.to || '', subject:
 app.http('platformEmailRecipientsGet', { methods: ['GET'], authLevel: 'anonymous', route: 'platform/email/recipients', handler: withUser(async (_req, _ctx, user) => {
   requireEmailAdmin(user);
   const row = await getRow('EmailConfig', GLOBAL, 'recipients');
-  return { recipients: Array.isArray(row?.recipients) ? row.recipients : [] };
+  return { recipients: storedRecipients(row) };
 }, 'any') });
 
 app.http('platformEmailRecipientsSave', { methods: ['PUT'], authLevel: 'anonymous', route: 'platform/email/recipients', handler: withUser(async (req, _ctx, user) => {
@@ -28,7 +28,8 @@ app.http('platformEmailRecipientsSave', { methods: ['PUT'], authLevel: 'anonymou
   if (raw.length > 30) throw new HttpError(400, 'You can save up to 30 admin recipients.');
   const recipients = [...new Set(raw.map(cleanAddress).filter(x => EMAIL_RE.test(x)))];
   if (recipients.length !== raw.length) throw new HttpError(400, 'Every recipient must be a valid email address; duplicates are not allowed.');
-  await putRow('EmailConfig', GLOBAL, 'recipients', { recipients, updatedAt: new Date().toISOString(), updatedBy: user.email || user.userId }, 'Replace');
+  // Table storage cannot hold arrays, so the list is stored as JSON text.
+  await putRow('EmailConfig', GLOBAL, 'recipients', { recipientsJson: JSON.stringify(recipients), updatedAt: new Date().toISOString(), updatedBy: user.email || user.userId }, 'Replace');
   await audit(GLOBAL, user.email || user.userId, 'email.recipients.updated', `${recipients.length} recipients`);
   return { recipients };
 }, 'any') });

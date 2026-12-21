@@ -32,7 +32,7 @@ export function signAcsRequest({ method = 'POST', pathAndQuery, host, body = '',
 
 export async function adminEmailRecipients() {
   let configured = [];
-  try { const { getRow } = await import('./store.js'); const row = await getRow('EmailConfig', 'global', 'recipients'); if (Array.isArray(row?.recipients)) configured = row.recipients; } catch { /* Storage may not be configured in local/test environments. */ }
+  try { const { getRow } = await import('./store.js'); const row = await getRow('EmailConfig', 'global', 'recipients'); const saved = storedRecipients(row); if (saved.length) configured = saved; } catch { /* Storage may not be configured in local/test environments. */ }
   const source = configured.length ? configured.join(';') : String(process.env.EMAIL_ADMIN_EMAILS || process.env.BREVO_ADMIN_EMAILS || '');
   return source.split(/[;,]/).map(value => value.trim().toLowerCase()).filter(value => EMAIL_RE.test(value));
 }
@@ -139,4 +139,11 @@ export async function notifyPlatformAdmins(message, logger = console) {
   const recipients = await adminEmailRecipients();
   if (!recipients.length) return { sent: false, reason: 'no-admin-recipients' };
   return sendEmail({ ...message, to: recipients }, logger);
+}
+
+// Admin recipients are stored as JSON text (Table storage has no array type); older rows may hold an array.
+export function storedRecipients(row) {
+  if (!row) return [];
+  if (Array.isArray(row.recipients)) return row.recipients.map(String);
+  try { const list = JSON.parse(row.recipientsJson || '[]'); return Array.isArray(list) ? list.map(String) : []; } catch { return []; }
 }

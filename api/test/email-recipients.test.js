@@ -15,3 +15,11 @@ test('Brevo recipients never carry an empty name', async () => {
     assert.deepEqual(body.to, [{ email: 'a@example.com' }, { email: 'b@example.com' }, { email: 'c@example.com', name: 'Cee' }]);
   } finally { globalThis.fetch = realFetch; process.env = saved; }
 });
+
+import { storedRecipients } from '../src/lib/email.js';
+test('admin recipients are read from JSON text or a legacy array', () => {
+  assert.deepEqual(storedRecipients({ recipientsJson: '["a@example.com","b@example.com"]' }), ['a@example.com', 'b@example.com']);
+  assert.deepEqual(storedRecipients({ recipients: ['c@example.com'] }), ['c@example.com']);
+  assert.deepEqual(storedRecipients({ recipientsJson: 'bad' }), []);
+  assert.deepEqual(storedRecipients(null), []);
+});

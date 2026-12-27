@@ -117,6 +117,8 @@ h3{font-size:1rem;margin:0 0 6px}
 .small{font-size:.86rem;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
 .panel + .panel{margin-top:20px}
+.au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;align-items:start;margin-bottom:8px}
+.au-grid .field{margin:0}
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
 
@@ -1439,6 +1441,24 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <section class="view" id="view-deployments" aria-labelledby="depTitle">
       <h1 id="depTitle">Deployments</h1>
       <p class="lede">Each published update rolls out ring by ring. Pilot gets it first, then each later ring after its deferral. Devices install before the deadline or are prompted.</p>
+      <div class="panel" id="auPanel" hidden style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>Automatic updates</h2><p class="small" style="margin:0">When a new version of an app you published comes out, NexpatchOnline publishes it for you with the same groups or rings you used last time and replaces the old version. Checked every 3 hours.</p></div>
+          <div class="row"><button class="btn small" type="button" id="auPreview">Preview next run</button><button class="btn small primary" type="button" id="auRunNow">Run now</button></div></div>
+        <p class="small" id="auBlocked" hidden style="color:var(--red)"></p>
+        <div class="au-grid">
+          <label class="check"><input type="checkbox" id="auEnabled"><span><b>Publish new versions automatically</b><small>Required installs get a new deadline; rings start again from Pilot.</small></span></label>
+          <label class="check"><input type="checkbox" id="auDefaultOn"><span><b>Include apps you publish later</b><small>Turn an app off in the list below or with its Auto-publish switch in the catalog.</small></span></label>
+          <label class="field"><span>Deadline for required installs (not rings)</span><select id="auDeadline"><option value="24">1 day</option><option value="48">2 days</option><option value="72">3 days</option><option value="168">7 days</option><option value="336">14 days</option></select></label>
+        </div>
+        <div class="au-grid">
+          <label class="check"><input type="checkbox" id="auCleanup"><span><b>Remove old versions from Intune</b><small>Only apps NexpatchOnline created. Removing an app from Intune doesn’t uninstall it from devices.</small></span></label>
+          <label class="field"><span>Keep the newest</span><select id="auKeep"><option value="1">1 version</option><option value="2">2 versions</option><option value="3">3 versions</option><option value="5">5 versions</option></select></label>
+          <label class="field"><span>Remove a version once its replacement is</span><select id="auGrace"><option value="0">published</option><option value="7">7 days old</option><option value="14">14 days old</option><option value="30">30 days old</option><option value="60">60 days old</option></select></label>
+        </div>
+        <div class="row" style="margin:6px 0 14px"><button class="btn small primary" type="button" id="auSave">Save</button><span class="small" id="auMsg" role="status"></span></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Auto-update</th><th>Published</th><th>Newest</th><th>Status</th><th>Deploys to</th></tr></thead><tbody id="auBody"></tbody></table></div>
+        <details style="margin-top:12px"><summary class="small">Recent runs</summary><div id="auRuns" class="small"></div></details>
+      </div>
       <div class="panel" id="jobsPanel" hidden style="margin-bottom:20px">
         <div class="panel-head"><div><h2>Publishing activity</h2><p class="small" style="margin:0">Apps published to Intune from NexpatchOnline, newest first.</p></div><button class="btn small" type="button" id="jobsRefresh">Refresh</button></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Status</th><th>Deployment</th><th>By</th><th>Started</th><th></th></tr></thead><tbody id="jobsBody"></tbody></table></div>
@@ -3085,7 +3105,7 @@ function route(){ captureRegHash(); if(IS_404){ $('#public').hidden=true; $('#ap
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='catalog' && liveMode() && !(window.AU&&AU.data)) loadAutoUpdate(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -3480,7 +3500,7 @@ function renderCatalog(){
   if(q) rows=rows.filter(a=>(a.name+' '+a.vendor).toLowerCase().includes(q));
   if(filter==='needs') rows=rows.filter(a=>['upd','vuln'].includes(status(a).k));
   if(filter==='vuln') rows=rows.filter(a=>status(a).k==='vuln');
-  if(filter==='auto') rows=rows.filter(a=>S.auto[a.id]);
+  if(filter==='auto') rows=rows.filter(a=>autoOn(a));
   $('#catBody').innerHTML = rows.length ? rows.map(a=>{ const st=status(a); const t=sum(a.fleet); const behind=t-a.fleet[0];
     const storeReady=a.source==='msstore' && a.deployable===true && a.verificationStatus==='verified';
     const sourceLabel=a.source==='msstore'?'Microsoft Store':a.source==='package'?'Packaged by NexpatchOnline':'WinGet';
@@ -3490,13 +3510,18 @@ function renderCatalog(){
     '<td>'+esc(versionLabel)+'<span class="sub">'+esc(packageLabel)+'</span>'+(a.latestChangedAt&&Date.now()-Date.parse(a.latestChangedAt)<14*864e5?'<span class="sub">New version found '+esc(new Date(a.latestChangedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span>':'')+'</td>'+lastUpdatedCell(a)+
     '<td>'+bar(a,true)+'<span class="sub">'+t+' installs, '+behind+' behind'+(a.fleet[3]?', '+a.fleet[3]+' vulnerable':'')+'</span></td>'+
     '<td><span class="pill '+(a.source==='msstore'&&!storeReady?'p-neutral':st.cls)+'">'+(a.source==='msstore'&&!storeReady?'Needs verification':st.t)+'</span>'+(a.cves?'<span class="sub">'+a.cves+' CVE'+(a.cves>1?'s':'')+' fixed in latest</span>':'')+'</td>'+
-    '<td><label class="switch"><input type="checkbox" data-auto="'+a.id+'" '+(S.auto[a.id]?'checked':'')+' '+(a.source==='msstore'?'disabled title="Microsoft Store and Intune manage Store app updates"':'')+' aria-label="Auto-publish '+esc(a.name)+'"><span></span></label></td>'+
+    '<td><label class="switch"><input type="checkbox" data-auto="'+a.id+'" '+(autoOn(a)?'checked':'')+' '+(a.source==='msstore'?'disabled title="Microsoft Store and Intune manage Store app updates"':'')+' aria-label="Auto-publish '+esc(a.name)+'"><span></span></label></td>'+
     '<td><div class="row" style="flex-wrap:nowrap">'+(a.source==='msstore'?(storeReady?'<button class="btn small primary" type="button" data-pub="'+a.id+'">Deploy</button>':'<span class="small">Not deployable yet</span>'):'<button class="btn small'+(st.k==='vuln'?' primary':'')+'" type="button" data-pub="'+a.id+'">Publish</button>')+(a.custom?'<button class="btn small ghost" type="button" data-del="'+a.id+'" aria-label="Remove '+esc(a.name)+'">Remove</button>':'')+'</div></td></tr>'; }).join('')
   : '<tr><td colspan="7" class="empty">No apps match. Clear the search or pick another filter.</td></tr>';
 }
 $('#catSearch').addEventListener('input', renderCatalog);
 $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ filter=b.dataset.filter; $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed', x===b)); renderCatalog(); }));
-$('#catBody').addEventListener('change', e=>{ const id=e.target.dataset.auto; if(!id) return; S.auto[id]=e.target.checked; save(); renderNav(); toast(e.target.checked?'Auto-publish on':'Auto-publish off'); });
+$('#catBody').addEventListener('change', async e=>{ const id=e.target.dataset.auto; if(!id) return; const on=e.target.checked; S.auto[id]=on; save(); renderNav();
+  const a=S.apps.find(x=>x.id===id);
+  if(liveMode() && a){ if(!canCloudPublish()){ e.target.checked=!on; toast('Only owners and admins can change automatic updates.'); return; }
+    try{ await auSetApp(a.name,on); toast(on?(AU.data&&AU.data.settings.enabled?'Automatic updates on for '+a.name:'Saved. Turn on automatic updates in Deployments to start.'):'Automatic updates off for '+a.name); }
+    catch(err){ e.target.checked=!on; toast(err.message); } return; }
+  toast(on?'Auto-publish on':'Auto-publish off'); });
 $('#catBody').addEventListener('click', e=>{ const b=e.target.closest('[data-pub]'); if(b) openPublish(b.dataset.pub); });
 const addDlg=$('#addDlg');
 function openAddDialog(pre){ pre=pre||{}; $$('#addDlg input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else i.value=''; }); $('#aName').value=pre.name||''; $('#aWinget').value=pre.winget||''; $('#aSource').value=pre.source||'winget'; $('#aStoreFamily').value=pre.storeProductId||pre.storeFamily||''; $('#aStoreUrl').value=pre.appStoreUrl||''; $('#aVendor').value=pre.vendor||''; $('#aReg').value=pre.reg||''; $('#aProcs').value=pre.procs||''; $('#aExe').value=pre.exe||''; $('#aLatest').value=pre.latest||''; $('#aErr').textContent=''; addDlg.showModal(); $('#aName').focus(); }
@@ -3732,7 +3757,71 @@ $('#jobsRefresh').addEventListener('click', renderJobs);
 $('#jobsBody').addEventListener('click', async e=>{ const b=e.target.closest('[data-job]'); if(!b) return;
   try{ const j=await api('/publish/'+encodeURIComponent(b.dataset.job)); showCode((j.displayName||j.appName)+' \u2013 publishing log', (JOB_LABEL[j.status]||[j.status])[0]+(j.error?': '+j.error:''), (j.log||[]).map(l=>new Date(l.at).toLocaleTimeString()+'  '+l.text).join('\n') || 'No log yet.'); }
   catch(err){ toast(err.message); } });
-function renderDeployments(){ renderJobs(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
+// ---- Automatic updates (server side): settings, per-app switches, preview and run ----
+var AU=AU||{data:null,loading:null,at:0};
+// The catalog's Auto-publish switch: the server's setting once signed in, the demo's own list otherwise.
+function autoOn(a){ if(!a || a.source==='msstore') return false; if(liveMode() && typeof AU!=='undefined' && AU && AU.data){ const ap=AU.data.settings.apps; return Object.prototype.hasOwnProperty.call(ap,a.name)?!!ap[a.name]:!!AU.data.settings.defaultOn; } return !!S.auto[a.id]; }
+async function loadAutoUpdate(force){
+  if(!window.AU) window.AU={data:null,loading:null,at:0};
+  if(!liveMode()){ const p=$('#auPanel'); if(p) p.hidden=true; return; }
+  if(AU.loading) return AU.loading;
+  if(!force && AU.data && Date.now()-AU.at<60e3){ auDraw(); return; }
+  AU.loading=(async()=>{ try{ AU.data=await api('/autoupdate'); AU.at=Date.now();
+      // Keep the demo-style list in step, so reports and the overview show the same switches.
+      for(const a of S.apps) if(a.source!=='msstore') S.auto[a.id]=autoOn(a);
+      auDraw(); if(location.hash==='#catalog') renderCatalog(); }
+    catch(e){ const m=$('#auMsg'); if(m) m.textContent=e.message; }
+    finally{ AU.loading=null; } })();
+  return AU.loading;
+}
+const AU_STATUS=a=>{ if(!a.on) return ['Off','p-neutral'];
+  if(a.busy) return ['Publishing now','p-upd'];
+  if(a.lastAuto && a.lastAuto.status==='failed' && a.latest && a.lastAuto.to===a.latest) return ['Update failed','p-vuln'];
+  if(!a.latest) return ['Newest version unknown','p-neutral'];
+  if(a.version && a.latest && a.version!==a.latest && a.lastAuto?.to!==a.latest) return ['Update coming','p-upd'];
+  return ['Up to date','p-cur']; };
+function auDraw(){
+  const d=AU.data, p=$('#auPanel'); if(!p||!d) return; p.hidden=false;
+  const st=d.settings, admin=canCloudPublish();
+  $('#auEnabled').checked=st.enabled; $('#auDefaultOn').checked=st.defaultOn; $('#auDeadline').value=String(st.deadlineHours);
+  $('#auCleanup').checked=st.cleanup.enabled; $('#auKeep').value=String(st.cleanup.keep); $('#auGrace').value=String(st.cleanup.graceDays);
+  ['#auEnabled','#auDefaultOn','#auDeadline','#auCleanup','#auKeep','#auGrace','#auSave','#auRunNow','#auPreview'].forEach(x=>{ $(x).disabled=!admin; });
+  $('#auBlocked').hidden=!d.blocked; $('#auBlocked').textContent=d.blocked||'';
+  if(!$('#auMsg').dataset.busy) $('#auMsg').textContent=d.lastRunAt?'Last run '+new Date(d.lastRunAt).toLocaleString()+': '+d.lastRunSummary:(st.enabled||st.cleanup.enabled?'Waiting for the first run.':'Off.');
+  $('#auBody').innerHTML=d.apps.length?d.apps.map(a=>{ const L=AU_STATUS(a);
+    const err=a.lastAuto&&a.lastAuto.status==='failed'&&a.lastAuto.error?'<span class="sub">'+esc(a.lastAuto.error.slice(0,140))+'</span>':'';
+    return '<tr><td><b>'+esc(a.name)+'</b>'+(a.source==='package'?'<span class="sub">Packaged by NexpatchOnline</span>':'')+'</td>'+
+      '<td><label class="switch"><input type="checkbox" data-au-app="'+esc(a.name)+'" '+(a.on?'checked':'')+(admin?'':' disabled')+' aria-label="Automatic updates for '+esc(a.name)+'"><span></span></label></td>'+
+      '<td>'+esc(a.version||'–')+'<span class="sub">'+(a.publishedAt?esc(new Date(a.publishedAt).toLocaleDateString()):'')+'</span></td><td>'+esc(a.latest||'–')+'</td>'+
+      '<td><span class="pill '+L[1]+'">'+L[0]+'</span>'+err+'</td><td class="small">'+esc(a.target||'–')+'</td></tr>'; }).join('')
+    :'<tr><td colspan="6" class="empty">Publish an app to Intune once and it shows up here. From then on, new versions follow automatically.</td></tr>';
+  $('#auRuns').innerHTML=(d.runs||[]).length?d.runs.map(r=>'<div style="margin:8px 0"><b>'+esc(new Date(r.startedAt).toLocaleString())+'</b> · '+esc(r.by==='timer'?'scheduled':r.by)+'<br>'+
+      (r.error?esc(r.error):[r.published.map(x=>'Published '+esc(x.name)+' '+esc(x.from||'?')+' → '+esc(x.to)).join('<br>'), r.cleaned.map(x=>'Removed '+esc(x.name)+' '+esc(x.version)+' (replaced by '+esc(x.replacedBy)+')').join('<br>'),
+        (r.skipped||[]).map(x=>esc(x.name)+': '+esc(x.text||x.reason)).join('<br>'), (r.cleanupErrors||[]).map(esc).join('<br>')].filter(Boolean).join('<br>')||'Nothing to do.')+'</div>').join('')
+    :'<p>No runs yet.</p>';
+}
+function auForm(){ const st=JSON.parse(JSON.stringify(AU.data.settings));
+  st.enabled=$('#auEnabled').checked; st.defaultOn=$('#auDefaultOn').checked; st.deadlineHours=+$('#auDeadline').value;
+  st.cleanup={enabled:$('#auCleanup').checked, keep:+$('#auKeep').value, graceDays:+$('#auGrace').value}; return st; }
+async function auSave(st){ const r=await api('/autoupdate','PUT',st); AU.data.settings=r.settings; return r.settings; }
+async function auSetApp(name,on){ if(!AU.data) await loadAutoUpdate(true); if(!AU.data) throw new Error('Automatic updates couldn’t be loaded. Try again.');
+  const st=JSON.parse(JSON.stringify(AU.data.settings)); st.apps[name]=on; await auSave(st); const a=AU.data.apps.find(x=>x.name===name); if(a) a.on=on; auDraw(); }
+$('#auSave').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true; const m=$('#auMsg');
+  try{ const st=auForm(); if(st.cleanup.enabled && !AU.data.settings.cleanup.enabled && !confirm('Remove old versions from Intune automatically?\n\nNexpatchOnline will keep the newest '+st.cleanup.keep+' version'+(st.cleanup.keep===1?'':'s')+' of each app it published and delete older ones from Intune once their replacement is '+(st.cleanup.graceDays?st.cleanup.graceDays+' days old':'published')+'. Devices keep what they installed. Apps NexpatchOnline didn’t create are never touched.')){ $('#auCleanup').checked=false; return; }
+    await auSave(st); m.textContent='Saved. '+(st.enabled?'New versions will be published automatically.':'Automatic updates are off.'); await loadAutoUpdate(true); }
+  catch(err){ m.textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
+async function auRun(dry){ const m=$('#auMsg'); m.dataset.busy='1'; m.textContent=dry?'Checking…':'Running…';
+  try{ const r=await api('/autoupdate/run','POST',{dryRun:dry});
+    const lines=[...r.published.map(x=>(dry?'Would publish ':'Publishing ')+x.name+' '+(x.from||'?')+' → '+x.to), ...r.cleaned.map(x=>(dry?'Would remove ':'Removed ')+x.name+' '+x.version), ...(r.skipped||[]).map(x=>x.name+': '+(x.text||x.reason)), ...(r.cleanupErrors||[])];
+    m.textContent=r.summary+(lines.length?' '+lines.slice(0,6).join('; ')+(lines.length>6?'; …':''):'');
+    if(!dry){ setTimeout(()=>{ loadAutoUpdate(true); renderJobs(true); },1500); } }
+  catch(err){ m.textContent=err.message; } finally{ delete m.dataset.busy; } }
+$('#auPreview').addEventListener('click',()=>auRun(true));
+$('#auRunNow').addEventListener('click',()=>{ if(confirm('Check for new versions now and publish any that are found, using each app’s last settings?')) auRun(false); });
+$('#auBody').addEventListener('change', async e=>{ const n=e.target.dataset.auApp; if(n===undefined) return; const on=e.target.checked;
+  try{ await auSetApp(n,on); const a=S.apps.find(x=>x.name===n); if(a){ S.auto[a.id]=on; save(); } toast((on?'Automatic updates on for ':'Automatic updates off for ')+n); }
+  catch(err){ e.target.checked=!on; toast(err.message); } });
+function renderDeployments(){ renderJobs(); loadAutoUpdate(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
 $('#depList').addEventListener('click', async e=>{ const b=e.target.closest('[data-rm]'); if(!b) return;
   const d=S.deployments.find(x=>x.id===b.dataset.rm); if(!d) return;
   const dropLocal=msg=>{ S.deployments=S.deployments.filter(x=>x.id!==d.id); save(); renderDeployments(); toast(msg); };

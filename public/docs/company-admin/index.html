@@ -82,7 +82,7 @@
     <li>Click <span class="ui">Publish</span> on an app to open the publish wizard (next section).</li>
     <li>Click <span class="ui">Package a new app</span> to package your own business app (see <a href="#packaging">App packaging</a>). If an app is missing from the catalog, ask for it instead under <a href="#request">Request an application</a>.</li>
   </ol>
-  <p>The <b>Auto-publish</b> switch on each row publishes new versions for you when the vendor releases them. It always publishes as <b>Update only</b>, using the settings you last published that app with, or your rollout rings if you haven't published it before.</p>
+  <p>The <b>Auto-publish</b> switch on each row turns automatic updates on or off for that app. Switch on <span class="ui">Publish new versions automatically</span> in <span class="ui">Apps → Deployments</span> first (see below).</p>
 </section>
 
 <section id="publish">
@@ -131,6 +131,16 @@
     <li><b>Failed</b> shows the reason in plain words. Click <span class="ui">View log</span> for every step. Most failures can be retried by publishing again.</li>
   </ol>
   <p>Removing a deployment in NexpatchOnline also removes the app from Intune. After publishing, Intune installs the app on each device at its next check-in, usually within a few hours.</p>
+
+  <h3 id="auto-updates">Automatic updates and cleanup</h3>
+  <p>At the top of <span class="ui">Deployments</span>, <b>Automatic updates</b> keeps the apps you published up to date without you clicking anything. NexpatchOnline checks every 3 hours.</p>
+  <ol class="steps">
+    <li><b>Publish new versions automatically.</b> When a new version of an app you published comes out, NexpatchOnline publishes it with the same groups or rings you used last time and replaces the previous version, so Intune upgrades the devices that have it. Rings start again from Pilot; direct required installs get a new deadline (3 days unless you change it).</li>
+    <li><b>Choose apps.</b> Every app you published is listed with its own switch. <span class="ui">Include apps you publish later</span> decides whether new apps start switched on.</li>
+    <li><b>Remove old versions from Intune.</b> Keeps the newest versions (2 unless you change it) and deletes older ones once the version that replaced them has been out for the time you choose (14 days unless you change it). Only apps NexpatchOnline created are removed. Removing an app from Intune doesn’t uninstall it from devices.</li>
+    <li><b>Preview next run</b> shows what would be published or removed without changing anything. <b>Run now</b> does it straight away.</li>
+  </ol>
+  <p>If an automatic update fails, it is tried again after 6 hours, up to 3 times for that version. The reason is shown next to the app and in the publishing activity, where automatic publishes say <i>Automatic update</i>. Microsoft Store apps aren’t included; the Store updates them.</p>
 </section>
 
 <section id="packaging">

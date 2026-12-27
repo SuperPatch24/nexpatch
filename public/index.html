@@ -1320,7 +1320,6 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <tbody id="catBody"></tbody>
         </table>
       </div>
-      <p class="small" style="margin-top:12px">Microsoft Store entries appear in this same catalog. Only entries verified by a NexpatchOnline catalog administrator can be deployed. Store app update behaviour is managed by Microsoft Store / Intune, not Nexpatch auto-publish.</p>
     </section>
 
     <!-- DISCOVERY -->
@@ -3028,7 +3027,6 @@ function publishScript(app, c){
 function runbookScript(){
   const autos = S.apps.filter(a=>S.auto[a.id] && a.source!=='msstore');
   return psHeader('auto-publish runbook (' + autos.length + ' apps)', true) + psCore() +
-  '# Microsoft Store entries are excluded: Store app update behaviour is controlled by Microsoft Store / Intune and must be validated separately.\n' +
   '\n# Each app uses the assignments last chosen for it in NexpatchOnline, always as update only.\n# Apps never opened in the publish dialog use the rollout rings from the Connect page.\n' +
   (autos.length ? autos.map(a=>{ const saved=migrateCfg(JSON.parse(JSON.stringify((S.pubPrefs||{})[a.id]||{})));
       const c=Object.assign(defaultCfg(a), saved.method?saved:{method:'rings'}, {updateOnly:true}); if(!saved.method) c.rings=JSON.parse(JSON.stringify(S.settings.rings));
@@ -3503,14 +3501,14 @@ function renderCatalog(){
   if(filter==='auto') rows=rows.filter(a=>autoOn(a));
   $('#catBody').innerHTML = rows.length ? rows.map(a=>{ const st=status(a); const t=sum(a.fleet); const behind=t-a.fleet[0];
     const storeReady=a.source==='msstore' && a.deployable===true && a.verificationStatus==='verified';
-    const sourceLabel=a.source==='msstore'?'Microsoft Store':a.source==='package'?'Packaged by NexpatchOnline':'WinGet';
-    const versionLabel=a.source==='msstore'?(storeReady?'Intune / Store managed':'Awaiting Store ID verification'):a.source==='package'?(a.packageVersion||a.latest||''):(a.latest||'Checked at publish');
+    const sourceLabel=a.source==='msstore'?'Verified app':a.source==='package'?'Packaged by NexpatchOnline':'WinGet';
+    const versionLabel=a.source==='msstore'?(storeReady?'Updates itself':'Awaiting verification'):a.source==='package'?(a.packageVersion||a.latest||''):(a.latest||'Checked at publish');
     const packageLabel=a.source==='msstore'?(a.storeProductId||'No product ID yet'):a.source==='package'?'Installer package':(a.winget||'');
     return '<tr><td><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.vendor)+'</span><span class="sub">'+sourceLabel+(a.source==='msstore'?' · '+(storeReady?'Verified':'Candidate'):'')+(a.private?' · Only your company':'')+'</span></td>'+
     '<td>'+esc(versionLabel)+'<span class="sub">'+esc(packageLabel)+'</span>'+(a.latestChangedAt&&Date.now()-Date.parse(a.latestChangedAt)<14*864e5?'<span class="sub">New version found '+esc(new Date(a.latestChangedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span>':'')+'</td>'+lastUpdatedCell(a)+
     '<td>'+bar(a,true)+'<span class="sub">'+t+' installs, '+behind+' behind'+(a.fleet[3]?', '+a.fleet[3]+' vulnerable':'')+'</span></td>'+
     '<td><span class="pill '+(a.source==='msstore'&&!storeReady?'p-neutral':st.cls)+'">'+(a.source==='msstore'&&!storeReady?'Needs verification':st.t)+'</span>'+(a.cves?'<span class="sub">'+a.cves+' CVE'+(a.cves>1?'s':'')+' fixed in latest</span>':'')+'</td>'+
-    '<td><label class="switch"><input type="checkbox" data-auto="'+a.id+'" '+(autoOn(a)?'checked':'')+' '+(a.source==='msstore'?'disabled title="Microsoft Store and Intune manage Store app updates"':'')+' aria-label="Auto-publish '+esc(a.name)+'"><span></span></label></td>'+
+    '<td><label class="switch"><input type="checkbox" data-auto="'+a.id+'" '+(autoOn(a)?'checked':'')+' '+(a.source==='msstore'?'disabled title="This app updates itself"':'')+' aria-label="Auto-publish '+esc(a.name)+'"><span></span></label></td>'+
     '<td><div class="row" style="flex-wrap:nowrap">'+(a.source==='msstore'?(storeReady?'<button class="btn small primary" type="button" data-pub="'+a.id+'">Deploy</button>':'<span class="small">Not deployable yet</span>'):'<button class="btn small'+(st.k==='vuln'?' primary':'')+'" type="button" data-pub="'+a.id+'">Publish</button>')+(a.custom?'<button class="btn small ghost" type="button" data-del="'+a.id+'" aria-label="Remove '+esc(a.name)+'">Remove</button>':'')+'</div></td></tr>'; }).join('')
   : '<tr><td colspan="7" class="empty">No apps match. Clear the search or pick another filter.</td></tr>';
 }
@@ -3711,7 +3709,7 @@ function openPublish(id){
   $('#dAsgSum').textContent=isStore?'Direct group assignments only':'Groups, All devices or All users';
   $('#dGen').hidden=isStore;
   $('#dPublishNow').hidden=!cloud; $('#dPublishNow').disabled=false; $('#dMark').hidden=cloud||isStore;
-  $('#dFootNote').textContent = isStore ? 'Native Microsoft Store deployment uses the Microsoft Graph beta Store app API. Updates are managed by Microsoft Store / Intune.' : (cloud ? 'Publishing runs in the cloud and usually takes a minute or two.' : 'Without the backend, generate the script and run it in PowerShell.');
+  $('#dFootNote').textContent = isStore ? 'Publishing runs in the cloud and usually takes a minute or two. This app updates itself after it is installed.' : (cloud ? 'Publishing runs in the cloud and usually takes a minute or two.' : 'Without the backend, generate the script and run it in PowerShell.');
   $('#pubDlg').showModal();
 }
 $('#pubDlg').addEventListener('input', e=>{ if(!e.target.closest('#dCodeWrap')) updateDlg(); });
@@ -3853,7 +3851,6 @@ const DOCS=[
  {topic:'Getting started',title:'Understand roles and access',body:'<p>Viewers can review catalog, inventory and reports. Admins can publish apps, sync inventory and manage App Control. Owners can also manage organization access. Apply least privilege.</p>'},
  {topic:'Application catalog',title:'Read the application catalog',body:'<p>The catalog combines built-in sample apps, the shared platform catalog and organization-added apps. The count shows apps currently loaded in this browser. Inventory counts are illustrative until you connect and sync Intune.</p><p>Verify publisher, package ID and install context before enabling auto-publish.</p>'},
  {topic:'Application catalog',title:'WinGet catalog ownership',body:'<p>WinGet source identifiers, manifest review and shared catalog publishing are managed by NexpatchOnline Platform Administrators. Company IT administrators can deploy approved shared catalog entries but cannot curate or change the platform WinGet source. Use Request an application to suggest a missing package.</p>'},
-  {topic:'Microsoft Store',title:'Deploy Microsoft Store apps from the App Catalog',body:'<ol><li>Find the exact app in Microsoft Store or run <code>winget search --source msstore "app name"</code> on a trusted Windows workstation.</li><li>Confirm the exact publisher and Store Product ID. A Package Family Name is not required for the native Intune Microsoft Store app type.</li><li>Ask a NexpatchOnline catalog administrator to verify the Product ID and publisher. Only verified entries show a Deploy action.</li><li>Choose a pilot group in the deployment dialog, deploy, and monitor the job in Deployments.</li></ol><p>Intune uses the Microsoft Store app type through Microsoft Graph beta. Microsoft says Store apps are updated through Store / Intune management; UWP update behavior depends on Store auto-update policy, while Store Win32 apps need an active Intune assignment for updates. Win32 Store apps are currently in preview.</p>'},
  {topic:'Automatic updates',title:'Configure automatic publishing',body:'<ol><li>Open Catalog and updates.</li><li>Enable auto-publish only for validated apps.</li><li>Set deployment rings: Pilot, early adopters, then broad deployment.</li><li>Set suitable deferrals and monitor Deployments.</li><li>Review failures before retrying.</li></ol>'},
  {topic:'Intune',title:'Prepare groups and permissions',body:'<p>Use dedicated Entra device groups for pilot and production rings. Confirm Intune roles, Graph permissions and licensing. Avoid assigning new policies to all devices until pilot tests succeed.</p>'},
  {topic:'App Control',title:'Build a base policy safely',body:'<ol><li>Start in Audit mode and target a pilot group.</li><li>Choose the Microsoft trust baseline that suits your organization.</li><li>Enable Managed Installer only after configuring it in Intune.</li><li>Review events and allow only required publishers or hashes.</li><li>Run audit for at least a week before considering Enforce.</li></ol><p>Maintain a tested recovery plan.</p>'},
@@ -5036,7 +5033,7 @@ function quickUpdateCfg(app, who, hours){
 }
 function openQuickUpdate(app, info={}){
   if(!canCloudPublish()){ toast('Only owners and admins can publish updates.'); return; }
-  if(!app || app.source==='msstore'){ toast('Microsoft Store apps are updated by the Store.'); return; }
+  if(!app || app.source==='msstore'){ toast('This app updates itself, so there is nothing to publish.'); return; }
   FIX.app=app; FIX.info=info;
   $('#fixTitle').textContent=(info.cves?'Fix ':'Update ')+app.name;
   const v=info.version||app.latest||'the latest version';

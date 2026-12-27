@@ -117,6 +117,13 @@ h3{font-size:1rem;margin:0 0 6px}
 .small{font-size:.86rem;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
 .panel + .panel{margin-top:20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 14px}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin:0}
+.filters select{min-width:150px;max-width:220px;padding:6px 8px;font-size:13px}
+.filters .btn{align-self:flex-end}
+.tfilter{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:6px 0 10px}
+.tfilter input[type=search]{max-width:260px;padding:6px 10px;font-size:13px}
+.tfilter select{width:auto;max-width:220px;padding:6px 8px;font-size:13px}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;align-items:start;margin-bottom:8px}
 .au-grid .field{margin:0}
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
@@ -1313,6 +1320,16 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         </div>
         <a class="btn" href="#browser-extensions" data-view="browser-extensions" style="margin-left:auto">Browser extensions</a><a class="btn primary" href="#packaging" data-view="packaging" id="openPackagingWizard">Package a new app</a>
         
+      </div>
+      <div class="filters" id="catFilters" role="group" aria-label="Filter the catalog">
+        <label><span>Type</span><select id="cfType"><option value="">All types</option><option value="verified">Verified apps</option><option value="package">Packaged by NexpatchOnline</option><option value="own">Your company’s apps</option></select></label>
+        <label><span>Vendor</span><select id="cfVendor"><option value="">All vendors</option></select></label>
+        <label><span>Category</span><select id="cfCategory"><option value="">All categories</option></select></label>
+        <label><span>Status</span><select id="cfStatus"><option value="">Any status</option><option value="cur">Current</option><option value="upd">Update available</option><option value="vuln">Vulnerable</option><option value="none">No installs</option><option value="new">New version in the last 14 days</option></select></label>
+        <label><span>Auto-update</span><select id="cfAuto"><option value="">On or off</option><option value="on">On</option><option value="off">Off</option></select></label>
+        <label><span>Install status</span><select id="cfInstall"><option value="">Any</option><option value="installed">Installed on devices</option><option value="notinstalled">Not installed anywhere</option><option value="behind">Some devices behind</option><option value="failed">Install failures</option><option value="pending">Installs pending</option></select></label>
+        <button class="btn small ghost" type="button" id="cfClear">Clear filters</button>
+        <span class="small" id="cfCount" role="status"></span>
       </div>
       <div class="table-wrap">
         <table>
@@ -3485,6 +3502,63 @@ $('#ovTodo').addEventListener('click', e=>{ const b=e.target.closest('[data-pub]
 /* ---------- Catalog ---------- */
 let filter='all';
 /* Last successful publish per app, from Intune publishing jobs. */
+// ---- Catalog filters: type, vendor, category, status, auto-update, install status ----
+const CAT_RULES=[['Browsers',/chrome|firefox|edge|brave|opera|vivaldi|browser/i],['Communication',/zoom|teams|slack|webex|skype|discord|telegram|whatsapp|signal|goto|ringcentral/i],
+  ['PDF and documents',/acrobat|pdf|foxit|reader/i],['Office and productivity',/office|libreoffice|onlyoffice|notion|evernote|obsidian|onenote|calendar|todo/i],
+  ['Developer tools',/visual studio|vscode|code|git|python|node|java|jdk|jre|docker|postman|putty|winscp|filezilla|notepad\+\+|sublime|jetbrains|intellij|pycharm|wireshark|terraform|azure cli|powershell/i],
+  ['Remote access',/teamviewer|anydesk|remote|rdp|vnc|splashtop/i],['Cloud storage',/dropbox|onedrive|drive|box|nextcloud|sync/i],
+  ['Security',/defender|malwarebytes|bitwarden|1password|keepass|lastpass|vpn|openvpn|wireguard|forticlient|crowdstrike|sophos|eset|norton|mcafee|kaspersky/i],
+  ['Media and graphics',/vlc|spotify|audacity|obs|gimp|inkscape|paint|irfan|photo|media|player|handbrake|krita|blender/i],
+  ['Utilities',/7-?zip|winrar|zip|everything|greenshot|sharex|powertoys|treesize|ccleaner|utility|tool/i]];
+function appCategory(a){ if(a.category) return a.category; const s=(a.name||'')+' '+(a.winget||''); for(const [c,re] of CAT_RULES) if(re.test(s)) return c; return 'Other'; }
+function appType(a){ return a.private||a.custom?'own':a.source==='package'?'package':'verified'; }
+function resultFor(a){ return (S.results||[]).find(r=>r.app===a.name||r.app===a.reg)||null; }
+const CF_IDS=['cfType','cfVendor','cfCategory','cfStatus','cfAuto','cfInstall'];
+function cfFill(){ const keep=(id,vals,label)=>{ const el=$('#'+id), cur=el.value; el.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join(''); if(cur&&!vals.includes(cur)) el.value=''; };
+  keep('cfVendor',[...new Set(S.apps.map(a=>(a.vendor||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y)),'All vendors');
+  keep('cfCategory',[...new Set(S.apps.map(appCategory))].sort((x,y)=>x==='Other'?1:y==='Other'?-1:x.localeCompare(y)),'All categories'); }
+function cfApply(rows){ const v=id=>$('#'+id).value;
+  const type=v('cfType'),vendor=v('cfVendor'),cat=v('cfCategory'),st=v('cfStatus'),au=v('cfAuto'),inst=v('cfInstall');
+  return rows.filter(a=>{ if(type&&appType(a)!==type) return false; if(vendor&&(a.vendor||'').trim()!==vendor) return false; if(cat&&appCategory(a)!==cat) return false;
+    if(st){ if(st==='new'){ if(!(a.latestChangedAt&&Date.now()-Date.parse(a.latestChangedAt)<14*864e5)) return false; } else if(status(a).k!==st) return false; }
+    if(au&&(au==='on')!==autoOn(a)) return false;
+    if(inst){ const t=sum(a.fleet), r=resultFor(a);
+      if(inst==='installed'&&!t) return false; if(inst==='notinstalled'&&t) return false; if(inst==='behind'&&!(t-a.fleet[0]>0)) return false;
+      if(inst==='failed'&&!(r&&r.failed>0)) return false; if(inst==='pending'&&!(r&&r.pending>0)) return false; }
+    return true; }); }
+CF_IDS.forEach(id=>$('#'+id).addEventListener('change',()=>renderCatalog()));
+$('#cfClear').addEventListener('click',()=>{ CF_IDS.forEach(id=>{ $('#'+id).value=''; }); $('#catSearch').value=''; filter='all'; $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.filter==='all')); renderCatalog(); });
+// ---- Table filters: a search box plus a dropdown for every column with a few repeating values (Status, Type, …).
+// Built from the table's own rows, so it follows whatever the table shows, and re-applied whenever the rows change.
+function tfCellValue(td){ const pill=td.querySelector('.pill'); if(pill) return pill.textContent.trim(); const c=td.cloneNode(true); c.querySelectorAll('.sub,button,.row,label,small,details').forEach(x=>x.remove()); return c.textContent.replace(/\s+/g,' ').trim(); }
+function tableFilter(table, opts={}){
+  if(!table||table.dataset.tf) return; table.dataset.tf='1';
+  const wrap=table.closest('.table-wrap')||table, bar=document.createElement('div'); bar.className='tfilter'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Filter this table');
+  bar.innerHTML='<input type="search" placeholder="'+esc(opts.placeholder||'Filter rows')+'" aria-label="Filter rows"><span class="tf-selects" style="display:contents"></span><span class="small tf-count" role="status"></span>';
+  wrap.parentNode.insertBefore(bar, wrap);
+  const input=bar.querySelector('input'), selBox=bar.querySelector('.tf-selects'), count=bar.querySelector('.tf-count'), chosen={};
+  const heads=()=>[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+  const dataRows=()=>[...table.tBodies[0]?.rows||[]].filter(tr=>!tr.querySelector('td.empty,td[colspan]')||tr.cells.length>1);
+  function build(){
+    const h=heads(), rows=dataRows(), cols=[];
+    h.forEach((name,i)=>{ if(!name||(opts.skip||[]).includes(name)) return; const vals=new Set(rows.map(r=>r.cells[i]?tfCellValue(r.cells[i]):'').filter(Boolean));
+      const numeric=[...vals].every(v=>/^[\d\s.,%:/\-–—+]+$/.test(v)); if(vals.size>=2&&vals.size<=12&&!numeric&&(opts.only?opts.only.includes(name):true)) cols.push([i,name,[...vals].sort()]); });
+    selBox.innerHTML=cols.map(([i,name,vals])=>'<select data-col="'+i+'" aria-label="'+esc(name)+'"><option value="">'+esc(name)+': all</option>'+vals.map(v=>'<option'+(chosen[i]===v?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>').join('');
+    Object.keys(chosen).forEach(k=>{ if(!cols.some(c=>String(c[0])===k)) delete chosen[k]; });
+    apply(); }
+  function apply(){ const q=input.value.trim().toLowerCase(), rows=dataRows(); let shown=0;
+    rows.forEach(tr=>{ const ok=(!q||tr.textContent.toLowerCase().includes(q))&&Object.entries(chosen).every(([i,v])=>tr.cells[i]&&tfCellValue(tr.cells[i])===v); tr.hidden=!ok; if(ok) shown++; });
+    const active=q||Object.keys(chosen).length; count.textContent=active?'Showing '+shown+' of '+rows.length:''; bar.hidden=!active&&rows.length<4&&!opts.always; }
+  input.addEventListener('input',apply);
+  selBox.addEventListener('change',e=>{ const s=e.target.closest('select'); if(!s) return; if(s.value) chosen[s.dataset.col]=s.value; else delete chosen[s.dataset.col]; apply(); });
+  let t; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(build,30); }).observe(table,{childList:true,subtree:true});
+  build();
+}
+const TF_TABLES={jobsBody:{placeholder:'Filter by app, status or who started it'},auBody:{placeholder:'Filter apps',skip:['Auto-update','Published','Newest']},
+  pubRepApps:{},pubRepErrors:{},pubRepFails:{},repCompliance:{},repBehind:{},repExposure:{},repResults:{},repDeployments:{},m365Versions:{},m365Devices:{},iosApps:{},
+  devTable:{placeholder:'Filter devices or apps'},ptDevices:{placeholder:'Filter devices'},ptCycles:{},vuNot:{}};
+function initTableFilters(){ for(const [id,o] of Object.entries(TF_TABLES)){ const el=document.getElementById(id); const table=el&&(el.tagName==='TABLE'?el:el.closest('table')); if(table) tableFilter(table,o); } }
+initTableFilters();
 const LU={map:{},at:0};
 function lastUpdatedCell(a){ const x=LU.map[a.name];
   if(x&&x.at){ return '<td>'+esc(new Date(x.at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))+'<span class="sub">'+(/^\d/.test(x.version||'')?'v'+esc(x.version)+' \u00b7 ':'')+(x.operationType==='update'?'Update only':'Deployment')+'</span></td>'; }
@@ -3499,6 +3573,8 @@ function renderCatalog(){
   if(filter==='needs') rows=rows.filter(a=>['upd','vuln'].includes(status(a).k));
   if(filter==='vuln') rows=rows.filter(a=>status(a).k==='vuln');
   if(filter==='auto') rows=rows.filter(a=>autoOn(a));
+  cfFill(); const allCount=S.apps.length; rows=cfApply(rows); const active=CF_IDS.some(id=>$('#'+id).value)||q||filter!=='all';
+  $('#cfCount').textContent=active?'Showing '+rows.length.toLocaleString()+' of '+allCount.toLocaleString()+' apps':''; $('#cfClear').hidden=!active;
   $('#catBody').innerHTML = rows.length ? rows.map(a=>{ const st=status(a); const t=sum(a.fleet); const behind=t-a.fleet[0];
     const storeReady=a.source==='msstore' && a.deployable===true && a.verificationStatus==='verified';
     const sourceLabel=a.source==='msstore'?'Verified app':a.source==='package'?'Packaged by NexpatchOnline':'WinGet';
@@ -3510,7 +3586,7 @@ function renderCatalog(){
     '<td><span class="pill '+(a.source==='msstore'&&!storeReady?'p-neutral':st.cls)+'">'+(a.source==='msstore'&&!storeReady?'Needs verification':st.t)+'</span>'+(a.cves?'<span class="sub">'+a.cves+' CVE'+(a.cves>1?'s':'')+' fixed in latest</span>':'')+'</td>'+
     '<td><label class="switch"><input type="checkbox" data-auto="'+a.id+'" '+(autoOn(a)?'checked':'')+' '+(a.source==='msstore'?'disabled title="This app updates itself"':'')+' aria-label="Auto-publish '+esc(a.name)+'"><span></span></label></td>'+
     '<td><div class="row" style="flex-wrap:nowrap">'+(a.source==='msstore'?(storeReady?'<button class="btn small primary" type="button" data-pub="'+a.id+'">Deploy</button>':'<span class="small">Not deployable yet</span>'):'<button class="btn small'+(st.k==='vuln'?' primary':'')+'" type="button" data-pub="'+a.id+'">Publish</button>')+(a.custom?'<button class="btn small ghost" type="button" data-del="'+a.id+'" aria-label="Remove '+esc(a.name)+'">Remove</button>':'')+'</div></td></tr>'; }).join('')
-  : '<tr><td colspan="7" class="empty">No apps match. Clear the search or pick another filter.</td></tr>';
+  : '<tr><td colspan="7" class="empty">No apps match these filters. Choose Clear filters to see every app.</td></tr>';
 }
 $('#catSearch').addEventListener('input', renderCatalog);
 $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ filter=b.dataset.filter; $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed', x===b)); renderCatalog(); }));

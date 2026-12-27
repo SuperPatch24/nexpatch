@@ -140,6 +140,10 @@
     <li><b>Remove old versions from Intune.</b> Keeps the newest versions (2 unless you change it) and deletes older ones once the version that replaced them has been out for the time you choose (14 days unless you change it). Only apps NexpatchOnline created are removed. Removing an app from Intune doesn’t uninstall it from devices.</li>
     <li><b>Preview next run</b> shows what would be published or removed without changing anything. <b>Run now</b> does it straight away.</li>
   </ol>
+  <h3 id="remove">Remove unwanted software</h3>
+  <p>In <span class="ui">Deployments → Remove unwanted software</span>, choose <span class="ui">Remove an app</span>, pick it from your installed apps, and choose your rings (Pilot first, with safe rollouts), all devices or one group. NexpatchOnline creates a “Remove …” app in Intune that uninstalls it wherever it’s found; Windows Installer, Inno Setup and NSIS uninstallers are silent automatically, and other EXE uninstallers need the silent switches you type. The table shows on how many devices it is gone, failed or pending. Removing Windows components or drivers asks you to confirm first.</p>
+  <h3 id="tickets">ServiceNow and Jira tickets</h3>
+  <p>Under <span class="ui">Alerts and weekly report → Tickets in ServiceNow or Jira</span>, connect an integration account. NexpatchOnline opens an incident or issue when a publish fails, a safe rollout pauses or a vulnerability misses its fix deadline. Passwords and API tokens are stored by NexpatchOnline and never shown again. <span class="ui">Create a test ticket</span> checks the connection.</p>
   <h3 id="approvals">Approve updates first, and maintenance windows</h3>
   <ul>
     <li><b>Ask an admin to approve each update:</b> new versions wait at the top of Automatic updates with <span class="ui">Approve and publish</span> and <span class="ui">Skip this version</span>. You get an alert when one is waiting.</li>
@@ -153,6 +157,17 @@
   <p>Add up to 3 Microsoft Teams or Slack channels. In Teams, open the channel, choose <span class="ui">Workflows → Post to a channel when a webhook request is received</span> and copy the address. In Slack, create an incoming webhook. Choose which alerts you want: a publish fails, a safe rollout pauses, an update needs approval, automatic updates start, a known exploited flaw appears in your apps, or your plan ends within 7 days. Alerts can also go by email to owners and admins and to extra addresses. <span class="ui">Send a test alert</span> checks every channel.</p>
   <p>The <b>weekly report</b> arrives every Monday: updates published (and how many were automatic), failures, install success, and known exploited and critical flaws in your apps. Turn it off with <span class="ui">Weekly report every Monday</span>.</p>
   <p>If an automatic update fails, it is tried again after 6 hours, up to 3 times for that version. The reason is shown next to the app and in the publishing activity, where automatic publishes say <i>Automatic update</i>. Apps that update themselves aren’t included.</p>
+</section>
+
+<section id="mac-apps">
+  <h2>Mac apps</h2>
+  <p class="lead">Install and update Mac apps through Intune from <span class="ui">Catalog → Mac apps</span>.</p>
+  <ol class="steps">
+    <li>On the Connect page, approve <b>Mac apps</b>.</li>
+    <li>Choose <span class="ui">Deploy</span> next to an app, add the Entra groups of Macs or users, how often to check for updates (every day by default) and what to do if the app is open.</li>
+    <li>Intune runs a small script on each Mac on that schedule. It installs the app if it is missing and updates it only when a newer version is out. It uses Installomator, an open-source installer, and checks the developer’s Apple Team ID before installing. Installomator is downloaded on each run and used only when its checksum matches the version NexpatchOnline tested.</li>
+    <li><span class="ui">Refresh status</span> shows on how many Macs it ran, failed or is waiting. Logs are on each Mac in /Library/Logs/NexpatchOnline. <span class="ui">Stop</span> removes the script; Macs keep the app.</li>
+  </ol>
 </section>
 
 <section id="packaging">
@@ -213,6 +228,11 @@
     <li>Click <span class="ui">Publish the update</span>. It is published as <b>Update only</b> and <b>Required</b>, so it reaches exactly the devices with the app and installs nothing anywhere else.</li>
   </ol>
   <div class="note"><b>Good to know</b>The fix uses the settings you last published that app with (notifications, restarts, what to do if it's running). Only apps the NexpatchOnline team has linked to the vulnerability database are checked. Apps that aren't linked yet are listed at the bottom of the page.</div>
+
+  <h3 id="deadlines">Fix deadlines</h3>
+  <p>Each vulnerable app version gets a deadline from the day NexpatchOnline found it: 7 days for known exploited flaws, 14 for critical, 30 for high and 90 for medium, unless you change them under <span class="ui">Deadline policy</span>. The list shows what is overdue, due soon and on track, with the version that fixes it. You get an alert 2 days before a deadline and when one is missed (and a ServiceNow or Jira ticket, if connected). <span class="ui">Fixed recently</span> shows how long each fix took.</p>
+  <h3 id="unsupported">Unsupported software</h3>
+  <p>Installed versions that no longer get security fixes (or stop within 90 days): for example Java 8, Python 3.8, .NET 6, Office 2013, SQL Server 2016 or Adobe Flash. Dates come from endoflife.date. Only release lines endoflife.date lists are checked, so treat it as a strong guide, not every unsupported app. Choose <span class="ui">Remove from devices</span>, or upgrade to the supported release shown.</p>
 </section>
 
 <section id="reports">
@@ -236,6 +256,8 @@
     <li><span class="ui">Download Excel</span> saves just that table. The header row is frozen and has filters, and numbers are stored as numbers so you can sort and total them.</li>
   </ol>
   <p><b>Vulnerabilities</b>, <b>Device agent</b> reports and <b>Publishing</b> have <span class="ui">Download Excel</span> next to <span class="ui">Download CSV</span>. <b>Device insights</b> and <b>Apple apps &amp; devices</b> have their own Excel export.</p>
+  <h3 id="compliance">Monthly compliance report</h3>
+  <p>At the top of App reports, pick a month and choose <span class="ui">Open and save as PDF</span>. The report shows the patch level, updates published and failed, how fast vulnerabilities were fixed against your deadlines, open and overdue vulnerabilities, unsupported software, and a change record of every action taken through NexpatchOnline that month, for ISO 27001, SOC 2 and cyber-insurance reviews. Owners and admins get an email on the 1st of each month with last month’s numbers (turn it off under Alerts and weekly report).</p>
 </section>
 
 <section id="agent">

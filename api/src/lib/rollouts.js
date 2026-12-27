@@ -62,7 +62,8 @@ export function nextWindowStart(ms, w) {
 // ---- Alerts -----------------------------------------------------------------------------------------------------
 export const EVENTS = Object.freeze({
   publishFailed: 'A publish to Intune failed', rolloutPaused: 'A safe rollout was paused', autoUpdated: 'An automatic update started',
-  approvalNeeded: 'An update is waiting for approval', kev: 'A known exploited vulnerability appeared in installed apps', planEnding: 'The plan ends within 7 days'
+  approvalNeeded: 'An update is waiting for approval', kev: 'A known exploited vulnerability appeared in installed apps', planEnding: 'The plan ends within 7 days',
+  slaSoon: 'A vulnerability fix deadline is close', slaMissed: 'A vulnerability missed its fix deadline', monthlyReport: 'The monthly compliance report is ready'
 });
 const HOSTS = [/^[a-z0-9-]+\.webhook\.office\.com$/i, /\.logic\.azure\.com$/i, /\.environment\.api\.powerplatform\.com$/i, /^hooks\.slack\.com$/i];
 export function webhookProblem(url) {
@@ -72,7 +73,7 @@ export function webhookProblem(url) {
   return '';
 }
 export const webhookType = url => (/hooks\.slack\.com$/i.test(new URL(url).hostname) ? 'slack' : 'teams');
-export const ALERT_DEFAULTS = Object.freeze({ webhooks: [], events: Object.fromEntries(Object.keys(EVENTS).map(k => [k, true])), emailAdmins: true, extraEmails: '', weekly: { enabled: true } });
+export const ALERT_DEFAULTS = Object.freeze({ webhooks: [], events: Object.fromEntries(Object.keys(EVENTS).map(k => [k, true])), emailAdmins: true, extraEmails: '', weekly: { enabled: true }, monthly: { enabled: true } });
 export function cleanAlerts(b = {}, { keepUrls = [] } = {}) {
   const webhooks = [], errors = [];
   for (const w of (Array.isArray(b.webhooks) ? b.webhooks : []).slice(0, 3)) {
@@ -85,7 +86,7 @@ export function cleanAlerts(b = {}, { keepUrls = [] } = {}) {
   const events = {};
   for (const k of Object.keys(EVENTS)) events[k] = b.events && k in b.events ? yes(b.events[k]) : true;
   const extra = String(b.extraEmails || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)).slice(0, 20).join(',');
-  return { settings: { webhooks, events, emailAdmins: b.emailAdmins === undefined ? true : yes(b.emailAdmins), extraEmails: extra, weekly: { enabled: b.weekly?.enabled === undefined ? true : yes(b.weekly.enabled) } }, errors };
+  return { settings: { webhooks, events, emailAdmins: b.emailAdmins === undefined ? true : yes(b.emailAdmins), extraEmails: extra, weekly: { enabled: b.weekly?.enabled === undefined ? true : yes(b.weekly.enabled) }, monthly: { enabled: b.monthly?.enabled === undefined ? true : yes(b.monthly.enabled) } }, errors };
 }
 // What the page may see: webhook addresses are secrets, so only their end is shown.
 export const maskAlerts = s => ({ ...s, webhooks: s.webhooks.map((w, i) => ({ name: w.name, type: w.type, keep: i + 1, url: `…${w.url.slice(-6)}` })) });

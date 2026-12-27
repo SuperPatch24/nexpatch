@@ -4,7 +4,7 @@ import { graph, graphAll } from './graph.js';
 import { updateAppName, isUpdateAppName } from './naming.js';
 import { latestWingetVersion } from './winget.js';
 import { buildContent } from './intunewin.js';
-import { WRAPPER, DETECT, DETECT_RANGE, REQUIREMENT } from './templates.js';
+import { WRAPPER, DETECT, DETECT_RANGE, REQUIREMENT, REMOVE_APP, DETECT_ABSENT } from './templates.js';
 import { packageWin32Fields } from './pkgcatalog.js';
 
 const B = '/beta/deviceAppManagement/mobileApps';
@@ -326,4 +326,36 @@ export async function assignToApp(tid, appId, assignments, o, log, { superseded 
   }
   return added;
 
+}
+
+// Remove unwanted software: a Win32 app "Remove <name>" whose install uninstalls every matching app and whose
+// detection is "it's gone". Assigned like any other app (rings with safe rollouts, groups, all devices).
+export const removalAppName = label => `Remove ${label}`;
+export const removalPattern = (name, match) => (match === 'startsWith' ? `${String(name).replace(/[\[\]*?`]/g, '')}*` : String(name).replace(/[\[\]*?`]/g, ''));
+export async function publishRemoval(tid, spec, o, log) {
+  const pattern = removalPattern(spec.name, spec.match);
+  const label = spec.label || spec.name;
+  const switches = String(spec.switches || '').replace(/['`$;&|<>]/g, '').slice(0, 200);
+  const version = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+  await log(`Building a removal package for “${pattern}”`);
+  const script = REMOVE_APP.replace('__PATTERN__', psq(pattern)).replace('__SWITCHES__', psq(switches));
+  const content = buildContent({ 'Remove-App.ps1': '\ufeff' + script });
+  const body = {
+    '@odata.type': '#microsoft.graph.win32LobApp', displayName: removalAppName(label), displayVersion: version,
+    description: `Removes ${label} (every installed app matching “${pattern}”). Created by NexpatchOnline. Devices where it is already gone are reported as done.`,
+    publisher: 'NexpatchOnline', developer: '', owner: '', notes: spec.reason ? `Reason: ${String(spec.reason).slice(0, 300)}` : '', informationUrl: '', privacyInformationUrl: '', isFeatured: false,
+    fileName: 'Remove-App.intunewin', setupFilePath: 'Remove-App.ps1',
+    installCommandLine: 'powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\\Remove-App.ps1',
+    uninstallCommandLine: 'cmd.exe /c exit 0',
+    installExperience: { runAsAccount: 'system', deviceRestartBehavior: 'suppress', maxRunTimeInMinutes: 60 },
+    minimumSupportedWindowsRelease: '1809', msiInformation: null, runAs32bit: false, allowedArchitectures: 'x64,x86,arm64', applicableArchitectures: 'none',
+    detectionRules: [{ '@odata.type': '#microsoft.graph.win32LobAppPowerShellScriptDetection', enforceSignatureCheck: false, runAs32Bit: false, scriptContent: b64(DETECT_ABSENT.replace('__PATTERN__', psq(pattern))) }],
+    returnCodes: [{ returnCode: 0, type: 'success' }, { returnCode: 3010, type: 'softReboot' }, { returnCode: 1641, type: 'hardReboot' }, { returnCode: 1618, type: 'retry' }]
+  };
+  await log('Creating the removal app in Intune');
+  const target = await graph(tid, B, { method: 'POST', body: JSON.stringify(body) });
+  try { await uploadContent(tid, target.id, content, log, 'Remove-App.intunewin'); }
+  catch (err) { await graph(tid, `${B}/${target.id}`, { method: 'DELETE' }).catch(() => {}); throw err; }
+  const added = await assignToApp(tid, target.id, buildAssignments(o), o, log);
+  return { appId: target.id, version, assignmentsAdded: added, intuneName: target.displayName, rings: o.method === 'rings' ? ringPlan(o) : null };
 }

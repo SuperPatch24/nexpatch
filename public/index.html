@@ -126,6 +126,7 @@ h3{font-size:1rem;margin:0 0 6px}
 .tfilter select{width:auto;max-width:220px;padding:6px 8px;font-size:13px}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;align-items:start;margin-bottom:8px}
 .au-grid .field{margin:0}
+.field input[type=password],.field input[type=email],.field input[type=time]{width:100%;box-sizing:border-box}
 .au-approvals{border:1px solid var(--line);border-left:4px solid #d49a17;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 .au-approvals .row{justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.au-approvals .row:first-of-type{border-top:0}
 .ring-steps{display:flex;gap:4px;flex-wrap:wrap}.ring-steps span{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}.ring-steps .on{background:var(--ok-bg,#e7f6ee);border-color:#2e9e6b}
@@ -1341,6 +1342,11 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <tbody id="catBody"></tbody>
         </table>
       </div>
+      <div class="panel" id="macPanel" hidden style="margin-top:20px">
+        <div class="panel-head"><div><h2>Mac apps</h2><p class="small" style="margin:0" id="macLede">Install and update Mac apps through Intune. Each Mac checks on the schedule you choose and updates only when a newer version is out. Apps are installed with Installomator, which checks the developer’s signature first.</p></div><button class="btn small" type="button" id="macRefresh">Refresh status</button></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Signed by</th><th>Deployed to</th><th>Status</th><th></th></tr></thead><tbody id="macBody"></tbody></table></div>
+        <p class="small muted" id="macFoot"></p>
+      </div>
     </section>
 
     <!-- DISCOVERY -->
@@ -1506,9 +1512,31 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <div><b class="small">Send alerts when</b><div id="alEvents" class="small" style="display:grid;gap:4px;margin-top:6px"></div></div>
           <div><label class="check"><input type="checkbox" id="alEmail"><span><b>Also email owners and admins</b><small id="alEmailNote">People with the Owner or Admin role.</small></span></label>
             <label class="field"><span>Also email (optional)</span><input type="text" id="alExtra" placeholder="it-team@contoso.com"></label>
-            <label class="check"><input type="checkbox" id="alWeekly"><span><b>Weekly report every Monday</b><small>Updates published, failures, install success and vulnerable apps.</small></span></label></div>
+            <label class="check"><input type="checkbox" id="alWeekly"><span><b>Weekly report every Monday</b><small>Updates published, failures, install success and vulnerable apps.</small></span></label>
+            <label class="check"><input type="checkbox" id="alMonthly"><span><b>Monthly compliance report</b><small>On the 1st: a summary and a link to last month’s report for your auditors.</small></span></label></div>
         </div>
         <div class="row" style="margin:6px 0 0"><button class="btn small primary" type="button" id="alSave">Save</button><span class="small" id="alMsg" role="status"></span></div>
+        <details style="margin-top:14px" id="tkBox"><summary><b class="small">Tickets in ServiceNow or Jira</b></summary>
+          <p class="small" style="margin:8px 0">Open a ticket automatically when something needs someone. Use an integration account: a ServiceNow user that can create incidents, or a Jira API token.</p>
+          <div class="au-grid">
+            <div><label class="check"><input type="checkbox" id="tkSn"><span><b>ServiceNow</b><small>Creates an incident.</small></span></label>
+              <label class="field"><span>Instance</span><input type="text" id="tkSnInst" placeholder="contoso.service-now.com"></label>
+              <label class="field"><span>User</span><input type="text" id="tkSnUser" autocomplete="off"></label>
+              <label class="field"><span>Password</span><input type="password" id="tkSnPass" autocomplete="new-password" placeholder="Leave empty to keep the saved one"></label>
+              <label class="field"><span>Assignment group (optional)</span><input type="text" id="tkSnGroup"></label></div>
+            <div><label class="check"><input type="checkbox" id="tkJira"><span><b>Jira</b><small>Creates an issue.</small></span></label>
+              <label class="field"><span>Site</span><input type="text" id="tkJiraSite" placeholder="contoso.atlassian.net"></label>
+              <label class="field"><span>Account email</span><input type="email" id="tkJiraEmail" autocomplete="off"></label>
+              <label class="field"><span>API token</span><input type="password" id="tkJiraToken" autocomplete="new-password" placeholder="Leave empty to keep the saved one"></label>
+              <div class="row" style="gap:8px"><label class="field" style="flex:1"><span>Project key</span><input type="text" id="tkJiraProject" placeholder="IT"></label><label class="field" style="flex:1"><span>Issue type</span><input type="text" id="tkJiraType" placeholder="Task"></label></div></div>
+            <div><b class="small">Open a ticket when</b><div id="tkEvents" class="small" style="display:grid;gap:4px;margin-top:6px"></div></div>
+          </div>
+          <div class="row"><button class="btn small primary" type="button" id="tkSave">Save tickets</button><button class="btn small" type="button" id="tkTest">Create a test ticket</button><span class="small" id="tkMsg" role="status"></span></div>
+        </details>
+      </div>
+      <div class="panel" id="rmPanel" hidden style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>Remove unwanted software</h2><p class="small" style="margin:0">Uninstall an app from your devices: everything unsupported, unlicensed or not allowed. It goes out like an update, ring by ring with safe rollouts, and the table shows where it’s gone.</p></div><button class="btn small primary" type="button" id="rmNew">Remove an app</button></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>Removal</th><th>Status</th><th>Removed</th><th>Failed</th><th>Pending</th><th>Started</th></tr></thead><tbody id="rmBody"></tbody></table></div>
       </div>
       <div class="panel" id="jobsPanel" hidden style="margin-bottom:20px">
         <div class="panel-head"><div><h2>Publishing activity</h2><p class="small" style="margin:0">Apps published to Intune from NexpatchOnline, newest first.</p></div><button class="btn small" type="button" id="jobsRefresh">Refresh</button></div>
@@ -1522,6 +1550,10 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <h1 id="repTitle">App reports</h1>
       <p class="lede">How current your apps are, what was updated, what is still unpatched, Edge and Chrome, Microsoft 365 Apps and iOS apps. Download any table as an Excel file (or all of them in one workbook), copy it straight into Excel, or copy a written summary for an email. Looking for device health or Patch Tuesday compliance? Open <a href="#devices">Device insights</a>.</p>
       <div class="row" style="margin-bottom:20px"><button class="btn primary" type="button" id="repSummaryBtn">Copy summary for email</button><button class="btn" type="button" id="repSnapBtn">Record today’s snapshot</button><button class="btn" type="button" id="repAllXlsx">Download all reports (Excel)</button><span class="small" id="repSource"></span></div>
+      <div class="panel" id="compPanel" hidden style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>Monthly compliance report</h2><p class="small" style="margin:0">For your auditors and cyber insurance (ISO 27001, SOC 2): patch level, how fast vulnerabilities were fixed against your deadlines, unsupported software, and every change made through NexpatchOnline.</p></div></div>
+        <div class="row"><label class="small" for="compMonth" style="margin:0">Month</label><select id="compMonth" style="width:auto"></select><button class="btn primary" type="button" id="compOpen">Open and save as PDF</button><span class="small" id="compMsg" role="status"></span></div>
+      </div>
       <div class="repbar" role="tablist" aria-label="App reports" id="repTabs">
         <button type="button" role="tab" data-reptab="exec" aria-selected="true">Summary</button>
         <button type="button" role="tab" data-reptab="apps" aria-selected="false">Apps</button>
@@ -1685,6 +1717,23 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <div id="vuNote"></div>
       <div id="vuBody">
         <div class="stats" id="vuStats"></div>
+        <div class="panel" id="slaPanel" hidden>
+          <div class="panel-head"><div><h2>Fix deadlines</h2><p class="small" style="margin:0">Each vulnerable app version gets a deadline from the day it was found, by how bad it is. You get an alert before a deadline and when one is missed.</p></div><button class="btn small" type="button" id="slaRefresh">Check now</button></div>
+          <div class="stats" id="slaStats"></div>
+          <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Severity</th><th>Devices</th><th>Found</th><th>Fix by</th><th>Status</th><th>Fix</th></tr></thead><tbody id="slaBody"></tbody></table></div>
+          <details style="margin-top:12px"><summary class="small">Deadline policy</summary>
+            <div class="au-grid" style="margin-top:10px" id="slaDays"></div>
+            <div class="au-grid"><label class="check"><input type="checkbox" id="slaOn"><span><b>Track fix deadlines</b><small>Turn off to stop deadlines and their alerts.</small></span></label>
+              <label class="field"><span>Warn before a deadline</span><select id="slaWarn"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="7">7 days</option></select></label></div>
+            <div class="row"><button class="btn small primary" type="button" id="slaSave">Save</button><span class="small" id="slaMsg" role="status"></span></div>
+          </details>
+          <details style="margin-top:8px"><summary class="small">Fixed recently</summary><div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Severity</th><th>Found</th><th>Fixed</th><th>Days</th><th>On time</th></tr></thead><tbody id="slaFixed"></tbody></table></div></details>
+        </div>
+        <div class="panel" id="eolPanel" hidden>
+          <div class="panel-head"><div><h2>Unsupported software</h2><p class="small" style="margin:0">Installed versions that no longer get security fixes, or stop within 90 days. Upgrade them to a supported release, or remove them.</p></div></div>
+          <div class="table-wrap"><table class="compact"><thead><tr><th>Software</th><th>Release</th><th>Support ended</th><th>Devices</th><th>Supported release</th><th></th></tr></thead><tbody id="eolBody"></tbody></table></div>
+          <p class="small muted" id="eolFoot"></p>
+        </div>
         <div class="panel">
           <div class="ag-tools"><input type="search" id="vuSearch" placeholder="Search apps or CVE numbers" aria-label="Search vulnerabilities"><select id="vuFilter" aria-label="Show"><option value="all">All affected versions</option><option value="kev">Known exploited only</option><option value="critical">Critical only</option><option value="high">High or critical</option></select><button class="btn small" type="button" id="vuCsv">Download CSV</button><button class="btn small" type="button" id="vuXlsx">Download Excel</button><button class="btn small ghost" type="button" id="vuRefresh">Refresh</button></div>
           <div class="table-wrap"><table class="compact" id="vuTable"></table></div>
@@ -2345,6 +2394,27 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" id="cbDlgClose">Close</button></div>
   </div>
 </dialog>
+<dialog id="rmDlg" aria-labelledby="rmTitle" style="width:min(620px,96vw)"><form style="padding:24px" id="rmForm" method="dialog">
+  <h2 id="rmTitle" style="margin:0 0 6px">Remove an app from devices</h2>
+  <p class="small" style="margin:0 0 14px">NexpatchOnline creates a removal in Intune that uninstalls the app wherever it’s found. Devices where it’s already gone count as done.</p>
+  <label class="field"><span>App, as it appears in Installed apps</span><input type="text" id="rmName" list="rmList" required minlength="3" placeholder="Start typing, for example Java 8 Update"><datalist id="rmList"></datalist></label>
+  <label class="field"><span>Which versions</span><select id="rmMatch"><option value="exact">Only this exact name</option><option value="startsWith">Every app whose name starts with this</option></select></label>
+  <label class="field"><span>Remove from</span><select id="rmTarget"><option value="rings">Your rollout rings (Pilot first, with safe rollouts)</option><option value="allDevices">All devices now</option><option value="group">One group</option></select></label>
+  <label class="field" id="rmGroupWrap" hidden><span>Group name or object ID</span><input type="text" id="rmGroup"></label>
+  <details><summary class="small">Silent uninstall switches (only if needed)</summary><label class="field" style="margin-top:8px"><span>Switches for EXE uninstallers without a quiet command</span><input type="text" id="rmSwitches" placeholder="For example /S or /quiet"></label><p class="small">Windows Installer apps, Inno Setup and NSIS uninstallers are handled automatically.</p></details>
+  <label class="field"><span>Reason (shown in Intune and the audit log)</span><input type="text" id="rmReason" maxlength="300" placeholder="Unsupported since 2022"></label>
+  <p class="small" id="rmErr" role="alert" style="color:var(--red)"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" type="button" id="rmGo">Remove from devices</button></div>
+</form></dialog>
+<dialog id="macDlg" aria-labelledby="macTitle" style="width:min(560px,96vw)"><form style="padding:24px" method="dialog">
+  <h2 id="macTitle" style="margin:0 0 6px">Deploy a Mac app</h2>
+  <p class="small" id="macWhat" style="margin:0 0 14px"></p>
+  <label class="field"><span>Groups of Macs or users (names or object IDs, one per line)</span><textarea id="macGroups" rows="3" placeholder="All Macs"></textarea></label>
+  <label class="field"><span>Check for updates</span><select id="macFreq"></select></label>
+  <label class="field"><span>If the app is open</span><select id="macOpen"></select></label>
+  <p class="small" id="macErr" role="alert" style="color:var(--red)"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" type="button" id="macGo">Deploy</button></div>
+</form></dialog>
 <dialog id="leadDlg" aria-labelledby="leadDlgTitle" style="width:min(600px,96vw)"><div style="padding:24px"><h2 id="leadDlgTitle" style="margin:0 0 10px">Trial approved</h2><div id="leadDlgBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div></div></dialog>
 <dialog id="extDlg" aria-labelledby="extDlgTitle" style="width:min(560px,96vw)"><form style="padding:24px" id="extForm"><h2 id="extDlgTitle" style="margin:0 0 6px">Ask NexpatchOnline</h2><p class="small" style="margin:0 0 12px">Ask for more trial time or to start a plan. We’ll get back to you, usually within one business day, and set it up for you.</p>
 <label class="field"><span>Message (optional)</span><textarea id="extNote" rows="4" maxlength="500" placeholder="For example: we need two more weeks to finish testing, or we’re ready for Pro with about 150 computers."></textarea></label>
@@ -3155,7 +3225,7 @@ function route(){ captureRegHash(); if(IS_404){ $('#public').hidden=true; $('#ap
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='catalog' && liveMode() && !(window.AU&&AU.data)) loadAutoUpdate(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='catalog' && liveMode() && !(window.AU&&AU.data)) loadAutoUpdate(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); if(liveMode()&&!(window.MAC&&MAC.data)) loadMac(); else if(!liveMode()) $('#macPanel').hidden=true; loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); if(liveMode()){ $('#compPanel').hidden=false; compFill(); } loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -3589,7 +3659,7 @@ function tableFilter(table, opts={}){
   let t; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(build,30); }).observe(table,{childList:true,subtree:true});
   build();
 }
-const TF_TABLES={roBody:{placeholder:'Filter rollouts',skip:['Rings','Last check']},jobsBody:{placeholder:'Filter by app, status or who started it'},auBody:{placeholder:'Filter apps',skip:['Auto-update','Published','Newest']},
+const TF_TABLES={slaBody:{placeholder:'Filter by app',skip:['Found','Fix by','Devices']},eolBody:{placeholder:'Filter unsupported software'},macBody:{placeholder:'Filter Mac apps',skip:['Signed by','Status']},rmBody:{},roBody:{placeholder:'Filter rollouts',skip:['Rings','Last check']},jobsBody:{placeholder:'Filter by app, status or who started it'},auBody:{placeholder:'Filter apps',skip:['Auto-update','Published','Newest']},
   pubRepApps:{},pubRepErrors:{},pubRepFails:{},repCompliance:{},repBehind:{},repExposure:{},repResults:{},repDeployments:{},m365Versions:{},m365Devices:{},iosApps:{},
   devTable:{placeholder:'Filter devices or apps'},ptDevices:{placeholder:'Filter devices'},ptCycles:{},vuNot:{}};
 function initTableFilters(){ for(const [id,o] of Object.entries(TF_TABLES)){ const el=document.getElementById(id); const table=el&&(el.tagName==='TABLE'?el:el.closest('table')); if(table) tableFilter(table,o); } }
@@ -3981,27 +4051,132 @@ $('#roBody').addEventListener('click', async e=>{ const b=e.target.closest('[dat
   b.disabled=true; try{ await api('/rollouts/'+encodeURIComponent(b.dataset.ro),'POST',{action:act}); toast(act==='resume'?'Next ring added.':'Rollout stopped.'); loadAutoUpdate(true); }catch(err){ toast(err.message); b.disabled=false; } });
 
 const AL={data:null,hooks:[]};
-const AL_EVENTS={publishFailed:'A publish fails',rolloutPaused:'A safe rollout pauses',approvalNeeded:'An update needs approval',autoUpdated:'Automatic updates start (Teams and Slack only)',kev:'A known exploited flaw appears in your apps',planEnding:'Your plan ends within 7 days'};
+const AL_EVENTS={slaSoon:'A vulnerability fix deadline is close',slaMissed:'A vulnerability misses its fix deadline',monthlyReport:'The monthly compliance report is ready (Teams and Slack)',publishFailed:'A publish fails',rolloutPaused:'A safe rollout pauses',approvalNeeded:'An update needs approval',autoUpdated:'Automatic updates start (Teams and Slack only)',kev:'A known exploited flaw appears in your apps',planEnding:'Your plan ends within 7 days'};
 async function loadAlerts(){ if(!liveMode()){ $('#alPanel').hidden=true; return; }
   try{ AL.data=await api('/alerts'); AL.hooks=AL.data.settings.webhooks.map(w=>({...w})); alDraw(); }catch(e){ $('#alMsg').textContent=e.message; } }
 function alDraw(){ const d=AL.data; if(!d) return; $('#alPanel').hidden=false; const s=d.settings, admin=canCloudPublish();
   $('#alHooks').innerHTML=AL.hooks.length?AL.hooks.map((w,i)=>'<div class="row" style="justify-content:space-between;gap:6px"><span><b>'+esc(w.name)+'</b> · '+(w.type==='slack'?'Slack':'Teams')+' <span class="muted">'+esc(w.url)+'</span></span>'+(admin?'<button class="btn small ghost" type="button" data-al-rm="'+i+'">Remove</button>':'')+'</div>').join(''):'<span class="muted">No channels yet.</span>';
   $('#alEvents').innerHTML=Object.entries(AL_EVENTS).map(([k,t])=>'<label class="check" style="margin:0"><input type="checkbox" data-al-ev="'+k+'" '+(s.events[k]?'checked':'')+(admin?'':' disabled')+'><span>'+esc(t)+'</span></label>').join('');
-  $('#alEmail').checked=s.emailAdmins; $('#alExtra').value=s.extraEmails.split(',').filter(Boolean).join(', '); $('#alWeekly').checked=s.weekly.enabled;
+  $('#alEmail').checked=s.emailAdmins; $('#alExtra').value=s.extraEmails.split(',').filter(Boolean).join(', '); $('#alWeekly').checked=s.weekly.enabled; $('#alMonthly').checked=!(s.monthly&&s.monthly.enabled===false);
   $('#alEmailNote').textContent=d.emailReady?(d.recipients+' address'+(d.recipients===1?'':'es')+' get emails now.'):'Email isn’t set up on NexpatchOnline yet, so only Teams and Slack alerts are sent.';
-  ['#alUrl','#alName','#alAdd','#alEmail','#alExtra','#alWeekly','#alSave','#alTest'].forEach(x=>{ $(x).disabled=!admin; }); }
+  ['#alUrl','#alName','#alAdd','#alEmail','#alExtra','#alWeekly','#alMonthly','#alSave','#alTest'].forEach(x=>{ $(x).disabled=!admin; }); }
 $('#alAdd').addEventListener('click',()=>{ const url=$('#alUrl').value.trim(); if(!/^https:\/\//.test(url)){ toast('Paste the https:// address of the webhook.'); return; } if(AL.hooks.length>=3){ toast('Up to 3 channels.'); return; }
   AL.hooks.push({url, name:$('#alName').value.trim(), type:/hooks\.slack\.com/.test(url)?'slack':'teams'}); $('#alUrl').value=''; $('#alName').value=''; alDraw(); $('#alMsg').textContent='Choose Save to keep it.'; });
 $('#alHooks').addEventListener('click',e=>{ const b=e.target.closest('[data-al-rm]'); if(!b) return; AL.hooks.splice(+b.dataset.alRm,1); alDraw(); $('#alMsg').textContent='Choose Save to keep it.'; });
 $('#alSave').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true;
   try{ const events={}; $$('[data-al-ev]').forEach(x=>{ events[x.dataset.alEv]=x.checked; });
-    const r=await api('/alerts','PUT',{webhooks:AL.hooks.map(w=>w.keep?{keep:w.keep,name:w.name}:{url:w.url,name:w.name}), events, emailAdmins:$('#alEmail').checked, extraEmails:$('#alExtra').value, weekly:{enabled:$('#alWeekly').checked}});
+    const r=await api('/alerts','PUT',{webhooks:AL.hooks.map(w=>w.keep?{keep:w.keep,name:w.name}:{url:w.url,name:w.name}), events, emailAdmins:$('#alEmail').checked, extraEmails:$('#alExtra').value, weekly:{enabled:$('#alWeekly').checked}, monthly:{enabled:$('#alMonthly').checked}});
     AL.data.settings=r.settings; AL.hooks=r.settings.webhooks.map(w=>({...w})); alDraw(); $('#alMsg').textContent='Saved.'; }
   catch(err){ $('#alMsg').textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
 $('#alTest').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true; $('#alMsg').textContent='Sending…';
   try{ const r=await api('/alerts/test','POST',{}); $('#alMsg').textContent=r.results.map(x=>x.channel+': '+(x.ok?'sent':'failed'+(x.error?' ('+x.error+')':''))).join(' · '); }
   catch(err){ $('#alMsg').textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
-function renderDeployments(){ renderJobs(); loadAutoUpdate(); loadAlerts(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
+// ---- Fix deadlines, unsupported software, removals, compliance report, tickets, Mac apps ----
+var SLA=window.SLA||{data:null}, EOLS=window.EOLS||{data:null}, RM=window.RM||{inv:null}, MAC=window.MAC||{data:null}, TK=window.TK||{data:null};
+const SLA_STATE={overdue:['Overdue','p-vuln'],soon:['Due soon','p-upd'],ok:['On track','p-cur'],none:['No deadline','p-neutral']};
+// A date with no time (2022-03-31) is a calendar day: show it as that day everywhere, not shifted by the time zone.
+const fmtD=iso=>iso?new Date(iso).toLocaleDateString(undefined,Object.assign({year:'numeric',month:'short',day:'numeric'},/^\d{4}-\d{2}-\d{2}$/.test(String(iso))?{timeZone:'UTC'}:{})):'–';
+function leftText(iso){ const ms=Date.parse(iso)-Date.now(); if(!(Math.abs(ms)<9e15)) return ''; const d=Math.round(Math.abs(ms)/864e5); return ms<0?(d?d+' day'+(d===1?'':'s')+' late':'due today'):(d?'in '+d+' day'+(d===1?'':'s'):'today'); }
+async function loadSla(refresh){ if(!window.SLA) window.SLA={data:null}; if(!liveMode()) return; $('#slaPanel').hidden=false;
+  try{ SLA.data=await api('/vulnerabilities/deadlines'+(refresh?'?refresh=1':'')); slaDraw(); }catch(e){ $('#slaBody').innerHTML='<tr><td colspan="7" class="empty">'+esc(e.message)+'</td></tr>'; } }
+function slaDraw(){ const d=SLA.data; if(!d) return; const admin=canCloudPublish(), st=d.sla, tiers=[['kev','Known exploited'],['critical','Critical'],['high','High'],['medium','Medium'],['low','Low']];
+  $('#slaStats').innerHTML=[['Overdue',d.counts.overdue,'past the deadline'],['Due soon',d.counts.soon,'within '+st.warnDays+' day'+(st.warnDays===1?'':'s')],['Open',d.counts.open,'vulnerable app versions']].map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>').join('');
+  $('#slaBody').innerHTML=d.open.length?d.open.map(o=>{ const L=SLA_STATE[o.state]||SLA_STATE.none; return '<tr><td><b>'+esc(o.app)+'</b><span class="sub">'+esc(o.version)+' · '+o.cveCount+' CVE'+(o.cveCount===1?'':'s')+'</span></td><td>'+esc(o.label)+'</td><td>'+o.devices+'</td><td>'+fmtD(o.firstSeenAt)+'</td><td>'+(o.dueAt?fmtD(o.dueAt)+'<span class="sub">'+esc(leftText(o.dueAt))+'</span>':'–')+'</td><td><span class="pill '+L[1]+'">'+L[0]+'</span></td><td>'+(o.fixVersion?'Update to '+esc(o.fixVersion):'<span class="muted">No fixed version known</span>')+'</td></tr>'; }).join('')
+    :'<tr><td colspan="7" class="empty">No vulnerable app versions right now.</td></tr>';
+  $('#slaFixed').innerHTML=d.fixed.length?d.fixed.map(f=>'<tr><td>'+esc(f.app)+' '+esc(f.version)+'</td><td>'+esc(f.label)+'</td><td>'+fmtD(f.firstSeenAt)+'</td><td>'+fmtD(f.resolvedAt)+'</td><td>'+f.days+'</td><td>'+(f.onTime?'Yes':'<b style="color:var(--red)">No</b>')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Nothing fixed yet.</td></tr>';
+  $('#slaDays').innerHTML=tiers.map(([k,l])=>'<label class="field"><span>'+l+': fix within</span><select data-sla="'+k+'"'+(admin?'':' disabled')+'>'+[0,3,7,14,30,60,90,180].map(v=>'<option value="'+v+'"'+(+st.days[k]===v?' selected':'')+'>'+(v?v+' days':'No deadline')+'</option>').join('')+(![0,3,7,14,30,60,90,180].includes(+st.days[k])?'<option selected value="'+st.days[k]+'">'+st.days[k]+' days</option>':'')+'</select></label>').join('');
+  $('#slaOn').checked=st.enabled; $('#slaWarn').value=String(st.warnDays); ['#slaOn','#slaWarn','#slaSave'].forEach(x=>{ $(x).disabled=!admin; }); }
+$('#slaRefresh').addEventListener('click',()=>loadSla(true));
+$('#slaSave').addEventListener('click', async ()=>{ const days={}; $$('[data-sla]').forEach(s=>{ days[s.dataset.sla]=+s.value; });
+  try{ const r=await api('/vulnerabilities/deadlines','PUT',{enabled:$('#slaOn').checked, warnDays:+$('#slaWarn').value, days}); SLA.data.sla=r.sla; $('#slaMsg').textContent='Saved. New deadlines apply from the next check.'; slaDraw(); }catch(e){ $('#slaMsg').textContent=e.message; } });
+
+async function loadEol(){ if(!window.EOLS) window.EOLS={data:null}; if(!liveMode()) return; $('#eolPanel').hidden=false; $('#eolBody').innerHTML='<tr><td colspan="6" class="empty">Checking…</td></tr>';
+  try{ EOLS.data=await api('/reports/eol'); eolDraw(); }catch(e){ $('#eolBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
+function eolDraw(){ const d=EOLS.data; if(!d) return; const admin=canCloudPublish();
+  $('#eolBody').innerHTML=d.findings.length?d.findings.map((f,i)=>'<tr><td><b>'+esc(f.label)+'</b><span class="sub">'+esc(f.apps.slice(0,2).join(', '))+(f.apps.length>2?' and '+(f.apps.length-2)+' more':'')+'</span>'+(f.note?'<span class="sub">'+esc(f.note)+'</span>':'')+'</td><td>'+esc(f.cycle||'–')+'</td><td><span class="pill '+(f.status==='eol'?'p-vuln':'p-upd')+'">'+(f.status==='eol'?'Ended':'Ends soon')+'</span><span class="sub">'+(f.eol?fmtD(f.eol):'')+'</span></td><td>'+f.devices+'</td><td>'+(f.supported?esc(f.label+' '+f.supported):'<span class="muted">–</span>')+'</td><td>'+(admin?'<button class="btn small" type="button" data-eol-rm="'+i+'">Remove from devices</button>':'')+'</td></tr>').join('')
+    :'<tr><td colspan="6" class="empty">No unsupported software found in your inventory.</td></tr>';
+  $('#eolFoot').textContent='End-of-life dates from '+d.source+(d.dataAsOf?' (checked '+fmtD(d.dataAsOf)+')':'')+'. Inventory synced '+(d.inventorySyncedAt?fmtD(d.inventorySyncedAt):'never')+'. Only release lines endoflife.date lists are checked, so this isn’t every unsupported app.'; }
+$('#eolBody').addEventListener('click',e=>{ const b=e.target.closest('[data-eol-rm]'); if(!b) return; const f=EOLS.data.findings[+b.dataset.eolRm];
+  openRemoval({name:f.apps[0], reason:f.label+(f.cycle?' '+f.cycle:'')+' is unsupported'+(f.eol?' since '+f.eol:'')}); });
+
+async function openRemoval(pref={}){ if(!window.RM) window.RM={inv:null}; $('#rmErr').textContent=''; $('#rmName').value=pref.name||''; $('#rmMatch').value=pref.match||'exact'; $('#rmTarget').value=ringsReady()?'rings':'allDevices'; $('#rmGroupWrap').hidden=true; $('#rmSwitches').value=''; $('#rmReason').value=pref.reason||'';
+  $('#rmDlg').showModal();
+  if(!RM.inv){ try{ const r=await api('/inventory'); RM.inv=[...new Set((r.apps||[]).map(a=>a.displayName||a.name).filter(Boolean))].sort(); }catch{ RM.inv=[]; } }
+  $('#rmList').innerHTML=RM.inv.slice(0,2000).map(n=>'<option value="'+esc(n)+'">').join(''); }
+$('#rmTarget').addEventListener('change',()=>{ $('#rmGroupWrap').hidden=$('#rmTarget').value!=='group'; });
+$('#rmNew').addEventListener('click',()=>openRemoval());
+async function sendRemoval(confirmSystem){ const t=$('#rmTarget').value, name=$('#rmName').value.trim();
+  const options=t==='rings'?{method:'rings', rings:JSON.parse(JSON.stringify(S.settings.rings||[])), ringIntent:'required', grace:24}
+    :{method:'groups', assignments:[t==='group'?{intent:'required',target:'group',group:$('#rmGroup').value.trim(),groupName:$('#rmGroup').value.trim(),mode:'include'}:{intent:'required',target:'allDevices',mode:'include'}]};
+  return api('/removals','POST',{name, match:$('#rmMatch').value, switches:$('#rmSwitches').value, reason:$('#rmReason').value, options, confirmSystem}); }
+$('#rmGo').addEventListener('click', async e=>{ const b=e.currentTarget; $('#rmErr').textContent='';
+  if($('#rmName').value.trim().length<3){ $('#rmErr').textContent='Choose the app to remove.'; return; }
+  if($('#rmTarget').value==='group'&&!$('#rmGroup').value.trim()){ $('#rmErr').textContent='Write the group name or object ID.'; return; }
+  if($('#rmTarget').value==='rings'&&!ringsReady()){ $('#rmErr').textContent='Set up your rollout rings on the Connect page first, or choose All devices.'; return; }
+  b.disabled=true;
+  try{ try{ await sendRemoval(false); }catch(err){ if(/looks like part of Windows/.test(err.message) && confirm(err.message)) await sendRemoval(true); else throw err; }
+    $('#rmDlg').close(); toast('Removal started. Follow it in Deployments.'); loadRemovals(); renderJobs(true); }
+  catch(err){ $('#rmErr').textContent=err.message; } finally{ b.disabled=false; } });
+async function loadRemovals(){ if(!liveMode()){ $('#rmPanel').hidden=true; return; } $('#rmPanel').hidden=false; $('#rmNew').disabled=!canCloudPublish();
+  try{ const r=await api('/removals?counts=1'); $('#rmBody').innerHTML=r.removals.length?r.removals.map(x=>{ const L=JOB_LABEL[x.status]||[x.status,'p-neutral'], c=x.counts;
+      return '<tr><td><b>'+esc(x.name)+'</b><span class="sub">by '+esc(x.createdBy||'')+'</span>'+(x.error?'<span class="sub">'+esc(x.error)+'</span>':'')+'</td><td><span class="pill '+L[1]+'">'+L[0]+'</span></td><td>'+(c?c.removed:'–')+'</td><td>'+(c?c.failed+(c.errors&&c.errors.length?'<span class="sub">'+esc(c.errors.join(', '))+'</span>':''):'–')+'</td><td>'+(c?c.pending:'–')+'</td><td>'+fmtD(x.createdAt)+'</td></tr>'; }).join('')
+    :'<tr><td colspan="6" class="empty">Nothing removed yet.</td></tr>'; }catch(e){ $('#rmBody').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'; } }
+
+function compFill(){ const sel=$('#compMonth'); if(sel.options.length) return; const d=new Date(); for(let i=0;i<12;i++){ const x=new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-i, 1)); const v=x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0');
+  sel.add(new Option(x.toLocaleDateString(undefined,{year:'numeric',month:'long',timeZone:'UTC'})+(i===0?' (so far)':''), v)); } if(sel.options.length>1) sel.selectedIndex=1; }
+function compHtml(r){ const e=esc, pct=v=>v==null?'No data':v+'%', row=(k,v)=>'<tr><th>'+e(k)+'</th><td>'+e(String(v))+'</td></tr>';
+  const css='body{font:13px/1.45 -apple-system,Segoe UI,Arial,sans-serif;color:#101828;margin:32px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:26px 0 8px;border-bottom:2px solid #101828;padding-bottom:4px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e4e7ec;vertical-align:top}th{color:#475467;font-weight:600}.kv th{width:55%}.muted{color:#667085}.bad{color:#b42318;font-weight:700}@media print{body{margin:14mm}h2{break-after:avoid}tr{break-inside:avoid}.noprint{display:none}}';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Compliance report '+e(r.month)+' – '+e(r.org)+'</title><style>'+css+'</style></head><body>'+
+  '<p class="noprint muted">Use your browser’s Print and choose “Save as PDF”.</p><h1>Patch and vulnerability compliance report</h1><p>'+e(r.org)+' · '+e(r.month)+' ('+e(fmtD(String(r.from).slice(0,10)))+' – '+e(fmtD(String(r.to).slice(0,10)))+') · generated '+e(new Date(r.generatedAt).toLocaleString())+' by NexpatchOnline</p>'+
+  '<h2>Summary</h2><table class="kv">'+row('Installs of catalog apps on the newest version (now)',pct(r.patch.pct)+' of '+r.patch.installs)+row('Updates published this month',r.publishing.succeeded+' ('+r.publishing.automatic+' automatic)')+row('Publishes that failed',r.publishing.failed)+row('Software removed',r.publishing.removals)+row('Rollouts paused for failures',r.publishing.rolloutsPaused)+row('Vulnerabilities fixed this month',r.vulnerabilities.fixed.reduce((n,x)=>n+x.fixed,0))+row('Open vulnerabilities past their deadline',r.vulnerabilities.overdue)+row('Known exploited flaws in installed apps (now)',r.vulnerabilities.now.knownExploited)+row('Unsupported software found',r.unsupported.length)+row('Intune configuration changes detected',r.configChanges)+row('Changes made through NexpatchOnline',r.changesTotal)+'</table>'+
+  '<h2>Vulnerability fix times this month</h2>'+(r.vulnerabilities.sla&&r.vulnerabilities.sla.enabled?'':'<p class="muted">Fix deadlines are turned off.</p>')+'<table><tr><th>Severity</th><th>Deadline</th><th>Fixed</th><th>Median days</th><th>On time</th></tr>'+r.vulnerabilities.fixed.map(x=>'<tr><td>'+e(x.label)+'</td><td>'+(x.deadlineDays?x.deadlineDays+' days':'–')+'</td><td>'+x.fixed+'</td><td>'+(x.medianDays??'–')+'</td><td>'+(x.fixed?x.onTime+' of '+x.fixed:'–')+'</td></tr>').join('')+'</table>'+
+  '<h2>Open vulnerabilities</h2>'+(r.vulnerabilities.open.length?'<table><tr><th>App</th><th>Severity</th><th>Devices</th><th>Found</th><th>Fix by</th></tr>'+r.vulnerabilities.open.map(o=>'<tr><td>'+e(o.app+' '+o.version)+'</td><td>'+e(o.label)+'</td><td>'+o.devices+'</td><td>'+e(fmtD(o.firstSeenAt))+'</td><td'+(o.state==='overdue'?' class="bad"':'')+'>'+e(o.dueAt?fmtD(o.dueAt):'–')+(o.state==='overdue'?' (overdue)':'')+'</td></tr>').join('')+'</table>':'<p>None.</p>')+
+  '<h2>Patch level by app</h2>'+(r.patch.apps.length?'<table><tr><th>App</th><th>Newest</th><th>Installs</th><th>On newest</th></tr>'+r.patch.apps.map(a=>'<tr><td>'+e(a.app)+'</td><td>'+e(a.latest)+'</td><td>'+a.installs+'</td><td>'+pct(a.pct)+'</td></tr>').join('')+'</table>':'<p class="muted">No catalog apps found in the inventory.</p>')+
+  '<h2>Unsupported software</h2>'+(r.unsupported.length?'<table><tr><th>Software</th><th>Release</th><th>Support ended</th><th>Devices</th></tr>'+r.unsupported.map(u=>'<tr><td>'+e(u.label)+'<div class="muted">'+e(u.apps.join(', '))+'</div></td><td>'+e(u.cycle||'–')+'</td><td>'+e(u.eol?fmtD(u.eol):'–')+(u.status==='soon'?' (soon)':'')+'</td><td>'+u.devices+'</td></tr>').join('')+'</table>':'<p>None found.</p>')+
+  '<h2>Change record</h2><p class="muted">Every action taken through NexpatchOnline this month'+(r.changesTotal>r.changes.length?' (latest '+r.changes.length+' of '+r.changesTotal+')':'')+'.</p><table><tr><th>When (UTC)</th><th>Who</th><th>What</th></tr>'+(r.changes.map(c=>'<tr><td>'+e(String(c.at).slice(0,16).replace('T',' '))+'</td><td>'+e(c.actor)+'</td><td>'+e(c.action)+(c.detail?' – '+e(c.detail):'')+'</td></tr>').join('')||'<tr><td colspan="3">No changes.</td></tr>')+'</table>'+
+  '<p class="muted" style="margin-top:24px">Sources: Intune app inventory, the National Vulnerability Database with CISA known-exploited flags, endoflife.date, and NexpatchOnline’s own records.</p></body></html>'; }
+$('#compOpen').addEventListener('click', async ()=>{ const w=window.open('','_blank'); if(!w){ $('#compMsg').textContent='Your browser blocked the new window. Allow pop-ups for this site and try again.'; return; }
+  w.document.write('<p style="font-family:sans-serif">Building the report…</p>'); $('#compMsg').textContent='';
+  try{ const r=await api('/reports/compliance?month='+encodeURIComponent($('#compMonth').value)); w.document.open(); w.document.write(compHtml(r)); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch{} },400); }
+  catch(e){ w.close(); $('#compMsg').textContent=e.message; } });
+
+async function loadTickets(){ if(!window.TK) window.TK={data:null}; if(!liveMode()||!canCloudPublish()){ $('#tkBox').hidden=true; return; } $('#tkBox').hidden=false;
+  try{ TK.data=(await api('/tickets')).settings; tkDraw(); }catch(e){ $('#tkMsg').textContent=e.message; } }
+const TK_EVENTS={publishFailed:'A publish fails',rolloutPaused:'A safe rollout pauses',slaMissed:'A vulnerability misses its fix deadline'};
+function tkDraw(){ const s=TK.data; if(!s) return; const sn=s.servicenow||{}, j=s.jira||{};
+  $('#tkSn').checked=!!sn.enabled; $('#tkSnInst').value=sn.instance||''; $('#tkSnUser').value=sn.user||''; $('#tkSnPass').value=''; $('#tkSnPass').placeholder=sn.hasPassword?'Saved. Leave empty to keep it':'Password'; $('#tkSnGroup').value=sn.assignmentGroup||'';
+  $('#tkJira').checked=!!j.enabled; $('#tkJiraSite').value=j.site||''; $('#tkJiraEmail').value=j.email||''; $('#tkJiraToken').value=''; $('#tkJiraToken').placeholder=j.hasToken?'Saved. Leave empty to keep it':'API token'; $('#tkJiraProject').value=j.project||''; $('#tkJiraType').value=j.issueType||'';
+  $('#tkEvents').innerHTML=Object.entries(TK_EVENTS).map(([k,t])=>'<label class="check" style="margin:0"><input type="checkbox" data-tk-ev="'+k+'" '+(s.events[k]!==false?'checked':'')+'><span>'+esc(t)+'</span></label>').join(''); }
+$('#tkSave').addEventListener('click', async ()=>{ const events={}; $$('[data-tk-ev]').forEach(x=>{ events[x.dataset.tkEv]=x.checked; });
+  try{ const r=await api('/tickets','PUT',{events, servicenow:{enabled:$('#tkSn').checked, instance:$('#tkSnInst').value, user:$('#tkSnUser').value, password:$('#tkSnPass').value, assignmentGroup:$('#tkSnGroup').value},
+      jira:{enabled:$('#tkJira').checked, site:$('#tkJiraSite').value, email:$('#tkJiraEmail').value, token:$('#tkJiraToken').value, project:$('#tkJiraProject').value, issueType:$('#tkJiraType').value}});
+    TK.data=r.settings; tkDraw(); $('#tkMsg').textContent='Saved.'; }catch(e){ $('#tkMsg').textContent=e.message; } });
+$('#tkTest').addEventListener('click', async ()=>{ $('#tkMsg').textContent='Creating…';
+  try{ const r=await api('/tickets/test','POST',{}); $('#tkMsg').textContent=r.results.map(x=>(x.system==='jira'?'Jira':'ServiceNow')+': '+(x.ok?'created '+(x.ref||''):'failed ('+x.error+')')).join(' · '); }catch(e){ $('#tkMsg').textContent=e.message; } });
+
+async function loadMac(status){ if(!window.MAC) window.MAC={data:null}; if(!liveMode()){ $('#macPanel').hidden=true; return; } $('#macPanel').hidden=false;
+  try{ MAC.data=await api('/macapps'+(status?'?status=1':'')); macDraw(); }catch(e){ $('#macBody').innerHTML='<tr><td colspan="5" class="empty">'+esc(e.message)+'</td></tr>'; } }
+function macDraw(){ const d=MAC.data; if(!d) return; const admin=canCloudPublish(), dep=Object.fromEntries(d.deployed.map(x=>[x.label,x]));
+  const rows=[...d.apps].sort((a,b)=>(dep[b.label]?1:0)-(dep[a.label]?1:0)||a.name.localeCompare(b.name));
+  $('#macBody').innerHTML=rows.map(a=>{ const x=dep[a.label], st=x&&x.status;
+    return '<tr><td><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.vendor)+'</span></td><td class="small">Team ID '+esc(a.team)+'</td><td class="small">'+(x?esc(x.groups.map(g=>g.name).join(', '))+'<span class="sub">'+esc(d.frequencies[x.frequency]||'')+'</span>':'<span class="muted">Not deployed</span>')+'</td>'+
+      '<td>'+(!x?'':st&&st.error?'<span class="sub">'+esc(st.error)+'</span>':st?'<span class="small">'+st.ok+' ok · '+st.failed+' failed · '+st.pending+' waiting</span>':'<span class="small muted">Choose Refresh status</span>')+'</td>'+
+      '<td><div class="row" style="flex-wrap:nowrap;gap:4px">'+(admin?'<button class="btn small'+(x?'':' primary')+'" type="button" data-mac="'+esc(a.label)+'">'+(x?'Change':'Deploy')+'</button>'+(x?'<button class="btn small ghost" type="button" data-mac-rm="'+esc(a.label)+'">Stop</button>':''):'')+'</div></td></tr>'; }).join('');
+  $('#macFoot').textContent=d.apps.length+' verified Mac apps. Installomator '+d.installomator.version+' is downloaded from GitHub on each run and only used when its SHA-256 checksum matches. Needs the “Mac apps” permission on the Connect page.'; }
+$('#macRefresh').addEventListener('click',()=>loadMac(true));
+$('#macBody').addEventListener('click', async e=>{ const d=e.target.closest('[data-mac]'), rm=e.target.closest('[data-mac-rm]');
+  if(rm){ const a=MAC.data.apps.find(x=>x.label===rm.dataset.macRm); if(!confirm('Stop updating '+a.name+' on Macs? The script is removed from Intune; Macs keep the app.')) return;
+    try{ const r=await api('/macapps/'+encodeURIComponent(a.label),'DELETE'); toast(r.message); loadMac(); }catch(err){ toast(err.message); } return; }
+  if(!d) return; const a=MAC.data.apps.find(x=>x.label===d.dataset.mac), x=MAC.data.deployed.find(y=>y.label===a.label);
+  $('#macTitle').textContent=(x?'Change ':'Deploy ')+a.name; $('#macWhat').textContent='Installs '+a.name+' on Macs that don’t have it and keeps it up to date. Signed by Apple Team ID '+a.team+'.'; $('#macErr').textContent='';
+  $('#macGroups').value=x?x.groups.map(g=>g.name).join('\n'):''; $('#macFreq').innerHTML=Object.entries(MAC.data.frequencies).map(([k,v])=>'<option value="'+k+'"'+((x?x.frequency:'P1D')===k?' selected':'')+'>'+esc(v)+'</option>').join('');
+  $('#macOpen').innerHTML=Object.entries(MAC.data.whenOpen).map(([k,v])=>'<option value="'+k+'"'+((x?x.whenOpen:'prompt_user')===k?' selected':'')+'>'+esc(v)+'</option>').join('');
+  $('#macGo').dataset.label=a.label; $('#macDlg').showModal(); });
+$('#macGo').addEventListener('click', async e=>{ const b=e.currentTarget, groups=$('#macGroups').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+  if(!groups.length){ $('#macErr').textContent='Add at least one group.'; return; } b.disabled=true;
+  try{ await api('/macapps','POST',{label:b.dataset.label, groups, frequency:$('#macFreq').value, whenOpen:$('#macOpen').value}); $('#macDlg').close(); toast('Deployed. Macs pick it up at their next Intune check-in.'); loadMac(); }
+  catch(err){ $('#macErr').textContent=err.message; } finally{ b.disabled=false; } });
+function renderDeployments(){ renderJobs(); loadAutoUpdate(); loadAlerts(); loadRemovals(); loadTickets(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
 $('#depList').addEventListener('click', async e=>{ const b=e.target.closest('[data-rm]'); if(!b) return;
   const d=S.deployments.find(x=>x.id===b.dataset.rm); if(!d) return;
   const dropLocal=msg=>{ S.deployments=S.deployments.filter(x=>x.id!==d.id); save(); renderDeployments(); toast(msg); };
@@ -5193,7 +5368,7 @@ const VU={data:null,open:new Set()};
 const VU_SEV={CRITICAL:['vu-c','Critical'],HIGH:['vu-h','High'],MEDIUM:['vu-m','Medium'],LOW:['vu-l','Low'],UNKNOWN:['vu-l','Unscored'],NONE:['vu-l','None']};
 async function loadVulns(){ const note=$('#vuNote'); note.innerHTML='';
   if(!liveMode()){ note.innerHTML='<div class="note">Connect your organization to see which installed app versions have known security flaws.</div>'; $('#vuBody').hidden=true; return; }
-  $('#vuBody').hidden=false; $('#vuTable').innerHTML='<tbody>'+emptyRow(1,'Checking…')+'</tbody>';
+  $('#vuBody').hidden=false; $('#vuTable').innerHTML='<tbody>'+emptyRow(1,'Checking…')+'</tbody>'; loadSla(); loadEol();
   try{ VU.data=await api('/reports/vulnerabilities'); drawVulns(); }catch(e){ note.innerHTML='<div class="note">'+esc(e.message)+'</div>'; } }
 function vuRows(){ const d=VU.data||{exposures:[]}, q=$('#vuSearch').value.trim().toLowerCase(), f=$('#vuFilter').value;
   return d.exposures.filter(e=>(!q||(e.app+' '+e.version+' '+e.top.map(c=>c.id).join(' ')).toLowerCase().includes(q))&&(f==='all'||(f==='kev'&&e.knownExploited)||(f==='critical'&&e.maxSeverity==='CRITICAL')||(f==='high'&&['CRITICAL','HIGH'].includes(e.maxSeverity)))); }

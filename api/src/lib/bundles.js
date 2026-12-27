@@ -19,6 +19,11 @@ export const BUNDLES = {
     roles: ['Device.Read.All', 'GroupMember.ReadWrite.All', 'DeviceManagementManagedDevices.Read.All', 'Group.Read.All'],
     optionalRoles: ['Group.Create']
   },
+  macapps: {
+    label: 'Mac apps', env: 'CLIENT_ID_MACAPPS', optional: true,
+    uses: 'Create, assign and remove the macOS shell scripts that install and update Mac apps, and read how they ran on each Mac.',
+    roles: ['DeviceManagementScripts.ReadWrite.All', 'DeviceManagementManagedDevices.Read.All', 'Group.Read.All']
+  },
   configbackup: {
     label: 'Configuration backup', env: 'CLIENT_ID_CONFIGBACKUP', optional: true,
     uses: 'Read your Intune policies, apps, scripts and compliance settings every night, read the Intune audit log to see who changed them, put them back when you restore, and email change alerts to the members of the groups you choose.',
@@ -60,7 +65,7 @@ export function bundleStatus(id, granted, t, env = process.env) {
   const missing = missingRoles(b.roles, granted);
   return {
     id, label: b.label, uses: b.uses, optional: b.optional,
-    needed: id === 'core' ? true : id === 'appcontrol' ? wantsAppControl(t) : id === 'configbackup' ? wantsConfigBackup(t) : false,
+    needed: id === 'core' ? true : id === 'appcontrol' ? wantsAppControl(t) : id === 'configbackup' ? wantsConfigBackup(t) : id === 'macapps' ? t?.macApps === true || t?.macApps === 'true' : false,
     consented: missing.length === 0, missing, permissions: b.roles, optionalPermissions: b.optionalRoles || [],
     optionalMissing: missingRoles(b.optionalRoles || [], granted),
     clientId: clientIdFor(id, env), ownApp: hasOwnApp(id, env)

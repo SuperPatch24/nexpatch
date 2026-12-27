@@ -47,7 +47,7 @@ export function appStates(jobs = []) {
   const by = new Map();
   for (const j of jobs) {
     if (!j.appName || j.removedAt) continue;
-    if ((j.operationType || 'deployment') !== 'deployment' || j.source === 'msstore') continue;
+    if ((j.operationType || 'deployment') !== 'deployment' || j.source === 'msstore' || j.source === 'removal') continue;
     const s = by.get(j.appName) || { name: j.appName, last: null, busy: false, auto: [] };
     if (busy(j)) s.busy = true;
     if (j.status === 'succeeded' && (!s.last || at(j) > at(s.last))) s.last = j;

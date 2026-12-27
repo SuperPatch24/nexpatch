@@ -3,6 +3,8 @@
 import { getRow, putRow, listMemberRows } from './store.js';
 import { sendEmail, emailIsConfigured, escapeHtml } from './email.js';
 import { ALERT_DEFAULTS, cleanAlerts, chatBody, EVENTS } from './rollouts.js';
+import { cleanTickets, serviceNowRequest, jiraRequest, ticketRef, TICKET_EVENTS } from './tickets.js';
+import { getTenant } from './store.js';
 
 export const SITE = () => String(process.env.PUBLIC_APP_URL || process.env.WEBSITE_URL || 'https://nexpatchonline.com').replace(/\/$/, '');
 export async function alertSettings(tid) {
@@ -14,6 +16,27 @@ export async function adminEmails(tid, settings) {
   const out = new Set(String(settings.extraEmails || '').split(',').filter(Boolean));
   if (settings.emailAdmins) for (const m of await listMemberRows(tid).catch(() => [])) if (m.kind === 'member' && ['owner', 'admin'].includes(m.role) && m.email) out.add(String(m.email).toLowerCase());
   return [...out].slice(0, 50);
+}
+
+export async function ticketSettings(tid) {
+  const row = await getRow('AutoUpdate', tid, 'tickets').catch(() => null);
+  if (!row?.ticketsJson) return cleanTickets({}).settings;
+  try { const raw = JSON.parse(row.ticketsJson); return cleanTickets(raw, raw).settings; } catch { return cleanTickets({}).settings; }
+}
+// Opens a ticket in every connected system. Returns [{ system, ok, ref, error }].
+export async function openTickets(tid, msg, { settings = null, org = '' } = {}) {
+  const s = settings || await ticketSettings(tid), out = [];
+  const name = org || (await getTenant(tid).catch(() => null))?.label || 'NexpatchOnline organization';
+  for (const [kind, req] of [['servicenow', s.servicenow?.enabled && serviceNowRequest(s.servicenow, msg, name)], ['jira', s.jira?.enabled && jiraRequest(s.jira, msg, name)]]) {
+    if (!req) continue;
+    try {
+      const res = await fetch(req.url, { ...req.init, signal: AbortSignal.timeout(15000) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`${kind === 'jira' ? 'Jira' : 'ServiceNow'} answered ${res.status}${body?.errorMessages?.[0] ? ': ' + body.errorMessages[0] : body?.error?.message ? ': ' + body.error.message : ''}`);
+      out.push({ system: kind, ok: true, ref: ticketRef(kind, body) });
+    } catch (e) { out.push({ system: kind, ok: false, error: String(e.message).slice(0, 200) }); }
+  }
+  return out;
 }
 
 export async function postWebhook(w, msg) {
@@ -45,6 +68,12 @@ export async function notifyOrg(tid, event, msg, { once = '', email = true, logg
         if (r?.sent !== false) sent += to.length;
       }
     }
-    return { sent };
+    let tickets = [];
+    if (TICKET_EVENTS[event]) {
+      const ts = await ticketSettings(tid);
+      if (ts.events[event] && (ts.servicenow.enabled || ts.jira.enabled)) tickets = await openTickets(tid, full, { settings: ts });
+      for (const t of tickets) if (!t.ok) logger.warn?.(`Ticket in ${t.system} for ${tid} failed: ${t.error}`);
+    }
+    return { sent, tickets };
   } catch (e) { logger.warn?.(`Alert ${event} for ${tid} failed: ${e.message}`); return { sent: 0, error: e.message }; }
 }

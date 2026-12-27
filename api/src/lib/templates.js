@@ -214,3 +214,47 @@ try {
 Write-Output ('NEXPATCH-RESULT action=uninstall exit={0} at={1}' -f $exit, (Get-Date).ToUniversalTime().ToString('o'))
 Stop-Transcript | Out-Null
 exit $exit`;
+
+// Remove unwanted software: uninstalls every app whose name in Installed apps matches __PATTERN__ (a -like pattern).
+// Windows Installer apps use msiexec /x; others use the vendor's quiet uninstall command, or the usual silent switch
+// for Inno Setup (/VERYSILENT) and NSIS (/S) uninstallers, or the switches the admin typed (__SWITCHES__).
+export const REMOVE_APP = String.raw`$Pattern = '__PATTERN__'
+$Switches = '__SWITCHES__'
+$LogDir = Join-Path $env:ProgramData 'NexpatchOnline\Logs'
+New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
+Start-Transcript -Path (Join-Path $LogDir ('Remove-' + ($Pattern -replace '[^A-Za-z0-9._-]', '_') + '.log')) -Append | Out-Null
+$exit = 0
+try {
+    $Keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    $Apps = @(Get-ItemProperty -Path $Keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $Pattern -and -not $_.SystemComponent })
+    if (-not $Apps) { Write-Output "Nothing matching '$Pattern' is installed." }
+    foreach ($App in $Apps) {
+        if ($App.UninstallString -match 'MsiExec(\.exe)?\s+/[IX]\s*(\{[0-9A-Fa-f-]{36}\})') {
+            Write-Output "Removing $($App.DisplayName) $($App.DisplayVersion) with Windows Installer"
+            $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/x', $Matches[2], '/qn', '/norestart') -Wait -PassThru
+        } else {
+            $cmd = if ($App.QuietUninstallString) { $App.QuietUninstallString } else { $App.UninstallString }
+            if (-not $cmd) { Write-Output "$($App.DisplayName) has no uninstall command."; $exit = 1; continue }
+            if ($cmd -match '^\s*"([^"]+)"\s*(.*)$') { $exe = $Matches[1]; $rest = $Matches[2] } elseif ($cmd -match '^\s*(\S+\.exe)\s*(.*)$') { $exe = $Matches[1]; $rest = $Matches[2] } else { $exe = $cmd; $rest = '' }
+            $extra = $Switches
+            if (-not $App.QuietUninstallString -and -not $extra) {
+                if ((Split-Path $exe -Leaf) -match '^unins\d+\.exe$') { $extra = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' }
+                elseif ((Split-Path $exe -Leaf) -match '^(uninst|uninstall|Uninstall)[^\\]*\.exe$') { $extra = '/S' }
+            }
+            if (-not $App.QuietUninstallString -and -not $extra) { Write-Output "$($App.DisplayName) needs silent uninstall switches. Add them in NexpatchOnline and try again."; $exit = 1; continue }
+            $argList = if ($App.QuietUninstallString) { $rest } else { ($rest + ' ' + $extra).Trim() }
+            Write-Output "Removing $($App.DisplayName) $($App.DisplayVersion): $exe $argList"
+            if ($argList) { $p = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru } else { $p = Start-Process -FilePath $exe -Wait -PassThru }
+        }
+        Write-Output "Exit code $($p.ExitCode)"
+        if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010 -and $p.ExitCode -ne 1641) { $exit = $p.ExitCode }
+    }
+} catch { Write-Output "Error: $_"; $exit = 1 }
+Write-Output ('NEXPATCH-RESULT action=remove exit={0} at={1}' -f $exit, (Get-Date).ToUniversalTime().ToString('o'))
+Stop-Transcript | Out-Null
+exit $exit`;
+
+// Detection for a removal: "installed" means the app is gone.
+export const DETECT_ABSENT = String.raw`$Keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+if (-not (Get-ItemProperty -Path $Keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '__PATTERN__' -and -not $_.SystemComponent })) { Write-Output 'Removed' }
+exit 0`;

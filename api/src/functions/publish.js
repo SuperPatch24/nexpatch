@@ -3,7 +3,7 @@ import { jobDisplayName } from '../lib/naming.js';
 import { freeOverLimit, TIERS } from '../lib/plans.js';
 import { withUser, HttpError, readJson } from '../lib/http.js';
 import { getTenant, getRow, saveJob, getJob, listJobs, audit } from '../lib/store.js';
-import { publishApp, publishStoreApp } from '../lib/publisher.js';
+import { publishApp, publishStoreApp, publishRemoval } from '../lib/publisher.js';
 import { randomUUID } from 'node:crypto';
 import { planStatus } from '../lib/plan.js';
 import { featureOn, featureMessage } from '../lib/tenantsettings.js';
@@ -137,7 +137,9 @@ app.storageQueue('publishWorker', {
         options.gated = au.rollout.gate;
         if (options.gated) await log('Safe rollout: the first ring gets it now; each next ring is added only if the earlier rings install it well');
       }
-      const result = a.source === 'msstore' ? await publishStoreApp(tenantId, a, options, text => { log(text); }) : await publishApp(tenantId, a, options, text => { log(text); });
+      const result = a.source === 'msstore' ? await publishStoreApp(tenantId, a, options, text => { log(text); })
+        : a.source === 'removal' ? await publishRemoval(tenantId, a.removal || {}, options, text => { log(text); })
+        : await publishApp(tenantId, a, options, text => { log(text); });
       if (options.gated && result.rings && result.rings.length > 1) await saveRollout(tenantId, jobId, { appName: a.name, appId: result.appId, version: result.version, rings: result.rings, options, auto: job.autoUpdate === true || job.autoUpdate === 'true' });
       await log('Done');
       await saveJob(tenantId, jobId, { status: 'succeeded', appId: result.appId, version: result.version, finishedAt: new Date().toISOString() });

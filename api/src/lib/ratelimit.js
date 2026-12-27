@@ -23,7 +23,8 @@ export const LIMITS = {
   cbRestore: { max: 40, windowSec: 3600, what: 'restores' },
   contact: { max: 5, windowSec: 3600, what: 'enquiries from this network' },
   contactAll: { max: 300, windowSec: 86400, what: 'enquiries today' },
-  enrollIp: { max: 600, windowSec: 3600, what: 'device enrolments from this network' }
+  enrollIp: { max: 600, windowSec: 3600, what: 'device enrolments from this network' },
+  alertTest: { max: 5, windowSec: 3600, what: 'test alerts' }
 };
 
 export const windowStart = (now, windowSec) => Math.floor(now / 1000 / windowSec) * windowSec;

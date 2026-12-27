@@ -11,6 +11,7 @@ if ($env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {
     }
 }
 $Id = '__ID__'
+$PinVersion = '__PINVERSION__'   # set only for a rollback: install exactly this version
 $AppName = '__NAME__'
 $Procs = @(__PROCS__)
 $ConflictMode = '__CONFLICT__'
@@ -142,7 +143,8 @@ try {
         if ($exit -eq -1978335212) { $exit = 0 }   # not installed
     } else {
         Invoke-Embedded $PreScript 'pre-install'
-        Invoke-Winget (@('__ACTION__') + $common + '--accept-package-agreements')
+        $pin = @(); if ($PinVersion) { $pin = @('--version', $PinVersion, '--force') }
+        Invoke-Winget (@('__ACTION__') + $common + $pin + '--accept-package-agreements')
         $exit = $script:WingetExit
         Write-Output "winget finished with exit code $exit"
         if ($exit -eq -1978335189 -or $exit -eq -1978335135) { $exit = 0 }   # no newer version / already installed
@@ -164,6 +166,16 @@ $App = Get-ItemProperty -Path $Keys -ErrorAction SilentlyContinue | Where-Object
 if ($App) {
     $a = ($App.DisplayVersion -replace '[^\d\.]', '').Trim('.'); $b = ($Min -replace '[^\d\.]', '').Trim('.')
     try { if ([version]$a -ge [version]$b) { Write-Output 'Detected' } } catch { if ($App.DisplayVersion -eq $Min) { Write-Output 'Detected' } }
+}
+exit 0`;
+
+// Rollback detection: an installed version from __VER__ up to, but not including, __MAX__ (the version rolled back from).
+export const DETECT_RANGE = String.raw`$Keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+$Min = '__VER__'; $Max = '__MAX__'
+$App = Get-ItemProperty -Path $Keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '__NAME__*' } | Select-Object -First 1
+if ($App) {
+    $a = ($App.DisplayVersion -replace '[^\d\.]', '').Trim('.'); $b = ($Min -replace '[^\d\.]', '').Trim('.'); $c = ($Max -replace '[^\d\.]', '').Trim('.')
+    try { if ([version]$a -ge [version]$b -and [version]$a -lt [version]$c) { Write-Output 'Detected' } } catch { if ($App.DisplayVersion -eq $Min) { Write-Output 'Detected' } }
 }
 exit 0`;
 

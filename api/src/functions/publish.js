@@ -14,6 +14,9 @@ import { download } from '../lib/blobs.js';
 import { PKG_CONTAINER, cleanPackageSettings } from '../lib/pkgcatalog.js';
 import { UNINSTALL_BY_NAME } from '../lib/templates.js';
 import { publishingReport } from '../lib/pubreport.js';
+import { readSettings } from '../lib/autoupdate.js';
+import { saveRollout } from './rollouts.js';
+import { notifyOrg } from '../lib/notify.js';
 
 // A packaged catalog app: the catalog entry, its package and the confirmed settings. Read again when the job runs,
 // so a company always gets what is in the catalog now, never what its browser sent.
@@ -128,7 +131,14 @@ app.storageQueue('publishWorker', {
           return out;
         };
       }
+      // Safe rollout: with several rings, only the first gets it now; the rollout timer adds the rest when it goes well.
+      if (a.source !== 'msstore' && options.method === 'rings' && !options.rollback && (options.rings || []).filter(r => r.group).length > 1) {
+        const au = readSettings(await getRow('AutoUpdate', tenantId, 'settings').catch(() => null));
+        options.gated = au.rollout.gate;
+        if (options.gated) await log('Safe rollout: the first ring gets it now; each next ring is added only if the earlier rings install it well');
+      }
       const result = a.source === 'msstore' ? await publishStoreApp(tenantId, a, options, text => { log(text); }) : await publishApp(tenantId, a, options, text => { log(text); });
+      if (options.gated && result.rings && result.rings.length > 1) await saveRollout(tenantId, jobId, { appName: a.name, appId: result.appId, version: result.version, rings: result.rings, options, auto: job.autoUpdate === true || job.autoUpdate === 'true' });
       await log('Done');
       await saveJob(tenantId, jobId, { status: 'succeeded', appId: result.appId, version: result.version, finishedAt: new Date().toISOString() });
       await audit(tenantId, job.createdBy, 'published', `${a.name} ${result.version}`);
@@ -136,6 +146,8 @@ app.storageQueue('publishWorker', {
       await log(`Failed: ${err.message}`);
       await saveJob(tenantId, jobId, { status: 'failed', error: String(err.message).slice(0, 500), finishedAt: new Date().toISOString() });
       await audit(tenantId, job.createdBy, 'publish failed', `${job.appName}: ${err.message}`.slice(0, 300));
+      await notifyOrg(tenantId, 'publishFailed', { title: `Publish failed: ${job.appName}`, text: String(err.message).slice(0, 400),
+        facts: [['App', job.appName], ['Started by', job.createdBy || ''], ...(job.autoTarget ? [['Version', job.autoTarget]] : [])] }, { logger: context });
     }
   }
 });

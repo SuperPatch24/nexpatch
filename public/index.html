@@ -126,6 +126,10 @@ h3{font-size:1rem;margin:0 0 6px}
 .tfilter select{width:auto;max-width:220px;padding:6px 8px;font-size:13px}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;align-items:start;margin-bottom:8px}
 .au-grid .field{margin:0}
+.au-approvals{border:1px solid var(--line);border-left:4px solid #d49a17;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.au-approvals .row{justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.au-approvals .row:first-of-type{border-top:0}
+.ring-steps{display:flex;gap:4px;flex-wrap:wrap}.ring-steps span{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}.ring-steps .on{background:var(--ok-bg,#e7f6ee);border-color:#2e9e6b}
+.day-btn{min-width:38px}.day-btn[aria-pressed=true]{background:var(--accent,#3346E0);color:#fff;border-color:transparent}
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
 
@@ -1461,9 +1465,11 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <div class="panel-head"><div><h2>Automatic updates</h2><p class="small" style="margin:0">When a new version of an app you published comes out, NexpatchOnline publishes it for you with the same groups or rings you used last time and replaces the old version. Checked every 3 hours.</p></div>
           <div class="row"><button class="btn small" type="button" id="auPreview">Preview next run</button><button class="btn small primary" type="button" id="auRunNow">Run now</button></div></div>
         <p class="small" id="auBlocked" hidden style="color:var(--red)"></p>
+        <div id="auApprovals" hidden class="au-approvals"></div>
         <div class="au-grid">
           <label class="check"><input type="checkbox" id="auEnabled"><span><b>Publish new versions automatically</b><small>Required installs get a new deadline; rings start again from Pilot.</small></span></label>
           <label class="check"><input type="checkbox" id="auDefaultOn"><span><b>Include apps you publish later</b><small>Turn an app off in the list below or with its Auto-publish switch in the catalog.</small></span></label>
+          <label class="check"><input type="checkbox" id="auApproval"><span><b>Ask an admin to approve each update</b><small>New versions wait here until someone approves or skips them.</small></span></label>
           <label class="field"><span>Deadline for required installs (not rings)</span><select id="auDeadline"><option value="24">1 day</option><option value="48">2 days</option><option value="72">3 days</option><option value="168">7 days</option><option value="336">14 days</option></select></label>
         </div>
         <div class="au-grid">
@@ -1471,9 +1477,38 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
           <label class="field"><span>Keep the newest</span><select id="auKeep"><option value="1">1 version</option><option value="2">2 versions</option><option value="3">3 versions</option><option value="5">5 versions</option></select></label>
           <label class="field"><span>Remove a version once its replacement is</span><select id="auGrace"><option value="0">published</option><option value="7">7 days old</option><option value="14">14 days old</option><option value="30">30 days old</option><option value="60">60 days old</option></select></label>
         </div>
+        <div class="au-grid au-window">
+          <label class="check"><input type="checkbox" id="auWin"><span><b>Only install in a maintenance window</b><small>Device local time. Automatic updates and next rings start when the window opens.</small></span></label>
+          <div class="field"><span>Days</span><div class="row" id="auWinDays" role="group" aria-label="Maintenance window days" style="gap:4px;flex-wrap:wrap"></div></div>
+          <div class="row" style="gap:8px"><label class="field" style="flex:1"><span>From</span><input type="time" id="auWinStart"></label><label class="field" style="flex:1"><span>Until</span><input type="time" id="auWinEnd"></label></div>
+        </div>
         <div class="row" style="margin:6px 0 14px"><button class="btn small primary" type="button" id="auSave">Save</button><span class="small" id="auMsg" role="status"></span></div>
-        <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Auto-update</th><th>Published</th><th>Newest</th><th>Status</th><th>Deploys to</th></tr></thead><tbody id="auBody"></tbody></table></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Auto-update</th><th>Published</th><th>Newest</th><th>Status</th><th>Deploys to</th><th></th></tr></thead><tbody id="auBody"></tbody></table></div>
         <details style="margin-top:12px"><summary class="small">Recent runs</summary><div id="auRuns" class="small"></div></details>
+      </div>
+      <div class="panel" id="roPanel" hidden style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>Safe rollouts</h2><p class="small" style="margin:0">When an app goes out to rings, only the first ring gets it at first. Each next ring is added at its start time only if the earlier rings installed it well, using Intune’s install results. Otherwise the rollout pauses and you get an alert.</p></div></div>
+        <div class="au-grid">
+          <label class="check"><input type="checkbox" id="roGate"><span><b>Use safe rollouts for ring deployments</b><small>Turn off to give every ring its dates straight away, as before.</small></span></label>
+          <label class="field"><span>Pause when more installs fail than</span><select id="roMax"><option value="0">0% (any failure)</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option></select></label>
+          <label class="field"><span>Successful installs needed to move on</span><select id="roMin"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="25">25</option></select></label>
+          <label class="field"><span>With no failures, move on anyway after</span><select id="roWait"><option value="24">1 day</option><option value="48">2 days</option><option value="72">3 days</option><option value="168">7 days</option><option value="336">Never (wait for results)</option></select></label>
+        </div>
+        <div class="row" style="margin:6px 0 14px"><button class="btn small primary" type="button" id="roSave">Save</button><span class="small" id="roMsg" role="status"></span></div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Rings</th><th>Status</th><th>Last check</th><th></th></tr></thead><tbody id="roBody"></tbody></table></div>
+      </div>
+      <div class="panel" id="alPanel" hidden style="margin-bottom:20px">
+        <div class="panel-head"><div><h2>Alerts and weekly report</h2><p class="small" style="margin:0">Get told in Microsoft Teams, Slack or by email when something needs you, and get a short summary every Monday.</p></div><button class="btn small" type="button" id="alTest">Send a test alert</button></div>
+        <div class="au-grid">
+          <div><b class="small">Teams or Slack channels</b><div id="alHooks" class="small" style="margin:6px 0"></div>
+            <div class="row" style="gap:6px"><input type="url" id="alUrl" placeholder="Teams workflow or Slack webhook address" aria-label="Webhook address" style="flex:1;min-width:220px"><input type="text" id="alName" placeholder="Name, e.g. IT alerts" aria-label="Channel name" style="width:150px"><button class="btn small" type="button" id="alAdd">Add</button></div>
+            <p class="small" style="margin:6px 0 0">In Teams: channel → Workflows → “Post to a channel when a webhook request is received”, then copy the address. In Slack: create an incoming webhook.</p></div>
+          <div><b class="small">Send alerts when</b><div id="alEvents" class="small" style="display:grid;gap:4px;margin-top:6px"></div></div>
+          <div><label class="check"><input type="checkbox" id="alEmail"><span><b>Also email owners and admins</b><small id="alEmailNote">People with the Owner or Admin role.</small></span></label>
+            <label class="field"><span>Also email (optional)</span><input type="text" id="alExtra" placeholder="it-team@contoso.com"></label>
+            <label class="check"><input type="checkbox" id="alWeekly"><span><b>Weekly report every Monday</b><small>Updates published, failures, install success and vulnerable apps.</small></span></label></div>
+        </div>
+        <div class="row" style="margin:6px 0 0"><button class="btn small primary" type="button" id="alSave">Save</button><span class="small" id="alMsg" role="status"></span></div>
       </div>
       <div class="panel" id="jobsPanel" hidden style="margin-bottom:20px">
         <div class="panel-head"><div><h2>Publishing activity</h2><p class="small" style="margin:0">Apps published to Intune from NexpatchOnline, newest first.</p></div><button class="btn small" type="button" id="jobsRefresh">Refresh</button></div>
@@ -3554,7 +3589,7 @@ function tableFilter(table, opts={}){
   let t; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(build,30); }).observe(table,{childList:true,subtree:true});
   build();
 }
-const TF_TABLES={jobsBody:{placeholder:'Filter by app, status or who started it'},auBody:{placeholder:'Filter apps',skip:['Auto-update','Published','Newest']},
+const TF_TABLES={roBody:{placeholder:'Filter rollouts',skip:['Rings','Last check']},jobsBody:{placeholder:'Filter by app, status or who started it'},auBody:{placeholder:'Filter apps',skip:['Auto-update','Published','Newest']},
   pubRepApps:{},pubRepErrors:{},pubRepFails:{},repCompliance:{},repBehind:{},repExposure:{},repResults:{},repDeployments:{},m365Versions:{},m365Devices:{},iosApps:{},
   devTable:{placeholder:'Filter devices or apps'},ptDevices:{placeholder:'Filter devices'},ptCycles:{},vuNot:{}};
 function initTableFilters(){ for(const [id,o] of Object.entries(TF_TABLES)){ const el=document.getElementById(id); const table=el&&(el.tagName==='TABLE'?el:el.closest('table')); if(table) tableFilter(table,o); } }
@@ -3837,7 +3872,7 @@ var AU=AU||{data:null,loading:null,at:0};
 function autoOn(a){ if(!a || a.source==='msstore') return false; if(liveMode() && typeof AU!=='undefined' && AU && AU.data){ const ap=AU.data.settings.apps; return Object.prototype.hasOwnProperty.call(ap,a.name)?!!ap[a.name]:!!AU.data.settings.defaultOn; } return !!S.auto[a.id]; }
 async function loadAutoUpdate(force){
   if(!window.AU) window.AU={data:null,loading:null,at:0};
-  if(!liveMode()){ const p=$('#auPanel'); if(p) p.hidden=true; return; }
+  if(!liveMode()){ ['#auPanel','#roPanel'].forEach(x=>{ const p=$(x); if(p) p.hidden=true; }); return; }
   if(AU.loading) return AU.loading;
   if(!force && AU.data && Date.now()-AU.at<60e3){ auDraw(); return; }
   AU.loading=(async()=>{ try{ AU.data=await api('/autoupdate'); AU.at=Date.now();
@@ -3849,6 +3884,7 @@ async function loadAutoUpdate(force){
   return AU.loading;
 }
 const AU_STATUS=a=>{ if(!a.on) return ['Off','p-neutral'];
+  const hold=AU.data&&AU.data.settings.holds&&AU.data.settings.holds[a.name]; if(hold && a.latest && (a.latest===hold.skip || verCmp(a.latest,hold.skip)<=0)) return ['Held after rollback','p-neutral'];
   if(a.busy) return ['Publishing now','p-upd'];
   if(a.lastAuto && a.lastAuto.status==='failed' && a.latest && a.lastAuto.to===a.latest) return ['Update failed','p-vuln'];
   if(!a.latest) return ['Newest version unknown','p-neutral'];
@@ -3859,7 +3895,10 @@ function auDraw(){
   const st=d.settings, admin=canCloudPublish();
   $('#auEnabled').checked=st.enabled; $('#auDefaultOn').checked=st.defaultOn; $('#auDeadline').value=String(st.deadlineHours);
   $('#auCleanup').checked=st.cleanup.enabled; $('#auKeep').value=String(st.cleanup.keep); $('#auGrace').value=String(st.cleanup.graceDays);
-  ['#auEnabled','#auDefaultOn','#auDeadline','#auCleanup','#auKeep','#auGrace','#auSave','#auRunNow','#auPreview'].forEach(x=>{ $(x).disabled=!admin; });
+  $('#auApproval').checked=!!st.approval; $('#auWin').checked=!!st.window.enabled; $('#auWinStart').value=st.window.start; $('#auWinEnd').value=st.window.end;
+  $('#auWinDays').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>'<button type="button" class="btn small day-btn" data-day="'+i+'" aria-pressed="'+st.window.days.includes(i)+'"'+(admin?'':' disabled')+'>'+d+'</button>').join('');
+  ['#auEnabled','#auDefaultOn','#auDeadline','#auCleanup','#auKeep','#auGrace','#auSave','#auRunNow','#auPreview','#auApproval','#auWin','#auWinStart','#auWinEnd'].forEach(x=>{ $(x).disabled=!admin; });
+  auDrawApprovals(); roDraw();
   $('#auBlocked').hidden=!d.blocked; $('#auBlocked').textContent=d.blocked||'';
   if(!$('#auMsg').dataset.busy) $('#auMsg').textContent=d.lastRunAt?'Last run '+new Date(d.lastRunAt).toLocaleString()+': '+d.lastRunSummary:(st.enabled||st.cleanup.enabled?'Waiting for the first run.':'Off.');
   $('#auBody').innerHTML=d.apps.length?d.apps.map(a=>{ const L=AU_STATUS(a);
@@ -3867,8 +3906,9 @@ function auDraw(){
     return '<tr><td><b>'+esc(a.name)+'</b>'+(a.source==='package'?'<span class="sub">Packaged by NexpatchOnline</span>':'')+'</td>'+
       '<td><label class="switch"><input type="checkbox" data-au-app="'+esc(a.name)+'" '+(a.on?'checked':'')+(admin?'':' disabled')+' aria-label="Automatic updates for '+esc(a.name)+'"><span></span></label></td>'+
       '<td>'+esc(a.version||'–')+'<span class="sub">'+(a.publishedAt?esc(new Date(a.publishedAt).toLocaleDateString()):'')+'</span></td><td>'+esc(a.latest||'–')+'</td>'+
-      '<td><span class="pill '+L[1]+'">'+L[0]+'</span>'+err+'</td><td class="small">'+esc(a.target||'–')+'</td></tr>'; }).join('')
-    :'<tr><td colspan="6" class="empty">Publish an app to Intune once and it shows up here. From then on, new versions follow automatically.</td></tr>';
+      '<td><span class="pill '+L[1]+'">'+L[0]+'</span>'+err+(st.holds&&st.holds[a.name]?'<span class="sub">Skipping '+esc(st.holds[a.name].skip)+' after a rollback</span>':'')+'</td><td class="small">'+esc(a.target||'–')+'</td>'+
+      '<td><div class="row" style="flex-wrap:nowrap;gap:4px">'+(admin&&a.version?'<button class="btn small ghost" type="button" data-au-rollback="'+esc(a.name)+'" title="Stop '+esc(a.version)+' and go back">Roll back</button>':'')+(admin&&st.holds&&st.holds[a.name]?'<button class="btn small ghost" type="button" data-au-release="'+esc(a.name)+'">Stop skipping</button>':'')+'</div></td></tr>'; }).join('')
+    :'<tr><td colspan="7" class="empty">Publish an app to Intune once and it shows up here. From then on, new versions follow automatically.</td></tr>';
   $('#auRuns').innerHTML=(d.runs||[]).length?d.runs.map(r=>'<div style="margin:8px 0"><b>'+esc(new Date(r.startedAt).toLocaleString())+'</b> · '+esc(r.by==='timer'?'scheduled':r.by)+'<br>'+
       (r.error?esc(r.error):[r.published.map(x=>'Published '+esc(x.name)+' '+esc(x.from||'?')+' → '+esc(x.to)).join('<br>'), r.cleaned.map(x=>'Removed '+esc(x.name)+' '+esc(x.version)+' (replaced by '+esc(x.replacedBy)+')').join('<br>'),
         (r.skipped||[]).map(x=>esc(x.name)+': '+esc(x.text||x.reason)).join('<br>'), (r.cleanupErrors||[]).map(esc).join('<br>')].filter(Boolean).join('<br>')||'Nothing to do.')+'</div>').join('')
@@ -3876,7 +3916,9 @@ function auDraw(){
 }
 function auForm(){ const st=JSON.parse(JSON.stringify(AU.data.settings));
   st.enabled=$('#auEnabled').checked; st.defaultOn=$('#auDefaultOn').checked; st.deadlineHours=+$('#auDeadline').value;
-  st.cleanup={enabled:$('#auCleanup').checked, keep:+$('#auKeep').value, graceDays:+$('#auGrace').value}; return st; }
+  st.cleanup={enabled:$('#auCleanup').checked, keep:+$('#auKeep').value, graceDays:+$('#auGrace').value};
+  st.approval=$('#auApproval').checked; st.window={enabled:$('#auWin').checked, days:$$('#auWinDays [data-day]').filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.day), start:$('#auWinStart').value||'22:00', end:$('#auWinEnd').value||'05:00'};
+  return st; }
 async function auSave(st){ const r=await api('/autoupdate','PUT',st); AU.data.settings=r.settings; return r.settings; }
 async function auSetApp(name,on){ if(!AU.data) await loadAutoUpdate(true); if(!AU.data) throw new Error('Automatic updates couldn’t be loaded. Try again.');
   const st=JSON.parse(JSON.stringify(AU.data.settings)); st.apps[name]=on; await auSave(st); const a=AU.data.apps.find(x=>x.name===name); if(a) a.on=on; auDraw(); }
@@ -3886,7 +3928,7 @@ $('#auSave').addEventListener('click', async e=>{ const b=e.currentTarget; b.dis
   catch(err){ m.textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
 async function auRun(dry){ const m=$('#auMsg'); m.dataset.busy='1'; m.textContent=dry?'Checking…':'Running…';
   try{ const r=await api('/autoupdate/run','POST',{dryRun:dry});
-    const lines=[...r.published.map(x=>(dry?'Would publish ':'Publishing ')+x.name+' '+(x.from||'?')+' → '+x.to), ...r.cleaned.map(x=>(dry?'Would remove ':'Removed ')+x.name+' '+x.version), ...(r.skipped||[]).map(x=>x.name+': '+(x.text||x.reason)), ...(r.cleanupErrors||[])];
+    const lines=[...r.published.map(x=>(dry?'Would publish ':'Publishing ')+x.name+' '+(x.from||'?')+' → '+x.to), ...(r.approvals||[]).map(x=>(dry?'Would ask approval for ':'Waiting for approval: ')+x.name+' '+x.to), ...r.cleaned.map(x=>(dry?'Would remove ':'Removed ')+x.name+' '+x.version), ...(r.skipped||[]).map(x=>x.name+': '+(x.text||x.reason)), ...(r.cleanupErrors||[])];
     m.textContent=r.summary+(lines.length?' '+lines.slice(0,6).join('; ')+(lines.length>6?'; …':''):'');
     if(!dry){ setTimeout(()=>{ loadAutoUpdate(true); renderJobs(true); },1500); } }
   catch(err){ m.textContent=err.message; } finally{ delete m.dataset.busy; } }
@@ -3895,7 +3937,71 @@ $('#auRunNow').addEventListener('click',()=>{ if(confirm('Check for new versions
 $('#auBody').addEventListener('change', async e=>{ const n=e.target.dataset.auApp; if(n===undefined) return; const on=e.target.checked;
   try{ await auSetApp(n,on); const a=S.apps.find(x=>x.name===n); if(a){ S.auto[a.id]=on; save(); } toast((on?'Automatic updates on for ':'Automatic updates off for ')+n); }
   catch(err){ e.target.checked=!on; toast(err.message); } });
-function renderDeployments(){ renderJobs(); loadAutoUpdate(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
+// ---- Approvals, rollback, safe rollouts, alerts ----
+function verCmp(a,b){ const x=String(a).split(/[^0-9]+/).filter(Boolean).map(Number), y=String(b).split(/[^0-9]+/).filter(Boolean).map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; }
+function auDrawApprovals(){ const el=$('#auApprovals'), d=AU.data; if(!el||!d) return; const pend=(d.approvals||[]).filter(a=>a.status==='pending'), admin=canCloudPublish();
+  el.hidden=!pend.length; if(!pend.length){ el.innerHTML=''; return; }
+  el.innerHTML='<b>'+pend.length+' update'+(pend.length===1?'':'s')+' waiting for approval</b>'+pend.map(a=>'<div class="row"><span><b>'+esc(a.name)+'</b> '+esc(a.from||'?')+' → '+esc(a.to)+'<span class="sub" style="display:block">Found '+esc(new Date(a.createdAt).toLocaleString())+'</span></span>'+
+    (admin?'<span class="row" style="gap:6px;border:0;padding:0"><button class="btn small primary" type="button" data-ap="'+esc(a.id)+'" data-ap-act="approve">Approve and publish</button><button class="btn small ghost" type="button" data-ap="'+esc(a.id)+'" data-ap-act="skip">Skip this version</button></span>':'')+'</div>').join(''); }
+$('#auApprovals').addEventListener('click', async e=>{ const b=e.target.closest('[data-ap]'); if(!b) return; b.disabled=true;
+  try{ const r=await api('/autoupdate/approvals/'+encodeURIComponent(b.dataset.ap),'POST',{action:b.dataset.apAct}); toast(r.status==='approved'?'Approved. Publishing now.':'Skipped. This version won’t be published.'); await loadAutoUpdate(true); renderJobs(true); }
+  catch(err){ toast(err.message); b.disabled=false; } });
+$('#auWinDays').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true'); });
+$('#auBody').addEventListener('click', async e=>{
+  const rb=e.target.closest('[data-au-rollback]'), rel=e.target.closest('[data-au-release]');
+  if(rel){ try{ await api('/autoupdate/hold','POST',{name:rel.dataset.auRelease, release:true}); toast('Automatic updates will publish '+rel.dataset.auRelease+' again.'); loadAutoUpdate(true); }catch(err){ toast(err.message); } return; }
+  if(rb) auRollback(rb.dataset.auRollback, rb); });
+async function auRollback(name, rb){ const a=(AU.data.apps||[]).find(x=>x.name===name)||{};
+  if(!confirm('Roll back '+name+' '+(a.version||'')+'?\n\nNo more devices will get this version, and automatic updates will skip it until a newer one comes out.')) return;
+  const down=a.source!=='package' && confirm('Also put devices that already updated back on the previous version?\n\nOK: devices uninstall '+(a.version||'it')+' and get the version before it.\nCancel: devices keep what they have.');
+  rb.disabled=true;
+  try{ const r=await api('/autoupdate/rollback','POST',{name, downgrade:down}); toast(r.steps[r.steps.length-1]||'Rolled back.'); await loadAutoUpdate(true); $('#auMsg').textContent=r.steps.join(' '); renderJobs(true); }
+  catch(err){ toast(err.message); rb.disabled=false; } }
+
+const RO_LABEL={running:['Rolling out','p-upd'],paused:['Paused','p-vuln'],done:['Every ring has it','p-cur'],stopped:['Stopped','p-neutral']};
+function roDraw(){ const p=$('#roPanel'), d=AU.data; if(!p||!d) return; p.hidden=false; const st=d.settings.rollout, admin=canCloudPublish();
+  $('#roGate').checked=st.gate; $('#roMax').value=String(st.maxFailurePct); $('#roMin').value=String(st.minInstalled); $('#roWait').value=String(st.maxWaitHours);
+  ['#roGate','#roMax','#roMin','#roWait','#roSave'].forEach(x=>{ $(x).disabled=!admin; });
+  [['#roMax',st.maxFailurePct,'%'],['#roMin',st.minInstalled,''],['#roWait',st.maxWaitHours,' hours']].forEach(([id,v,u])=>{ const el=$(id); if(![...el.options].some(o=>o.value===String(v))){ el.add(new Option(v+u,String(v))); el.value=String(v); } });
+  const list=d.rollouts||[];
+  $('#roBody').innerHTML=list.length?list.map(r=>{ const L=RO_LABEL[r.status]||[r.status,'p-neutral'];
+    const rings='<div class="ring-steps">'+r.rings.map(x=>'<span class="'+(x.added?'on':'')+'" title="'+esc(x.added?'Added '+new Date(x.addedAt).toLocaleString():'Starts '+new Date(x.startAt).toLocaleString())+'">'+(x.added?'✓ ':'')+esc(x.label)+'</span>').join('')+'</div>';
+    const c=r.counts?'<span class="sub">'+(r.counts.installed||0)+' installed · '+(r.counts.failed||0)+' failed · '+(r.counts.pending||0)+' pending</span>':'';
+    const acts=admin?(r.status==='paused'?'<button class="btn small primary" type="button" data-ro="'+esc(r.id)+'" data-ro-act="resume">Continue anyway</button>':'')+(['running','paused'].includes(r.status)?'<button class="btn small ghost" type="button" data-ro="'+esc(r.id)+'" data-ro-act="stop">Stop</button><button class="btn small ghost" type="button" data-au-rollback-ro="'+esc(r.appName)+'">Roll back</button>':''):'';
+    return '<tr><td><b>'+esc(r.appName)+'</b><span class="sub">'+esc(r.version)+(r.auto?' · automatic':'')+'</span></td><td>'+rings+'</td><td><span class="pill '+L[1]+'">'+L[0]+'</span>'+c+'</td><td class="small">'+esc(r.lastReason||'')+(r.lastCheckAt?'<span class="sub">'+esc(new Date(r.lastCheckAt).toLocaleString())+'</span>':'')+'</td><td><div class="row" style="flex-wrap:nowrap;gap:4px">'+acts+'</div></td></tr>'; }).join('')
+    :'<tr><td colspan="5" class="empty">No ring rollouts yet. Publish an app with rings and its progress shows here.</td></tr>'; }
+$('#roSave').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true;
+  try{ const st=JSON.parse(JSON.stringify(AU.data.settings)); st.rollout={gate:$('#roGate').checked, maxFailurePct:+$('#roMax').value, minInstalled:+$('#roMin').value, maxWaitHours:+$('#roWait').value};
+    await auSave(st); $('#roMsg').textContent='Saved.'; roDraw(); }catch(err){ $('#roMsg').textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
+$('#roBody').addEventListener('click', async e=>{ const b=e.target.closest('[data-ro]'), rb=e.target.closest('[data-au-rollback-ro]');
+  if(rb){ auRollback(rb.dataset.auRollbackRo, rb); return; }
+  if(!b) return; const act=b.dataset.roAct;
+  if(act==='resume' && !confirm('Add the next ring now, even though the earlier rings had problems?')) return;
+  if(act==='stop' && !confirm('Stop this rollout? Rings that don’t have it yet won’t get it.')) return;
+  b.disabled=true; try{ await api('/rollouts/'+encodeURIComponent(b.dataset.ro),'POST',{action:act}); toast(act==='resume'?'Next ring added.':'Rollout stopped.'); loadAutoUpdate(true); }catch(err){ toast(err.message); b.disabled=false; } });
+
+const AL={data:null,hooks:[]};
+const AL_EVENTS={publishFailed:'A publish fails',rolloutPaused:'A safe rollout pauses',approvalNeeded:'An update needs approval',autoUpdated:'Automatic updates start (Teams and Slack only)',kev:'A known exploited flaw appears in your apps',planEnding:'Your plan ends within 7 days'};
+async function loadAlerts(){ if(!liveMode()){ $('#alPanel').hidden=true; return; }
+  try{ AL.data=await api('/alerts'); AL.hooks=AL.data.settings.webhooks.map(w=>({...w})); alDraw(); }catch(e){ $('#alMsg').textContent=e.message; } }
+function alDraw(){ const d=AL.data; if(!d) return; $('#alPanel').hidden=false; const s=d.settings, admin=canCloudPublish();
+  $('#alHooks').innerHTML=AL.hooks.length?AL.hooks.map((w,i)=>'<div class="row" style="justify-content:space-between;gap:6px"><span><b>'+esc(w.name)+'</b> · '+(w.type==='slack'?'Slack':'Teams')+' <span class="muted">'+esc(w.url)+'</span></span>'+(admin?'<button class="btn small ghost" type="button" data-al-rm="'+i+'">Remove</button>':'')+'</div>').join(''):'<span class="muted">No channels yet.</span>';
+  $('#alEvents').innerHTML=Object.entries(AL_EVENTS).map(([k,t])=>'<label class="check" style="margin:0"><input type="checkbox" data-al-ev="'+k+'" '+(s.events[k]?'checked':'')+(admin?'':' disabled')+'><span>'+esc(t)+'</span></label>').join('');
+  $('#alEmail').checked=s.emailAdmins; $('#alExtra').value=s.extraEmails.split(',').filter(Boolean).join(', '); $('#alWeekly').checked=s.weekly.enabled;
+  $('#alEmailNote').textContent=d.emailReady?(d.recipients+' address'+(d.recipients===1?'':'es')+' get emails now.'):'Email isn’t set up on NexpatchOnline yet, so only Teams and Slack alerts are sent.';
+  ['#alUrl','#alName','#alAdd','#alEmail','#alExtra','#alWeekly','#alSave','#alTest'].forEach(x=>{ $(x).disabled=!admin; }); }
+$('#alAdd').addEventListener('click',()=>{ const url=$('#alUrl').value.trim(); if(!/^https:\/\//.test(url)){ toast('Paste the https:// address of the webhook.'); return; } if(AL.hooks.length>=3){ toast('Up to 3 channels.'); return; }
+  AL.hooks.push({url, name:$('#alName').value.trim(), type:/hooks\.slack\.com/.test(url)?'slack':'teams'}); $('#alUrl').value=''; $('#alName').value=''; alDraw(); $('#alMsg').textContent='Choose Save to keep it.'; });
+$('#alHooks').addEventListener('click',e=>{ const b=e.target.closest('[data-al-rm]'); if(!b) return; AL.hooks.splice(+b.dataset.alRm,1); alDraw(); $('#alMsg').textContent='Choose Save to keep it.'; });
+$('#alSave').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true;
+  try{ const events={}; $$('[data-al-ev]').forEach(x=>{ events[x.dataset.alEv]=x.checked; });
+    const r=await api('/alerts','PUT',{webhooks:AL.hooks.map(w=>w.keep?{keep:w.keep,name:w.name}:{url:w.url,name:w.name}), events, emailAdmins:$('#alEmail').checked, extraEmails:$('#alExtra').value, weekly:{enabled:$('#alWeekly').checked}});
+    AL.data.settings=r.settings; AL.hooks=r.settings.webhooks.map(w=>({...w})); alDraw(); $('#alMsg').textContent='Saved.'; }
+  catch(err){ $('#alMsg').textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
+$('#alTest').addEventListener('click', async e=>{ const b=e.currentTarget; b.disabled=true; $('#alMsg').textContent='Sending…';
+  try{ const r=await api('/alerts/test','POST',{}); $('#alMsg').textContent=r.results.map(x=>x.channel+': '+(x.ok?'sent':'failed'+(x.error?' ('+x.error+')':''))).join(' · '); }
+  catch(err){ $('#alMsg').textContent=err.message; } finally{ b.disabled=!canCloudPublish(); } });
+function renderDeployments(){ renderJobs(); loadAutoUpdate(); loadAlerts(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
 $('#depList').addEventListener('click', async e=>{ const b=e.target.closest('[data-rm]'); if(!b) return;
   const d=S.deployments.find(x=>x.id===b.dataset.rm); if(!d) return;
   const dropLocal=msg=>{ S.deployments=S.deployments.filter(x=>x.id!==d.id); save(); renderDeployments(); toast(msg); };

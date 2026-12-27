@@ -15,6 +15,9 @@ import { latestWingetVersion } from '../lib/winget.js';
 import { isUpdateAppName } from '../lib/naming.js';
 import { isOurApp, removeIntuneApp } from '../lib/removal.js';
 import { cleanSettings, readSettings, appStates, appOn, planUpdates, rebaseOptions, planCleanup, remainingRelationships, SKIP_TEXT, AUTO_BY } from '../lib/autoupdate.js';
+import { notifyOrg } from '../lib/notify.js';
+import { listRollouts } from './rollouts.js';
+import { createHash } from 'node:crypto';
 
 const TABLE = 'AutoUpdate', B = '/beta/deviceAppManagement/mobileApps';
 const queue = output.storageQueue({ queueName: 'publish-jobs', connection: 'AzureWebJobsStorage' });
@@ -57,6 +60,21 @@ function blocked(t) {
   return '';
 }
 
+export const approvalId = (name, to) => createHash('sha256').update(`${name}|${to}`).digest('hex').slice(0, 24);
+async function approvalRows(tid) { return (await listRows(TABLE, tid, 500)).filter(r => r.rowKey.startsWith('approval-')); }
+async function approvalMap(tid) { const m = {}; for (const r of await approvalRows(tid)) m[`${r.name}|${r.to}`] = r.status; return m; }
+async function startAutoJob(tid, request, u, settings, by = AUTO_BY) {
+  const jobId = randomUUID();
+  const options = rebaseOptions(request.options, { deadlineHours: settings.deadlineHours, window: settings.window });
+  await saveJob(tid, jobId, {
+    status: 'queued', appName: request.app.name, wingetId: request.app.winget || '', source: request.app.source, operationType: 'deployment',
+    summary: `Automatic update to ${u.to}`, createdBy: by, createdAt: iso(), log: JSON.stringify([]), autoUpdate: true, autoTarget: u.to, autoFrom: u.from,
+    request: JSON.stringify({ app: request.app, options })
+  });
+  await audit(tid, by, 'started publishing', `${u.name} ${u.from || '?'} → ${u.to}`).catch(() => {});
+  return jobId;
+}
+
 async function runFor(t, { dryRun = false, by = 'timer', context } = {}) {
   const tid = t.rowKey, settings = await settingsOf(tid), started = iso();
   const out = { startedAt: started, dryRun, by, published: [], skipped: [], upToDate: [], cleaned: [], cleanupErrors: [], error: '' };
@@ -77,23 +95,29 @@ async function runFor(t, { dryRun = false, by = 'timer', context } = {}) {
       requests.set(s.name, request);
       versions.set(s.name, await lookup(s, request));
     }
-    const plan = planUpdates({ states: states.filter(s => !appOn(settings, s.name) || requests.has(s.name)), settings, latest: s => versions.get(s.name) || null });
+    const approvals = await approvalMap(tid);
+    const plan = planUpdates({ states: states.filter(s => !appOn(settings, s.name) || requests.has(s.name)), settings, approvals, latest: s => versions.get(s.name) || null });
     out.upToDate = plan.upToDate;
     out.skipped = plan.skipped.filter(x => x.reason !== 'off').map(x => ({ ...x, text: SKIP_TEXT[x.reason] }));
+    out.approvals = [];
     for (const u of plan.updates) {
       const request = requests.get(u.name);
+      if (settings.approval && approvals[`${u.name}|${u.to}`] !== 'approved') {
+        if (dryRun) { out.approvals.push({ name: u.name, from: u.from, to: u.to, dryRun: true }); continue; }
+        const id = approvalId(u.name, u.to);
+        await putRow(TABLE, tid, `approval-${id}`, { name: u.name, from: u.from, to: u.to, status: 'pending', createdAt: iso(), jobRowKey: u.job.rowKey });
+        out.approvals.push({ name: u.name, from: u.from, to: u.to, id });
+        continue;
+      }
       if (dryRun) { out.published.push({ name: u.name, from: u.from, to: u.to, dryRun: true }); continue; }
-      const jobId = randomUUID();
-      const options = rebaseOptions(request.options, { deadlineHours: settings.deadlineHours });
-      await saveJob(tid, jobId, {
-        status: 'queued', appName: request.app.name, wingetId: request.app.winget || '', source: request.app.source, operationType: 'deployment',
-        summary: `Automatic update to ${u.to}`, createdBy: AUTO_BY, createdAt: iso(), log: JSON.stringify([]), autoUpdate: true, autoTarget: u.to, autoFrom: u.from,
-        request: JSON.stringify({ app: request.app, options })
-      });
+      const jobId = await startAutoJob(tid, request, u, settings);
       messages.push({ tenantId: tid, jobId });
       out.published.push({ name: u.name, from: u.from, to: u.to, jobId });
-      await audit(tid, AUTO_BY, 'started publishing', `${u.name} ${u.from || '?'} → ${u.to}`).catch(() => {});
     }
+    if (!dryRun && out.approvals.length) await notifyOrg(tid, 'approvalNeeded', { title: `${out.approvals.length} update${out.approvals.length === 1 ? '' : 's'} waiting for approval`,
+      text: 'Automatic updates found new versions. Approve or skip them in Deployments → Automatic updates.', facts: out.approvals.map(a => [a.name, `${a.from || '?'} → ${a.to}`]) }, { logger: context });
+    if (!dryRun && out.published.length) await notifyOrg(tid, 'autoUpdated', { title: `${out.published.length} automatic update${out.published.length === 1 ? '' : 's'} started`,
+      text: 'NexpatchOnline is publishing new versions with the groups or rings each app used last time.', facts: out.published.map(a => [a.name, `${a.from || '?'} → ${a.to}`]) }, { logger: context, email: false });
   }
 
   if (settings.cleanup.enabled) {
@@ -140,6 +164,7 @@ export function summarize(o) {
   const p = o.published.length, c = o.cleaned.length;
   const parts = [p ? `${p} update${p === 1 ? '' : 's'} ${o.dryRun ? 'would start' : 'started'}` : 'No new versions to publish',
     c ? `${c} old version${c === 1 ? '' : 's'} ${o.dryRun ? 'would be removed' : 'removed'}` : ''];
+  if (o.approvals?.length) parts.push(`${o.approvals.length} waiting for approval`);
   if (o.cleanupErrors.length) parts.push(`${o.cleanupErrors.length} cleanup problem${o.cleanupErrors.length === 1 ? '' : 's'}`);
   return parts.filter(Boolean).join(' · ') + '.';
 }
@@ -164,7 +189,10 @@ app.http('autoUpdateGet', { methods: ['GET'], authLevel: 'anonymous', route: 'au
   const runs = (await listRows(TABLE, tid, 200)).filter(r => r.rowKey.startsWith('run-')).sort((a, b) => b.rowKey.localeCompare(a.rowKey)).slice(0, 10)
     .map(r => { try { return JSON.parse(r.resultJson); } catch { return null; } }).filter(Boolean);
   const t = await getTenant(tid);
-  return { settings, apps, runs, lastRunAt: row?.lastRunAt || null, lastRunSummary: row?.lastRunSummary || '', blocked: blocked(t), schedule: 'Every 3 hours' };
+  const approvals = (await approvalRows(tid)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 30)
+    .map(r => ({ id: r.rowKey.slice(9), name: r.name, from: r.from, to: r.to, status: r.status, createdAt: r.createdAt, decidedBy: r.decidedBy || '', decidedAt: r.decidedAt || '' }));
+  const rollouts = await listRollouts(tid, 20).catch(() => []);
+  return { settings, apps, runs, approvals, rollouts, lastRunAt: row?.lastRunAt || null, lastRunSummary: row?.lastRunSummary || '', blocked: blocked(t), schedule: 'Every 3 hours' };
 }, 'viewer') });
 const at = j => String(j.finishedAt || j.createdAt || '');
 
@@ -198,3 +226,25 @@ app.timer('autoUpdateTick', { schedule: '0 7 */3 * * *', extraOutputs: [queue], 
   }
   if (all.length) context.extraOutputs.set(queue, all);
 } });
+
+// POST /api/autoupdate/approvals/{id} – { action: 'approve' | 'skip' }. Approving publishes it now.
+app.http('autoUpdateApproval', { methods: ['POST'], authLevel: 'anonymous', route: 'autoupdate/approvals/{id}', extraOutputs: [queue], handler: withUser(async (req, context, user) => {
+  const tid = user.tenantId, key = `approval-${String(req.params.id || '').slice(0, 40)}`, row = await getRow(TABLE, tid, key);
+  if (!row) throw new HttpError(404, 'That approval wasn’t found.');
+  if (row.status !== 'pending') throw new HttpError(409, `This update was already ${row.status}.`);
+  const { action } = await readJson(req), by = user.email || user.userId;
+  if (action === 'skip') {
+    await putRow(TABLE, tid, key, { status: 'skipped', decidedBy: by, decidedAt: iso() }, 'Merge');
+    await audit(tid, by, 'skipped update', `${row.name} ${row.to}`);
+    return { status: 'skipped' };
+  }
+  if (action !== 'approve') throw new HttpError(400, 'Choose approve or skip.');
+  const t = await getTenant(tid), why = blocked(t); if (why) throw new HttpError(409, why);
+  const full = await getJob(tid, row.jobRowKey), request = full?.request ? JSON.parse(full.request) : null;
+  if (!request?.app) throw new HttpError(409, 'The earlier publish of this app can’t be read any more. Publish it by hand.');
+  const settings = await settingsOf(tid);
+  const jobId = await startAutoJob(tid, request, { name: row.name, from: row.from, to: row.to }, settings, by);
+  context.extraOutputs.set(queue, { tenantId: tid, jobId });
+  await putRow(TABLE, tid, key, { status: 'approved', decidedBy: by, decidedAt: iso(), jobId }, 'Merge');
+  return { status: 'approved', jobId };
+}, 'admin') });

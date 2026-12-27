@@ -140,6 +140,18 @@
     <li><b>Remove old versions from Intune.</b> Keeps the newest versions (2 unless you change it) and deletes older ones once the version that replaced them has been out for the time you choose (14 days unless you change it). Only apps NexpatchOnline created are removed. Removing an app from Intune doesn’t uninstall it from devices.</li>
     <li><b>Preview next run</b> shows what would be published or removed without changing anything. <b>Run now</b> does it straight away.</li>
   </ol>
+  <h3 id="approvals">Approve updates first, and maintenance windows</h3>
+  <ul>
+    <li><b>Ask an admin to approve each update:</b> new versions wait at the top of Automatic updates with <span class="ui">Approve and publish</span> and <span class="ui">Skip this version</span>. You get an alert when one is waiting.</li>
+    <li><b>Only install in a maintenance window:</b> pick the days and hours (device local time), for example weeknights 22:00–05:00. Automatic updates start when the window opens, required deadlines land inside a window, and safe rollouts add the next ring only inside it.</li>
+  </ul>
+  <h3 id="safe-rollouts">Safe rollouts</h3>
+  <p>When an app goes out to rings, only the first ring (usually Pilot) gets it at first. When the next ring’s start date comes, NexpatchOnline checks Intune’s install results. If enough installs succeeded and not too many failed (10% unless you change it), the next ring is added. If too many failed, the rollout <b>pauses</b> and you get an alert. On a paused rollout choose <span class="ui">Continue anyway</span>, <span class="ui">Stop</span> or <span class="ui">Roll back</span>. With no failures but too few results, it moves on after 2 days unless you change that.</p>
+  <h3 id="rollback">Roll back</h3>
+  <p>Choose <span class="ui">Roll back</span> next to an app. NexpatchOnline stops the newest version (no more devices get it) and automatic updates skip that version until a newer one comes out. You can also put devices that already updated back on the previous version: they uninstall the newest version and get the one before it. For apps packaged by NexpatchOnline, devices that already updated keep the newest version. <span class="ui">Stop skipping</span> lets automatic updates publish that version again.</p>
+  <h3 id="alerts">Alerts and weekly report</h3>
+  <p>Add up to 3 Microsoft Teams or Slack channels. In Teams, open the channel, choose <span class="ui">Workflows → Post to a channel when a webhook request is received</span> and copy the address. In Slack, create an incoming webhook. Choose which alerts you want: a publish fails, a safe rollout pauses, an update needs approval, automatic updates start, a known exploited flaw appears in your apps, or your plan ends within 7 days. Alerts can also go by email to owners and admins and to extra addresses. <span class="ui">Send a test alert</span> checks every channel.</p>
+  <p>The <b>weekly report</b> arrives every Monday: updates published (and how many were automatic), failures, install success, and known exploited and critical flaws in your apps. Turn it off with <span class="ui">Weekly report every Monday</span>.</p>
   <p>If an automatic update fails, it is tried again after 6 hours, up to 3 times for that version. The reason is shown next to the app and in the publishing activity, where automatic publishes say <i>Automatic update</i>. Apps that update themselves aren’t included.</p>
 </section>
 

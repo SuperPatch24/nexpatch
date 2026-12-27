@@ -4,7 +4,7 @@ import { graph, graphAll } from './graph.js';
 import { updateAppName, isUpdateAppName } from './naming.js';
 import { latestWingetVersion } from './winget.js';
 import { buildContent } from './intunewin.js';
-import { WRAPPER, DETECT, REQUIREMENT } from './templates.js';
+import { WRAPPER, DETECT, DETECT_RANGE, REQUIREMENT } from './templates.js';
 import { packageWin32Fields } from './pkgcatalog.js';
 
 const B = '/beta/deviceAppManagement/mobileApps';
@@ -48,15 +48,20 @@ async function resolveFilter(tid, name, cache) {
   return f.id;
 }
 
+// Every ring with the moment it starts, from o.ringStart (ISO, for maintenance windows) or now.
+export function ringPlan(o, now = Date.now()) {
+  const base = o.ringStart && Number.isFinite(Date.parse(o.ringStart)) ? Math.max(now, Date.parse(o.ringStart)) : now;
+  return (o.rings || []).filter(r => r.group).map((r, i) => {
+    const at = new Date(base + (+r.defer || 0) * 864e5);
+    return { index: i, label: r.name, target: 'group', group: r.group, mode: 'include', intent: o.ringIntent, startAt: at.toISOString(), start: localStamp(at),
+      deadline: o.ringIntent === 'available' ? null : localStamp(new Date(at.getTime() + (+o.grace || 0) * 36e5)), filter: o.filter, filterMode: o.filterMode };
+  });
+}
 function buildAssignments(o) {
   if (o.method === 'rings') {
-    const start = new Date(), out = [];
-    for (const r of o.rings || []) {
-      if (!r.group) continue;
-      const at = new Date(start.getTime() + (+r.defer || 0) * 864e5);
-      out.push({ label: r.name, target: 'group', group: r.group, mode: 'include', intent: o.ringIntent, start: localStamp(at),
-        deadline: o.ringIntent === 'available' ? null : localStamp(new Date(at.getTime() + (+o.grace || 0) * 36e5)), filter: o.filter, filterMode: o.filterMode });
-    }
+    let out = ringPlan(o);
+    // Safe rollout: only the first ring now; NexpatchOnline adds the next rings once the first one went well.
+    if (o.gated && out.length > 1) out = out.slice(0, 1);
     if (o.exclude) out.push({ label: o.exclude, target: 'group', group: o.exclude, mode: 'exclude', intent: o.ringIntent });
     return out;
   }
@@ -181,9 +186,12 @@ export async function publishApp(tid, app, o, log) {
     await log(`Using ${app.name} ${version}, already in Intune`);
   } else {
     const pkg = app.source === 'package' ? app.pkg : null;
-    if (pkg) { version = pkg.version; await log(`Using the NexpatchOnline package for ${app.name} ${version}`); }
+    const rb = o.rollback && o.rollback.to && o.rollback.from ? o.rollback : null;
+    if (rb && pkg) throw new Error('Packaged apps can’t be rolled back to an older version this way. Their new version was stopped instead.');
+    if (rb) { version = String(rb.to); o.pinVersion = version; await log(`Rolling back ${app.name} from ${rb.from} to ${version}`); }
+    else if (pkg) { version = pkg.version; await log(`Using the NexpatchOnline package for ${app.name} ${version}`); }
     else { await log('Checking winget for the latest version'); version = await latestWingetVersion(app.winget); }
-    const same = existing.find(a => a.displayVersion === version && (o.updateOnly ? isUpdateAppName(a.displayName, app.name) : a.displayName === app.name));
+    const same = rb ? null : existing.find(a => a.displayVersion === version && (o.updateOnly ? isUpdateAppName(a.displayName, app.name) : a.displayName === app.name));
     if (same) {
       target = same;
       await log(`${app.name} ${version} is already in Intune, so only the assignments are added`);
@@ -192,7 +200,7 @@ export async function publishApp(tid, app, o, log) {
       const procs = (o.procs || []).filter(Boolean).map(p => `'${psq(p)}'`).join(',');
       const wrapper = WRAPPER.replace('__ID__', app.winget).replace('__NAME__', psq(app.name)).replace('__PROCS__', procs)
         .replace('__CONFLICT__', o.conflict || 'Close').replace('__MINUTES__', String(+o.confMin || 10))
-        .replace('__PRE64__', b64(o.pre)).replace('__POST64__', b64(o.post)).replaceAll('__ACTION__', o.updateOnly ? 'upgrade' : 'install');
+        .replace('__PINVERSION__', psq(o.pinVersion || '')).replace('__PRE64__', b64(o.pre)).replace('__POST64__', b64(o.post)).replaceAll('__ACTION__', o.updateOnly ? 'upgrade' : 'install');
       let content;
       if (pkg) { await log('Fetching the installer files'); content = buildContent(await app.loadFiles()); }
       else content = buildContent({ 'Install-Update.ps1': '\ufeff' + wrapper });
@@ -203,7 +211,8 @@ export async function publishApp(tid, app, o, log) {
         detection = { '@odata.type': '#microsoft.graph.win32LobAppFileSystemDetection', operator: 'greaterThanOrEqual', detectionValue: version,
           path: o.detectFile.slice(0, i), fileOrFolderName: o.detectFile.slice(i + 1), check32BitOn64System: false, detectionType: 'version' };
       } else {
-        const script = o.detect === 'script' && o.detectScript ? o.detectScript : DETECT.replace('__NAME__', app.reg).replace('__VER__', version);
+        const script = rb ? DETECT_RANGE.replace('__NAME__', app.reg).replace('__VER__', version).replace('__MAX__', String(rb.from))
+          : o.detect === 'script' && o.detectScript ? o.detectScript : DETECT.replace('__NAME__', app.reg).replace('__VER__', version);
         detection = { '@odata.type': '#microsoft.graph.win32LobAppPowerShellScriptDetection', enforceSignatureCheck: false, runAs32Bit: false, scriptContent: b64(script) };
       }
       const requirementRules = [];
@@ -217,7 +226,8 @@ export async function publishApp(tid, app, o, log) {
       const body = {
         '@odata.type': '#microsoft.graph.win32LobApp',
         displayName: o.updateOnly ? updateAppName(app.name, version) : app.name,
-        description: o.updateOnly ? `Update for ${app.name} to ${version}. Installs only on devices that already have ${app.name}. Packaged by NexpatchOnline from winget (${app.winget}).` : `${app.name} ${version}, packaged by NexpatchOnline from winget (${app.winget}).`, publisher: app.vendor || app.name,
+        description: rb ? `${app.name} ${version}, rolled back from ${rb.from} by NexpatchOnline from winget (${app.winget}).`
+          : o.updateOnly ? `Update for ${app.name} to ${version}. Installs only on devices that already have ${app.name}. Packaged by NexpatchOnline from winget (${app.winget}).` : `${app.name} ${version}, packaged by NexpatchOnline from winget (${app.winget}).`, publisher: app.vendor || app.name,
         displayVersion: version, developer: '', owner: '', notes: o.notes || '', informationUrl: o.infoUrl || '', privacyInformationUrl: '', isFeatured: !!o.featured,
         fileName: 'Install-Update.intunewin', setupFilePath: 'Install-Update.ps1',
         installCommandLine: 'powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\\Install-Update.ps1',
@@ -260,7 +270,8 @@ export async function publishApp(tid, app, o, log) {
         else await log(`Dependency \u201c${name}\u201d isn\u2019t in Intune yet, skipped`);
       }
       const old = [];
-      if (o.supersede && existing.length) old.push(existing.at(-1));
+      if (rb) { const bad = existing.find(x => x.id === rb.fromAppId) || existing.filter(x => x.displayName === app.name && x.displayVersion === rb.from).at(-1); if (bad) old.push(bad); o.superType = 'Replace'; }
+      else if (o.supersede && existing.length) old.push(existing.at(-1));
       for (const name of o.superOther || []) { const x = (await findApps(tid, name)).at(-1); if (x) old.push(x); else await log(`\u201c${name}\u201d isn\u2019t in Intune, so it can\u2019t be superseded`); }
       for (const x of old) relationships.push({ '@odata.type': '#microsoft.graph.mobileAppSupersedence', supersedenceType: (o.superType || 'Update').toLowerCase(), targetId: x.id });
       if (relationships.length) {
@@ -272,7 +283,13 @@ export async function publishApp(tid, app, o, log) {
     }
   }
 
-  // Assignments
+  const added = await assignToApp(tid, target.id, assignments, o, log, { superseded });
+  return { appId: target.id, version, assignmentsAdded: added, intuneName: target.displayName, rings: o.method === 'rings' ? ringPlan(o) : null };
+}
+
+// Adds assignments to an app already in Intune (also used to add the next ring of a safe rollout).
+export async function assignToApp(tid, appId, assignments, o, log, { superseded = false } = {}) {
+  const target = { id: appId };
   const current = ((await graph(tid, `${B}/${target.id}/assignments`)).value || []).map(a => `${a.target['@odata.type']}|${a.target.groupId || ''}|${a.intent}`);
   const filters = {};
   let added = 0;
@@ -307,5 +324,6 @@ export async function publishApp(tid, app, o, log) {
       await log(`Skipped ${a.label}: ${err.message}`);
     }
   }
-  return { appId: target.id, version, assignmentsAdded: added, intuneName: target.displayName };
+  return added;
+
 }

@@ -10,7 +10,9 @@ test('install script repairs winget when it cannot start (0xC000007B / 0xC000013
   assert.match(WRAPPER, /function Repair-AppInstaller/);
   // both install and uninstall go through the retrying helper, and nothing calls winget directly any more
   assert.match(WRAPPER, /Invoke-Winget \(@\('uninstall'\) \+ \$common\)/);
-  assert.match(WRAPPER, /Invoke-Winget \(@\('__ACTION__'\) \+ \$common \+ '--accept-package-agreements'\)/);
+  assert.match(WRAPPER, /Invoke-Winget \(@\('__ACTION__'\) \+ \$common \+ \$pin \+ '--accept-package-agreements'\)/);
+  // a rollback pins the version; normal installs leave it empty
+  assert.match(WRAPPER, /\$PinVersion = '__PINVERSION__'/);
   assert.equal((WRAPPER.match(/& \$Winget\.FullName/g) || []).length, 0);
 });
 

@@ -124,6 +124,8 @@ h3{font-size:1rem;margin:0 0 6px}
 .tfilter{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:6px 0 10px}
 .tfilter input[type=search]{max-width:260px;padding:6px 10px;font-size:13px}
 .tfilter select{width:auto;max-width:220px;padding:6px 8px;font-size:13px}
+body[data-catos=mac] #view-catalog .win-only{display:none!important}body:not([data-catos=mac]) #view-catalog .mac-only{display:none!important}
+.count-chip{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--line);font-size:11px;line-height:18px}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;align-items:start;margin-bottom:8px}
 .au-grid .field{margin:0}
 .field input[type=password],.field input[type=email],.field input[type=time]{width:100%;box-sizing:border-box}
@@ -1315,7 +1317,8 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
       <h1 id="catTitle">App catalog</h1>
       <p class="lede" id="catalogCount" style="margin-top:-8px">0 applications in the catalog</p>
       <p class="lede">Verified applications, ready to publish to Intune and kept up to date.</p>
-      <div class="toolbar">
+      <div class="seg os-tabs" role="group" aria-label="Platform" style="margin:0 0 14px"><button type="button" data-os="win" aria-pressed="true">Windows apps</button><button type="button" data-os="mac" aria-pressed="false">Mac apps <span class="count-chip" id="macCount">44</span></button></div>
+      <div class="toolbar win-only">
         <input class="search" id="catSearch" type="search" placeholder="Search apps or publishers" aria-label="Search apps">
         <div class="seg" role="group" aria-label="Filter">
           <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -1326,7 +1329,7 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <a class="btn" href="#browser-extensions" data-view="browser-extensions" style="margin-left:auto">Browser extensions</a><a class="btn primary" href="#packaging" data-view="packaging" id="openPackagingWizard">Package a new app</a>
         
       </div>
-      <div class="filters" id="catFilters" role="group" aria-label="Filter the catalog">
+      <div class="filters win-only" id="catFilters" role="group" aria-label="Filter the catalog">
         <label><span>Type</span><select id="cfType"><option value="">All types</option><option value="verified">Verified apps</option><option value="package">Packaged by NexpatchOnline</option><option value="own">Your company’s apps</option></select></label>
         <label><span>Vendor</span><select id="cfVendor"><option value="">All vendors</option></select></label>
         <label><span>Category</span><select id="cfCategory"><option value="">All categories</option></select></label>
@@ -1336,13 +1339,13 @@ html:not(.lp-rv) #public .lp-line .ln{stroke-dashoffset:0}html:not(.lp-rv) #publ
         <button class="btn small ghost" type="button" id="cfClear">Clear filters</button>
         <span class="small" id="cfCount" role="status"></span>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap win-only">
         <table>
           <thead><tr><th>App</th><th>Latest</th><th>Last updated</th><th style="width:28%">Installed versions</th><th>Status</th><th>Auto-publish</th><th></th></tr></thead>
           <tbody id="catBody"></tbody>
         </table>
       </div>
-      <div class="panel" id="macPanel" hidden style="margin-top:20px">
+      <div class="panel mac-only" id="macPanel" style="margin-top:0">
         <div class="panel-head"><div><h2>Mac apps</h2><p class="small" style="margin:0" id="macLede">Install and update Mac apps through Intune. Each Mac checks on the schedule you choose and updates only when a newer version is out. Apps are installed with Installomator, which checks the developer’s signature first.</p></div><button class="btn small" type="button" id="macRefresh">Refresh status</button></div>
         <div class="table-wrap"><table class="compact"><thead><tr><th>App</th><th>Signed by</th><th>Deployed to</th><th>Status</th><th></th></tr></thead><tbody id="macBody"></tbody></table></div>
         <p class="small muted" id="macFoot"></p>
@@ -3225,7 +3228,7 @@ function route(){ captureRegHash(); if(IS_404){ $('#public').hidden=true; $('#ap
   applyNavGroups(); render(v); window.scrollTo(0,0); }
 window.addEventListener('hashchange', route);
 
-function render(v){ renderNav(); if(v==='catalog' && liveMode() && !(window.AU&&AU.data)) loadAutoUpdate(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); if(liveMode()&&!(window.MAC&&MAC.data)) loadMac(); else if(!liveMode()) $('#macPanel').hidden=true; loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); if(liveMode()){ $('#compPanel').hidden=false; compFill(); } loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
+function render(v){ renderNav(); if(v==='catalog' && liveMode() && !(window.AU&&AU.data)) loadAutoUpdate(); if(v==='overview') renderOverview(); if(v==='config-backup') loadConfigBackup(); if(v==='service-status') loadServiceStatus(); if(v==='catalog'){ renderCatalog(); if(window.MAC_LIST) $('#macCount').textContent=MAC_LIST.length; $$('[data-os]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.os===(document.body.dataset.catos||'win'))); if(window.MAC_LIST&&(document.body.dataset.catos==='mac'||!(window.MAC&&MAC.data))) loadMac(); loadLastUpdated(); } if(v==='discovery') renderDiscovery(); if(v==='browser-extensions') loadBx(); if(v==='deployments') renderDeployments(); if(v==='reports'){ renderReports(); if(liveMode()){ $('#compPanel').hidden=false; compFill(); } loadDeviceReports(); loadIos(); loadBrowsers(); } if(v==='devices') loadDeviceReports(); if(v==='agent') loadAgent(); if(v==='vulnerabilities') loadVulns(); if(v==='apple') loadApple(); if(v==='packaging'){ loadPackageDrafts(); fillPackageCatalogPickers(); renderPackageDetection(); } if(v==='users') renderUsers(); if(v==='app-control') renderAC(); if(v==='connect') renderConnect(); if(v==='documentation') renderDocumentation(); if(v==='requests') loadMyRequests(); if(v==='remediation') loadRemediationPortal(); if(v==='notifications') loadNotices(); if(v==='organization'){ loadOrg(); loadPartners(); } if(v==='customers') loadCustomers(); if(v==='automation'){ loadAutomation(); permNotice('automation','#autoPermNote'); } if(v==='app-control') permNotice('appcontrol','#acPermNote'); if(v==='documentation') loadCustomDocsPortal(); loadNoticeBanner(); }
 const ROLE_NAME={viewer:'Viewer',admin:'Admin',owner:'Admin'};
 function liveMode(){ return !!(typeof API_ON!=='undefined' && API_ON && SESSION && !SESSION.demo && SERVER.me && SERVER.me.tenant && SERVER.me.tenant.status==='active'); }
 function currentRole(){ return liveMode() ? (SERVER.me.role || 'none') : 'owner'; }
@@ -4154,18 +4157,31 @@ $('#tkSave').addEventListener('click', async ()=>{ const events={}; $$('[data-tk
 $('#tkTest').addEventListener('click', async ()=>{ $('#tkMsg').textContent='Creating…';
   try{ const r=await api('/tickets/test','POST',{}); $('#tkMsg').textContent=r.results.map(x=>(x.system==='jira'?'Jira':'ServiceNow')+': '+(x.ok?'created '+(x.ref||''):'failed ('+x.error+')')).join(' · '); }catch(e){ $('#tkMsg').textContent=e.message; } });
 
-async function loadMac(status){ if(!window.MAC) window.MAC={data:null}; if(!liveMode()){ $('#macPanel').hidden=true; return; } $('#macPanel').hidden=false;
+// The verified Mac list (same as the server's, checked against Installomator v10.10), for the demo and the count.
+var MAC_LIST=[{"label":"1password8","name":"1Password","vendor":"AgileBits","team":"2BUA8C4S2C"},{"label":"anydesk","name":"AnyDesk","vendor":"AnyDesk","team":"KHRWM533LU"},{"label":"boxdrive","name":"Box","vendor":"Box","team":"M683GB7CPW"},{"label":"brave","name":"Brave Browser","vendor":"Brave","team":"KL8N8XSYF4"},{"label":"webexmeetings","name":"Cisco Webex Meetings","vendor":"Cisco","team":"DE8Y96K9QP"},{"label":"citrixworkspace","name":"Citrix Workspace","vendor":"Citrix","team":"S272Y5R93J"},{"label":"microsoftcompanyportal","name":"Company Portal","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"cyberduck","name":"Cyberduck","vendor":"iterate","team":"G69SCX94XU"},{"label":"displaylinkmanager","name":"DisplayLink Manager","vendor":"DisplayLink","team":"73YQY62QM3"},{"label":"docker","name":"Docker","vendor":"Docker","team":"9BNSXJN65R"},{"label":"dropbox","name":"Dropbox","vendor":"Dropbox","team":"G7HH3F8CAK"},{"label":"figma","name":"Figma","vendor":"Figma","team":"T8RA8NE3B7"},{"label":"firefoxpkg","name":"Firefox","vendor":"Mozilla","team":"43AQ936H96"},{"label":"googlechromepkg","name":"Google Chrome","vendor":"Google","team":"EQHXZ8M8AV"},{"label":"googledrivefilestream","name":"Google Drive","vendor":"Google","team":"EQHXZ8M8AV"},{"label":"grammarly","name":"Grammarly Desktop","vendor":"Grammarly","team":"W8F64X92K3"},{"label":"handbrake","name":"HandBrake","vendor":"HandBrake","team":"5X9DE89KYV"},{"label":"iterm2","name":"iTerm","vendor":"iTerm2","team":"H7V7XYVQ7D"},{"label":"keepassxc","name":"KeePassXC","vendor":"KeePassXC","team":"G2S7P7J672"},{"label":"libreoffice","name":"LibreOffice","vendor":"The Document Foundation","team":"7P5S3ZLCN7"},{"label":"microsoftdefenderatp","name":"Microsoft Defender","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftedgeenterprisestable","name":"Microsoft Edge","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftexcel","name":"Microsoft Excel","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftoutlook","name":"Microsoft Outlook","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftpowerpoint","name":"Microsoft PowerPoint","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftteamsnew","name":"Microsoft Teams","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"microsoftword","name":"Microsoft Word","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"miro","name":"Miro","vendor":"Miro","team":"M3GM7MFY7U"},{"label":"notion","name":"Notion","vendor":"Notion","team":"LBQJ96FQ8D"},{"label":"obsidian","name":"Obsidian","vendor":"Obsidian","team":"6JSW4SJWN9"},{"label":"microsoftonedrive","name":"OneDrive","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"opera","name":"Opera","vendor":"Opera","team":"A2P9LX4JPN"},{"label":"postman","name":"Postman","vendor":"Postman","team":"H7H8Q7M5CK"},{"label":"rectangle","name":"Rectangle","vendor":"Rectangle","team":"XSYZ3E4B7D"},{"label":"signal","name":"Signal","vendor":"Signal","team":"U68MSDN6DR"},{"label":"slack","name":"Slack","vendor":"Slack","team":"BQR82RBBHL"},{"label":"spotify","name":"Spotify","vendor":"Spotify","team":"2FNC3A47ZF"},{"label":"teamviewer","name":"TeamViewer","vendor":"TeamViewer","team":"H7UGFBUGV6"},{"label":"thunderbird","name":"Thunderbird","vendor":"Mozilla","team":"43AQ936H96"},{"label":"visualstudiocode","name":"Visual Studio Code","vendor":"Microsoft","team":"UBF8T346G9"},{"label":"vivaldi","name":"Vivaldi","vendor":"Vivaldi","team":"4XF3XNRN6Y"},{"label":"vlc","name":"VLC","vendor":"VideoLAN","team":"75GAHG3SZQ"},{"label":"whatsapp","name":"WhatsApp","vendor":"WhatsApp","team":"57T9237FN3"},{"label":"zoom","name":"zoom.us","vendor":"Zoom","team":"BJ4HAAB9B3"}];
+var MAC_DEMO=()=>({ apps:MAC_LIST, demo:true, installomator:{version:'10.10'},
+  frequencies:{PT6H:'Every 6 hours',PT12H:'Every 12 hours',P1D:'Every day',P1W:'Every week'},
+  whenOpen:{prompt_user:'Ask the user to quit it',tell_user_then_kill:'Tell the user, then close it',silent_fail:'Skip and try next time',kill:'Close it without asking'},
+  deployed:[{label:'googlechromepkg',groups:[{name:'All Macs'}],frequency:'P1D',whenOpen:'prompt_user',status:{ok:41,failed:1,pending:3}},
+    {label:'microsoftteamsnew',groups:[{name:'All Macs'}],frequency:'P1D',whenOpen:'tell_user_then_kill',status:{ok:39,failed:0,pending:6}},
+    {label:'zoom',groups:[{name:'Sales Macs'}],frequency:'PT12H',whenOpen:'prompt_user',status:{ok:12,failed:2,pending:1}}] });
+async function loadMac(status){ if(!window.MAC) window.MAC={data:null}; $('#macCount').textContent=MAC_LIST.length;
+  if(!liveMode()){ if(!MAC.data||!MAC.data.demo) MAC.data=MAC_DEMO(); macDraw(); return; }
   try{ MAC.data=await api('/macapps'+(status?'?status=1':'')); macDraw(); }catch(e){ $('#macBody').innerHTML='<tr><td colspan="5" class="empty">'+esc(e.message)+'</td></tr>'; } }
-function macDraw(){ const d=MAC.data; if(!d) return; const admin=canCloudPublish(), dep=Object.fromEntries(d.deployed.map(x=>[x.label,x]));
+function macDraw(){ const d=MAC.data; if(!d) return; const admin=d.demo||canCloudPublish(), dep=Object.fromEntries(d.deployed.map(x=>[x.label,x]));
   const rows=[...d.apps].sort((a,b)=>(dep[b.label]?1:0)-(dep[a.label]?1:0)||a.name.localeCompare(b.name));
   $('#macBody').innerHTML=rows.map(a=>{ const x=dep[a.label], st=x&&x.status;
     return '<tr><td><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.vendor)+'</span></td><td class="small">Team ID '+esc(a.team)+'</td><td class="small">'+(x?esc(x.groups.map(g=>g.name).join(', '))+'<span class="sub">'+esc(d.frequencies[x.frequency]||'')+'</span>':'<span class="muted">Not deployed</span>')+'</td>'+
       '<td>'+(!x?'':st&&st.error?'<span class="sub">'+esc(st.error)+'</span>':st?'<span class="small">'+st.ok+' ok · '+st.failed+' failed · '+st.pending+' waiting</span>':'<span class="small muted">Choose Refresh status</span>')+'</td>'+
       '<td><div class="row" style="flex-wrap:nowrap;gap:4px">'+(admin?'<button class="btn small'+(x?'':' primary')+'" type="button" data-mac="'+esc(a.label)+'">'+(x?'Change':'Deploy')+'</button>'+(x?'<button class="btn small ghost" type="button" data-mac-rm="'+esc(a.label)+'">Stop</button>':''):'')+'</div></td></tr>'; }).join('');
-  $('#macFoot').textContent=d.apps.length+' verified Mac apps. Installomator '+d.installomator.version+' is downloaded from GitHub on each run and only used when its SHA-256 checksum matches. Needs the “Mac apps” permission on the Connect page.'; }
+  $('#macFoot').textContent=(d.demo?'Sample data. ':'')+d.apps.length+' verified Mac apps. Installomator '+d.installomator.version+' is downloaded from GitHub on each run and only used when its SHA-256 checksum matches. Needs the “Mac apps” permission on the Connect page.'; }
 $('#macRefresh').addEventListener('click',()=>loadMac(true));
+function setCatOs(os){ document.body.dataset.catos=os; $$('[data-os]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.os===os)); try{ localStorage.setItem('nx-cat-os',os); }catch{} if(os==='mac') loadMac(); }
+$$('[data-os]').forEach(b=>b.addEventListener('click',()=>setCatOs(b.dataset.os)));
+try{ if(localStorage.getItem('nx-cat-os')==='mac') document.body.dataset.catos='mac'; }catch{}
 $('#macBody').addEventListener('click', async e=>{ const d=e.target.closest('[data-mac]'), rm=e.target.closest('[data-mac-rm]');
   if(rm){ const a=MAC.data.apps.find(x=>x.label===rm.dataset.macRm); if(!confirm('Stop updating '+a.name+' on Macs? The script is removed from Intune; Macs keep the app.')) return;
+    if(MAC.data.demo){ MAC.data.deployed=MAC.data.deployed.filter(x=>x.label!==a.label); macDraw(); toast('Sample data: stopped.'); return; }
     try{ const r=await api('/macapps/'+encodeURIComponent(a.label),'DELETE'); toast(r.message); loadMac(); }catch(err){ toast(err.message); } return; }
   if(!d) return; const a=MAC.data.apps.find(x=>x.label===d.dataset.mac), x=MAC.data.deployed.find(y=>y.label===a.label);
   $('#macTitle').textContent=(x?'Change ':'Deploy ')+a.name; $('#macWhat').textContent='Installs '+a.name+' on Macs that don’t have it and keeps it up to date. Signed by Apple Team ID '+a.team+'.'; $('#macErr').textContent='';
@@ -4174,6 +4190,7 @@ $('#macBody').addEventListener('click', async e=>{ const d=e.target.closest('[da
   $('#macGo').dataset.label=a.label; $('#macDlg').showModal(); });
 $('#macGo').addEventListener('click', async e=>{ const b=e.currentTarget, groups=$('#macGroups').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
   if(!groups.length){ $('#macErr').textContent='Add at least one group.'; return; } b.disabled=true;
+  if(MAC.data&&MAC.data.demo){ MAC.data.deployed=MAC.data.deployed.filter(x=>x.label!==b.dataset.label).concat([{label:b.dataset.label,groups:groups.map(n=>({name:n})),frequency:$('#macFreq').value,whenOpen:$('#macOpen').value,status:{ok:0,failed:0,pending:groups.length*8}}]); $('#macDlg').close(); b.disabled=false; macDraw(); toast('Sample data: deployed. Connect your organization to deploy for real.'); return; }
   try{ await api('/macapps','POST',{label:b.dataset.label, groups, frequency:$('#macFreq').value, whenOpen:$('#macOpen').value}); $('#macDlg').close(); toast('Deployed. Macs pick it up at their next Intune check-in.'); loadMac(); }
   catch(err){ $('#macErr').textContent=err.message; } finally{ b.disabled=false; } });
 function renderDeployments(){ renderJobs(); loadAutoUpdate(); loadAlerts(); loadRemovals(); loadTickets(); $('#depList').innerHTML = S.deployments.length ? S.deployments.map(depHTML).join('') + '<p class="small" style="margin-top:18px">NexpatchOnline tracks the schedule. Device-level install results are in Intune under Apps, Windows, then the app’s device install status.</p>' : '<div class="empty"><p>No updates published yet.</p><a class="btn primary" href="#catalog">Pick an app to publish</a></div>'; }
